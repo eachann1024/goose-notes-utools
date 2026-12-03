@@ -43,11 +43,15 @@ try {
     fs.copyFileSync(webFetchHelperSrc, path.join(distDir, 'web-fetch.cjs'));
   }
 
+  // 仓库根 plugin.json 直接加载 preload/preload.cjs，它的依赖必须在 preload/ 下且被 Git 跟踪。
+  const serviceUrlHelperSrc = path.join(rootDir, 'preload/service-url.cjs');
   buildSync({
     entryPoints: [path.join(rootDir, 'src/lib/serviceUrl.ts')],
-    outfile: path.join(distDir, 'service-url.cjs'),
+    outfile: serviceUrlHelperSrc,
     format: 'cjs',
+    banner: { js: '// 由 scripts/utools-build.js 从 src/lib/serviceUrl.ts 生成，请改源文件。' },
   });
+  fs.copyFileSync(serviceUrlHelperSrc, path.join(distDir, 'service-url.cjs'));
 
   const hotkeyToggleSrc = path.join(rootDir, 'preload/pluginHotkeyToggle.cjs');
   if (fs.existsSync(hotkeyToggleSrc)) {

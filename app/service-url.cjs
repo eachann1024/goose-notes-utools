@@ -1,3 +1,4 @@
+// 由 scripts/utools-build.js 从 src/lib/serviceUrl.ts 生成，请改源文件。
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;

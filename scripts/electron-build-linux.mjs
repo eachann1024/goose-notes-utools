@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { execSync } from "node:child_process";
+import { execSync, spawnSync } from "node:child_process";
 import { delimiter, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { platform } from "node:process";
@@ -15,49 +15,30 @@ if (platform !== "linux") {
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const pack = resolve(root, "dist-electron/app-pack");
 
-// 打包前强制停止正在运行的旧版（进程名 goose-notes；AppImage / deb / rpm 安装版通用）。
-// 否则旧实例仍持有数据目录单实例锁（SingletonLock）与挂载的 AppImage，
-// 新打包的 AppImage 无法覆盖，双击启动也会被聚焦到已卡死的旧窗口。
-// 停止是尽力而为：杀进程失败不应中断打包，故整个函数用 try/catch 兜底。
-function stopRunningApp() {
-  const shell = (cmd) => {
-    try {
-      return execSync(cmd, { encoding: "utf8", shell: true }).trim();
-    } catch {
-      // 命令均带 `|| true`，仅真实 spawn 失败才会到这；视为无输出继续。
-      return "";
-    }
-  };
-  try {
-    const proc = shell("pgrep -x goose-notes || true");
-    if (!proc) {
-      console.log("[linux] 未检测到正在运行的 goose-notes，跳过停止。");
-      return;
-    }
-    console.log(
-      `[linux] 检测到正在运行的 goose-notes（PID: ${proc.split(/\n/).join(", ")}），强制停止…`,
-    );
-    shell("pkill -x goose-notes || true");
-    // 等待进程退出，最多 15 秒（SIGTERM 后仍未退则 SIGKILL）。
-    const deadline = Date.now() + 15000;
-    while (Date.now() < deadline) {
-      if (!shell("pgrep -x goose-notes || true")) {
-        console.log("[linux] 旧实例已停止。");
-        return;
-      }
-      shell("sleep 0.5");
-    }
-    console.log("[linux] 旧实例未在宽限期内退出，强制 SIGKILL…");
-    shell("pkill -9 -x goose-notes || true");
-  } catch (err) {
+// 打包前检查应用是否正在运行：旧实例持有数据目录单实例锁（SingletonLock）与挂载的 AppImage，
+// 新打包的 AppImage 可能无法覆盖。只提示并退出，不结束进程，避免打断正在编辑的会话。
+// 进程名取自可执行文件名并被 Linux 截断到 15 字符：goose-notes-uto 是当前包名，goose-notes 是旧包名。
+// 检查是尽力而为：pgrep 无法运行时只告警，继续打包。
+function exitIfAppRunning() {
+  const result = spawnSync("pgrep", ["-x", "goose-notes|goose-notes-uto"], {
+    encoding: "utf8",
+  });
+  if (result.status === 0) {
+    const pids = result.stdout.trim().split(/\n/).join(", ");
+    console.error(`[linux] 应用正在运行，占用中（PID: ${pids}）。`);
+    console.error("       请保存内容并退出应用后，重新执行 bun run linux。");
+    process.exit(1);
+  }
+  // pgrep 退出码 1 表示没有匹配进程。
+  if (result.status !== 1) {
     console.warn(
-      "[linux] 停止旧实例失败（继续打包）：",
-      err.message || String(err),
+      "[linux] 无法检查应用是否在运行（继续打包）：",
+      result.error?.message || result.stderr?.trim() || `pgrep 退出码 ${result.status}`,
     );
   }
 }
 
-stopRunningApp();
+exitIfAppRunning();
 
 const env = {
   ...process.env,

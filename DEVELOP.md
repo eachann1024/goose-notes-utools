@@ -54,16 +54,13 @@ bun run build
 
 ```bash
 # 开发调试（Vite http://localhost:6001 + Electron；不经过 uTools 打包）
-bun run mac:dev
+bun run electron:dev
 
 # 构建 macOS .app（Apple Silicon arm64；前端产物在 dist-electron/renderer/）
 # 未签名：CSC_IDENTITY_AUTO_DISCOVERY=false
 bun run mac
 
-# Windows：开发调试
-bun run win:dev
-
-# Windows：构建 NSIS 安装包（bun run build:win 为等价别名）
+# Windows：构建 NSIS 安装包（开发调试同样用 bun run electron:dev）
 # - Windows 上原生构建；
 # - 在 macOS 上需要 Wine。缺少 Wine 时脚本会失败并提示，不使用 mingw 交叉编译。
 bun run win
@@ -82,7 +79,7 @@ bun run win
 
 源码构建中间产物在 `dist-electron/packaged/` 下。macOS 主窗 hiddenInset + traffic lights；Windows 使用系统原生边框（无 overlay）。
 
-桌面端冒烟清单（macOS 用 `bun run mac` 产物或 `bun run mac:dev`，Windows 用 `bun run win` 产物或 `bun run win:dev`；完整 GUI 验收需人工逐项过）：
+桌面端冒烟清单（macOS 用 `bun run mac` 产物，Windows 用 `bun run win` 产物，两个平台开发调试都用 `bun run electron:dev`；完整 GUI 验收需人工逐项过）：
 
 1. 启动：`.app` 能打开，主窗口 1250x800 正常渲染，无白屏
 2. 选文件夹：设置里添加本地文件夹记事本，目录选择器可用
