@@ -3,6 +3,7 @@ import {
   createTransport,
   init,
 } from "@sentry/browser";
+import { isServiceUrlAllowed } from "@/lib/serviceUrl";
 import {
   GOOSE_NOTE_PROJECT,
   resolveErrorReportingConfig,
@@ -154,6 +155,10 @@ export function initGooseNoteErrorReporting() {
   if (!shouldReportErrors(config) || !config.dsn) return;
 
   try {
+    if (!isServiceUrlAllowed(new URL(config.dsn))) {
+      console.warn("[error-reporting] 公网 Sentry 服务必须使用 HTTPS，请检查 error-reporting.json");
+      return;
+    }
     init({
       dsn: config.dsn,
       environment: config.environment,

@@ -33,6 +33,7 @@ interface SettingsAIProviderSectionProps {
   savingCustomConfig: boolean;
   allowCustomBaseURL: boolean;
   customBaseURL: string;
+  customBaseURLError: string | null;
   setCustomBaseURL: (value: string) => void;
   apiKeyDraft: string;
   setApiKeyDraft: (value: string) => void;
@@ -86,6 +87,7 @@ export function SettingsAIProviderSection({
   savingCustomConfig,
   allowCustomBaseURL,
   customBaseURL,
+  customBaseURLError,
   setCustomBaseURL,
   apiKeyDraft,
   setApiKeyDraft,
@@ -209,7 +211,19 @@ export function SettingsAIProviderSection({
                 }
                 autoComplete="off"
                 spellCheck={false}
+                aria-invalid={Boolean(customBaseURLError)}
+                aria-describedby={
+                  customBaseURLError ? "custom-ai-base-url-error" : undefined
+                }
               />
+              {customBaseURLError ? (
+                <p
+                  id="custom-ai-base-url-error"
+                  className="text-sm text-destructive"
+                >
+                  {customBaseURLError}
+                </p>
+              ) : null}
             </div>
           ) : null}
 

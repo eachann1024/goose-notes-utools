@@ -419,6 +419,7 @@ declare global {
   const isPlatformPrimaryModifierEvent: typeof import('./lib/shortcut-platform').isPlatformPrimaryModifierEvent
   const isQuickNoteDraftEmpty: typeof import('./stores/useQuickNote').isQuickNoteDraftEmpty
   const isRandomPageIcon: typeof import('./lib/randomPageIcon').isRandomPageIcon
+  const isServiceUrlAllowed: typeof import('./lib/serviceUrl').isServiceUrlAllowed
   const isSidebarListCollapseArmed: typeof import('./lib/sidebarListCollapse').isSidebarListCollapseArmed
   const isSidebarPageListTarget: typeof import('./lib/sidebarListCollapse').isSidebarPageListTarget
   const isSpecialTab: typeof import('./stores/useTabs').isSpecialTab

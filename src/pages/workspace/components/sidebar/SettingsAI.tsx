@@ -18,6 +18,7 @@ import {
   type AIProviderId,
   type CustomAIProtocol,
 } from "@/lib/ai-provider";
+import { getCustomAIBaseURLError } from "@/lib/ai-provider/modelCatalog";
 import { useSettings, type AISettings } from "@/stores/useSettings";
 import { SettingsSectionCard } from "./settings/SettingsSectionCard";
 import { cn } from "@/lib/utils";
@@ -201,13 +202,18 @@ export function SettingsAI({
     });
   };
 
+  const customBaseURLError =
+    allowCustomBaseURL && customBaseURL.trim()
+      ? getCustomAIBaseURLError(customBaseURL)
+      : null;
   const saveButtonReason = savingCustomConfig
     ? "正在保存并读取模型列表"
-    : !apiKeyDraft.trim()
-      ? CUSTOM_AI_KEY_HINT
-      : allowCustomBaseURL && !customBaseURL.trim()
-        ? "请填写 Base URL"
-        : null;
+    : customBaseURLError ??
+      (!apiKeyDraft.trim()
+        ? CUSTOM_AI_KEY_HINT
+        : allowCustomBaseURL && !customBaseURL.trim()
+          ? "请填写 Base URL"
+          : null);
 
   const modelButtonDisabled =
     !enabled || savingCustomConfig || customModels.length === 0;
@@ -226,6 +232,12 @@ export function SettingsAI({
     connection: ProviderConnection,
     action: "save" | "switch" | "refresh",
   ) => {
+    const urlError = getCustomAIBaseURLError(connection.baseURL);
+    if (urlError) {
+      toast.error(urlError);
+      return;
+    }
+
     const apiKey = connection.apiKey.trim();
     if (!apiKey) {
       toast.error(CUSTOM_AI_KEY_HINT);
@@ -435,6 +447,7 @@ export function SettingsAI({
         savingCustomConfig={savingCustomConfig}
         allowCustomBaseURL={allowCustomBaseURL}
         customBaseURL={customBaseURL}
+        customBaseURLError={customBaseURLError}
         setCustomBaseURL={setCustomBaseURL}
         apiKeyDraft={apiKeyDraft}
         setApiKeyDraft={setApiKeyDraft}

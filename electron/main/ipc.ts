@@ -12,6 +12,7 @@ import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/p
 import { watch, type FSWatcher, type WatchEventType } from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { isServiceUrlAllowed } from "../../src/lib/serviceUrl";
 import {
   addSessionAllowed,
   addVaultRoot,
@@ -233,23 +234,11 @@ function senderWindow(event: Electron.IpcMainInvokeEvent): BrowserWindow | null 
 }
 
 function isNetFetchAllowed(url: string): boolean {
-  let parsed: URL;
   try {
-    parsed = new URL(url);
+    return isServiceUrlAllowed(new URL(url));
   } catch {
     return false;
   }
-  if (parsed.protocol === "https:") return true;
-  if (
-    parsed.protocol === "http:" &&
-    (parsed.hostname === "localhost" ||
-      parsed.hostname === "127.0.0.1" ||
-      parsed.hostname === "[::1]" ||
-      parsed.hostname === "::1")
-  ) {
-    return true;
-  }
-  return false;
 }
 
 function isOpenUrlAllowed(url: string): boolean {
@@ -533,7 +522,7 @@ export function registerIpcHandlers(): void {
       init?: { method?: string; headers?: Record<string, string>; body?: string },
     ) => {
       if (!isNetFetchAllowed(url)) {
-        throw new Error("netFetch 仅允许 localhost/127.0.0.1 与 https");
+        throw new Error("公网服务必须使用 HTTPS，HTTP 仅用于本机或局域网地址");
       }
       const response = await fetch(url, {
         method: init?.method,

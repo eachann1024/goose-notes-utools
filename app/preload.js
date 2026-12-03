@@ -25,6 +25,7 @@ const {
   stripMarkdownSyntax,
 } = require("./mcp-tools.cjs");
 const { fetchPublicText } = require("./web-fetch.cjs");
+const { isServiceUrlAllowed } = require("./service-url.cjs");
 const {
   shouldHideOnHotkeyRetrigger,
   hidePluginToBackground,
@@ -2087,7 +2088,10 @@ if (typeof window !== "undefined" && typeof utools !== "undefined") {
     if (!enabled || !dsn) return null;
     try {
       const parsed = new NodeURL(dsn);
-      if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+      if (!isServiceUrlAllowed(parsed)) {
+        console.warn("[goose-note] 公网 Sentry 服务必须使用 HTTPS，请检查 error-reporting.json");
+        return null;
+      }
       const publicKey = parsed.username;
       const pathParts = parsed.pathname.split("/").filter(Boolean);
       const projectId = pathParts.pop();
@@ -2179,11 +2183,9 @@ if (typeof window !== "undefined" && typeof utools !== "undefined") {
         const parsed = new NodeURL(target.endpoint);
         const lib = parsed.protocol === "https:" ? https : http;
         const req = lib.request(
+          parsed,
           {
             method: "POST",
-            hostname: parsed.hostname,
-            port: parsed.port || (parsed.protocol === "https:" ? 443 : 80),
-            path: parsed.pathname + parsed.search,
             headers: {
               "Content-Type": "application/x-sentry-envelope",
               "Content-Length": String(envelopeBuffer.length),

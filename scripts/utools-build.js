@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { buildSync } from 'esbuild';
 
 const distDir = path.resolve('dist');
 const rootDir = path.resolve('.');
@@ -41,6 +42,12 @@ try {
   if (fs.existsSync(webFetchHelperSrc)) {
     fs.copyFileSync(webFetchHelperSrc, path.join(distDir, 'web-fetch.cjs'));
   }
+
+  buildSync({
+    entryPoints: [path.join(rootDir, 'src/lib/serviceUrl.ts')],
+    outfile: path.join(distDir, 'service-url.cjs'),
+    format: 'cjs',
+  });
 
   const hotkeyToggleSrc = path.join(rootDir, 'preload/pluginHotkeyToggle.cjs');
   if (fs.existsSync(hotkeyToggleSrc)) {

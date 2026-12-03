@@ -147,7 +147,9 @@ export function SettingsDataPanel({
       setRemoteFiles(list);
     } catch (err) {
       console.error(err);
-      toast.error("加载远端列表失败");
+      toast.error("加载远端列表失败", {
+        description: err instanceof Error ? err.message : String(err),
+      });
     } finally {
       setRemoteLoading(false);
     }

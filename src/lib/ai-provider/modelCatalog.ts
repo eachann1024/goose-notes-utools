@@ -1,3 +1,4 @@
+import { isServiceUrlAllowed } from "@/lib/serviceUrl";
 import type {
   AIModelOption,
   AISettingsLike,
@@ -120,6 +121,22 @@ export function getDefaultCustomAIBaseURL(protocol: CustomAIProtocol) {
     : DEFAULT_OPENAI_BASE_URL;
 }
 
+export function getCustomAIBaseURLError(baseURL: string): string | null {
+  if (!/^https?:\/\//i.test(baseURL.trim())) {
+    return "AI 服务地址必须以 http:// 或 https:// 开头";
+  }
+
+  let url: URL;
+  try {
+    url = new URL(baseURL);
+  } catch {
+    return "AI 服务地址格式无效，请填写完整的 HTTP 或 HTTPS 地址";
+  }
+  return isServiceUrlAllowed(url)
+    ? null
+    : "公网 AI 服务必须使用 HTTPS，请修改服务地址";
+}
+
 export function getCustomAIBaseURL(
   settings: AISettingsLike,
   protocol: CustomAIProtocol = resolveActiveProtocol(settings),
@@ -130,16 +147,17 @@ export function getCustomAIBaseURL(
     return fixedBaseURL;
   }
 
-  if (protocol === "claude") {
-    const baseURL = settings.customClaudeBaseURL?.trim();
-    return baseURL || DEFAULT_CLAUDE_BASE_URL;
-  }
-  if (protocol === "openai") {
-    const baseURL = settings.customOpenAIBaseURL?.trim();
-    return baseURL || DEFAULT_OPENAI_BASE_URL;
-  }
-  const baseURL = settings.customOpenAIResponsesBaseURL?.trim();
-  return baseURL || DEFAULT_OPENAI_BASE_URL;
+  const configuredBaseURL =
+    protocol === "claude"
+      ? settings.customClaudeBaseURL
+      : protocol === "openai"
+        ? settings.customOpenAIBaseURL
+        : settings.customOpenAIResponsesBaseURL;
+  const baseURL =
+    configuredBaseURL?.trim() || getDefaultCustomAIBaseURL(protocol);
+  const error = getCustomAIBaseURLError(baseURL);
+  if (error) throw new Error(error);
+  return baseURL;
 }
 
 export function getCustomAIApiKey(
@@ -314,6 +332,9 @@ export async function fetchCustomAIModels(config: {
   if (!apiKey) {
     throw new Error(getApiKeyMissingMessage());
   }
+
+  const urlError = getCustomAIBaseURLError(config.baseURL);
+  if (urlError) throw new Error(urlError);
 
   const providerId = isAIProviderId(config.providerId)
     ? config.providerId
