@@ -47,11 +47,11 @@ const clonePage = <T>(value: T): T => structuredClone(value) as T;
 const putDocWithRetry = <T>(id: string, data: T): boolean => {
   const current = UToolsAdapter.db.get<T>(id);
   let result = UToolsAdapter.db.put(id, data, current?._rev);
-  if (result.ok !== false) return true;
+  if (result.ok) return true;
 
   const latest = UToolsAdapter.db.get<T>(id);
   result = UToolsAdapter.db.put(id, data, latest?._rev);
-  if (result.ok === false) {
+  if (!result.ok) {
     console.error("[pageRepository] db.put failed", id, result.error);
     return false;
   }
@@ -62,7 +62,7 @@ const removeDoc = (id: string): void => {
   const current = UToolsAdapter.db.get(id);
   if (!current) return;
   const result = UToolsAdapter.db.remove(id);
-  if (result.ok === false) {
+  if (!result.ok) {
     console.error("[pageRepository] db.remove failed", id, result.error);
   }
 };

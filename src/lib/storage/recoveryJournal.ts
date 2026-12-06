@@ -61,7 +61,7 @@ const putDocWithCas = (
     const next = build(currentDoc?.data ?? null);
     if (!next) return null;
     const result = UToolsAdapter.db.put(idForDb, next, currentDoc?._rev);
-    if (result.ok !== false) return next;
+    if (result.ok) return next;
   }
   console.error("[recovery-journal] CAS put failed", source, id);
   return null;

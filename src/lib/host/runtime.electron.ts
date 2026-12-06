@@ -15,35 +15,8 @@ import type {
   HostPutResult,
   HostRemoveResult,
 } from "./types";
+import { nextWebRev, readWebDb, writeWebDb } from "./dbResult";
 import { getGooseDesktop } from "@/lib/electron/runtime";
-
-const WEB_DB_STORAGE_KEY = "goose-note:web-db";
-
-const readWebDb = (): Record<string, HostDoc<unknown>> => {
-  if (typeof window === "undefined") return {};
-  try {
-    const raw = window.localStorage.getItem(WEB_DB_STORAGE_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" ? parsed : {};
-  } catch {
-    return {};
-  }
-};
-
-const writeWebDb = (db: Record<string, HostDoc<unknown>>): void => {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(WEB_DB_STORAGE_KEY, JSON.stringify(db));
-  } catch {
-    // ignore
-  }
-};
-
-const nextWebRev = (current?: string): string => {
-  const rev = Number(String(current || "0").split("-")[0] || 0) + 1;
-  return `${rev}-${Date.now().toString(36)}`;
-};
 
 const electronAttachments = () => import("@/lib/electron/attachments");
 
@@ -91,8 +64,10 @@ export const hostRuntime: HostRuntime = {
       const db = readWebDb();
       const nextRev = nextWebRev(rev || db[id]?._rev);
       db[id] = { _id: id, _rev: nextRev, data };
-      writeWebDb(db);
-      return { id, ok: true, rev: nextRev };
+      const written = writeWebDb(db);
+      return written.ok
+        ? { id, ok: true, rev: nextRev }
+        : { id, ok: false, error: written.error };
     },
     get: <T>(id: string): HostDoc<T> | null => {
       return (readWebDb()[id] as HostDoc<T> | undefined) ?? null;
@@ -100,11 +75,13 @@ export const hostRuntime: HostRuntime = {
     remove: (id: string): HostRemoveResult => {
       const db = readWebDb();
       delete db[id];
-      writeWebDb(db);
+      const written = writeWebDb(db);
       void electronAttachments()
         .then((mod) => mod.removeAttachment(id))
         .catch(() => {});
-      return { id, ok: true };
+      return written.ok
+        ? { id, ok: true }
+        : { id, ok: false, error: written.error };
     },
     allDocs: <T>(prefix = ""): Array<HostDoc<T>> => {
       return Object.values(readWebDb()).filter((doc) =>

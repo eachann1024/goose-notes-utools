@@ -144,8 +144,8 @@ export const fileStorage = {
     const buffer = new Uint8Array(await file.arrayBuffer());
     const result = await UToolsAdapter.db.postAttachment(attachmentId, buffer, mimeType);
 
-    if (!result || result.ok === false) {
-      const detail = typeof result?.error === "string" ? result.error : "";
+    if (!result.ok) {
+      const detail = typeof result.error === "string" ? result.error : "";
       if (detail.includes("上限")) {
         throw new Error(detail);
       }

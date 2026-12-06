@@ -453,6 +453,9 @@ if (typeof window !== "undefined" && typeof utools !== "undefined") {
     return null;
   };
 
+  const isDbPutOk = (result) =>
+    Boolean(result && result.ok === true && !result.error);
+
   const writeStoredString = (storageKey, value) => {
     let saved = false;
     try {
@@ -464,7 +467,7 @@ if (typeof window !== "undefined" && typeof utools !== "undefined") {
           _rev: current?._rev,
           data: { value, updatedAt: Date.now() },
         });
-        if (result?.ok === false) {
+        if (!isDbPutOk(result)) {
           const latest = utools.db.get(docId);
           result = utools.db.put({
             _id: docId,
@@ -472,7 +475,7 @@ if (typeof window !== "undefined" && typeof utools !== "undefined") {
             data: { value, updatedAt: Date.now() },
           });
         }
-        saved = result?.ok !== false;
+        saved = isDbPutOk(result);
       }
     } catch {
       /* noop */

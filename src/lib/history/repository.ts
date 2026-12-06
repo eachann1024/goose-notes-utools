@@ -15,9 +15,9 @@ const saveHistoryDoc = <T>(key: string, data: T): void => {
     return UToolsAdapter.db.put(key, data, existing?._rev);
   };
   let result = write();
-  if (result.ok !== false) return;
+  if (result.ok) return;
   result = write();
-  if (result.ok === false) {
+  if (!result.ok) {
     throw new Error("历史版本未能保存，请稍后重试", { cause: result.error });
   }
 };

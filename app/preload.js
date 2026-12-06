@@ -93,6 +93,9 @@ if (typeof window !== "undefined" && typeof utools !== "undefined") {
     return null;
   };
 
+  const isDbPutOk = (result) =>
+    Boolean(result && result.ok === true && !result.error);
+
   const writeStoredDocString = (storageKey, value) => {
     try {
       if (utools?.db?.put && utools?.db?.get) {
@@ -106,7 +109,7 @@ if (typeof window !== "undefined" && typeof utools !== "undefined") {
             updatedAt: Date.now(),
           },
         });
-        if (result?.ok !== false) return true;
+        if (isDbPutOk(result)) return true;
 
         const latest = utools.db.get(docId);
         result = utools.db.put({
@@ -117,7 +120,7 @@ if (typeof window !== "undefined" && typeof utools !== "undefined") {
             updatedAt: Date.now(),
           },
         });
-        if (result?.ok !== false) return true;
+        if (isDbPutOk(result)) return true;
       }
     } catch (error) {
       console.error("[goose-note] write storage doc failed:", error);
