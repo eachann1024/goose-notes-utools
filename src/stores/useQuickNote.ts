@@ -1,4 +1,4 @@
-import { create } from "zustand";
+import { createSelectorStore } from "@/stores/shared/createSelectorStore";
 import { persist, createJSONStorage } from "zustand/middleware";
 import type { StateStorage } from "zustand/middleware";
 import {
@@ -424,7 +424,7 @@ export function getActiveDraftContent(state: {
 /** 会话内每槽最近一次成功记入撤销栈的时间（不持久化，仅用于输入合并窗口）。 */
 const lastUndoRecordAtBySlot: Partial<Record<QuickNoteSlot, number>> = {};
 
-export const useQuickNote = create<QuickNoteState>()(
+export const useQuickNote = createSelectorStore<QuickNoteState>()(
   persist(
     (set, get) => ({
       activeSlot: 1,

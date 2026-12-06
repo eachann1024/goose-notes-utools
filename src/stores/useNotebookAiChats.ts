@@ -1,4 +1,4 @@
-import { create } from "zustand";
+import { createSelectorStore } from "@/stores/shared/createSelectorStore";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { prepareNotebookAiMessagesForPersistence } from "@/lib/notebook-ai/messageUtils";
 import type { NotebookAiMessage } from "@/lib/notebook-ai/types";
@@ -345,7 +345,7 @@ export function migrateNotebookAiChatsState(
   };
 }
 
-export const useNotebookAiChats = create<NotebookAiChatsState>()(
+export const useNotebookAiChats = createSelectorStore<NotebookAiChatsState>()(
   persist(
     (set, get) => ({
       chats: {},

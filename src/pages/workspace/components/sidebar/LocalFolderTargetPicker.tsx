@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useShallow } from "zustand/react/shallow";
 import * as LucideIcons from "lucide-react";
 import {
   CommandDialog,
@@ -30,7 +31,16 @@ export function LocalFolderTargetPicker() {
     pageId,
     importFiles,
     closePicker,
-  } = useLocalFolderTargetPicker();
+  } = useLocalFolderTargetPicker(
+    useShallow((s) => ({
+      open: s.open,
+      mode: s.mode,
+      workspaceId: s.workspaceId,
+      pageId: s.pageId,
+      importFiles: s.importFiles,
+      closePicker: s.closePicker,
+    })),
+  );
   const pages = usePages((s) => s.pages);
   const moveLocalPage = usePages((s) => s.moveLocalPage);
   const setExpandPageId = usePages((s) => s.setExpandPageId);

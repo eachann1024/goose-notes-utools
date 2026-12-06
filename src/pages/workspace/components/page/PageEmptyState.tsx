@@ -143,25 +143,24 @@ function useAiChipTilt(enabled: boolean) {
 }
 
 export function PageEmptyState() {
-  const {
-    createPage,
-    createLocalPage,
-    pages,
-    loadLocalFolderPages,
-  } = usePages();
-  const {
-    activeNotebookId,
-    notebooks,
-    createNotebook,
-    setActiveNotebook,
-    createLocalFolderNotebook,
-  } = useNotebooks();
+  const createPage = usePages((s) => s.createPage);
+  const createLocalPage = usePages((s) => s.createLocalPage);
+  const loadLocalFolderPages = usePages((s) => s.loadLocalFolderPages);
+  const activeNotebookId = useNotebooks((s) => s.activeNotebookId);
+  const isLocalFolder = useNotebooks((s) =>
+    s.activeNotebookId
+      ? s.notebooks[s.activeNotebookId]?.source === "local-folder"
+      : false,
+  );
+  const createNotebook = useNotebooks((s) => s.createNotebook);
+  const setActiveNotebook = useNotebooks((s) => s.setActiveNotebook);
+  const createLocalFolderNotebook = useNotebooks(
+    (s) => s.createLocalFolderNotebook,
+  );
   const openInCurrentTab = useTabs((state) => state.openInCurrentTab);
   const aiEnabled = useSettings((s) => s.ai.enabled);
   const aiTilt = useAiChipTilt(aiEnabled);
   const [paused, setPaused] = useState(() => document.hidden);
-  const activeNotebook = activeNotebookId ? notebooks[activeNotebookId] : null;
-  const isLocalFolder = activeNotebook?.source === "local-folder";
   const [vaultDialog, setVaultDialog] = useState<{
     open: boolean;
     parentDir: string | null;
@@ -170,6 +169,8 @@ export function PageEmptyState() {
   const activateOrCreatePage = useCallback(async (
     source: "sidebar" | "shortcut" = "sidebar",
   ) => {
+    const notebooks = useNotebooks.getState().notebooks;
+    const activeNotebook = activeNotebookId ? notebooks[activeNotebookId] : null;
     // Electron 仅本地文件夹模式：无仓库时禁止建页，也绝不自动创建内置笔记本
     if (isElectronHost && activeNotebook?.source !== "local-folder") return null;
     // 如果没有活跃笔记本，创建一个默认笔记本
@@ -186,9 +187,9 @@ export function PageEmptyState() {
     }
 
     const notebook = notebookId ? notebooks[notebookId] : undefined;
-    const isLocalFolder = notebook?.source === "local-folder";
+    const isTargetLocalFolder = notebook?.source === "local-folder";
 
-    if (isLocalFolder) {
+    if (isTargetLocalFolder) {
       const localPageId = await createLocalPage(undefined, notebookId || undefined);
       if (localPageId) {
         trackEvent("note.create", { source });
@@ -198,6 +199,7 @@ export function PageEmptyState() {
     }
 
     const matchWorkspaceId = notebookId || DEFAULT_NOTEBOOK;
+    const pages = usePages.getState().pages;
     const existingBlankPage = Object.values(pages).find((p) => {
       const matchWorkspace = p.workspaceId === matchWorkspaceId;
       const notTrashed = !p.trashedAt;
@@ -227,15 +229,11 @@ export function PageEmptyState() {
     openInCurrentTab(newPageId);
     return newPageId;
   }, [
-    activeNotebook,
     activeNotebookId,
-    isLocalFolder,
-    notebooks,
     createNotebook,
     setActiveNotebook,
     createLocalPage,
     openInCurrentTab,
-    pages,
     createPage,
   ]);
 

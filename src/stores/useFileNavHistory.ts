@@ -1,4 +1,4 @@
-import { create } from "zustand";
+import { createSelectorStore } from "@/stores/shared/createSelectorStore";
 
 export const FILE_NAV_WELCOME = "welcome";
 export const FILE_NAV_AI_PANEL = "ai-panel";
@@ -43,7 +43,7 @@ interface FileNavHistoryState {
   reset: () => void;
 }
 
-export const useFileNavHistory = create<FileNavHistoryState>()((set, get) => ({
+export const useFileNavHistory = createSelectorStore<FileNavHistoryState>()((set, get) => ({
   entries: [],
   index: -1,
   navigating: false,

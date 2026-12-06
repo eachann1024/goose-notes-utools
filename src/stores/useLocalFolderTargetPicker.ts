@@ -1,4 +1,4 @@
-import { create } from "zustand";
+import { createSelectorStore } from "@/stores/shared/createSelectorStore";
 
 export type LocalFolderTargetPickerMode = "move" | "import";
 
@@ -13,7 +13,7 @@ type PickerState = {
   closePicker: () => void;
 };
 
-export const useLocalFolderTargetPicker = create<PickerState>((set) => ({
+export const useLocalFolderTargetPicker = createSelectorStore<PickerState>((set) => ({
   open: false,
   mode: "move",
   workspaceId: "",
