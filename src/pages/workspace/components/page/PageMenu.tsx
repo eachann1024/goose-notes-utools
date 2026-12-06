@@ -35,26 +35,27 @@ export function PageMenu() {
     width: typeof window === "undefined" ? 0 : window.innerWidth,
     height: typeof window === "undefined" ? 0 : window.innerHeight,
   }));
-  const {
-    activePageId,
-    getPage,
-    updatePage,
-    createPage,
-    createLocalPageRecord,
-    setActivePage,
-  } = usePages();
-  const { activeNotebookId, notebooks } = useNotebooks();
-  const page = activePageId ? getPage(activePageId) : undefined;
-  const activeNotebook = activeNotebookId
-    ? notebooks[activeNotebookId]
-    : undefined;
-  const isLocalFolderNotebook = activeNotebook?.source === "local-folder";
+  const activePageId = usePages((s) => s.activePageId);
+  const page = usePages((s) =>
+    s.activePageId ? s.pages[s.activePageId] : undefined,
+  );
+  const updatePage = usePages((s) => s.updatePage);
+  const createPage = usePages((s) => s.createPage);
+  const createLocalPageRecord = usePages((s) => s.createLocalPageRecord);
+  const setActivePage = usePages((s) => s.setActivePage);
+  const activeNotebookId = useNotebooks((s) => s.activeNotebookId);
+  const isLocalFolderNotebook = useNotebooks((s) =>
+    s.activeNotebookId
+      ? s.notebooks[s.activeNotebookId]?.source === "local-folder"
+      : false,
+  );
   const [themeSelectorOpen, setThemeSelectorOpen] = useState(false);
   const [selectedBlocks, setSelectedBlocks] = useState<BlockNoteContent>([]);
   const selectedBlocksRef = useRef<BlockNoteContent>([]);
   const isLocalItem = Boolean(page?.localFilePath);
-  const { openTabs, activeTabId } = useTabs();
-  const activeTab = openTabs.find((tab) => tab.id === activeTabId);
+  const activeTab = useTabs((s) =>
+    s.openTabs.find((tab) => tab.id === s.activeTabId),
+  );
   const canOpenInNewWindow = isElectronRuntime();
 
   const captureSelectedBlocks = () => {

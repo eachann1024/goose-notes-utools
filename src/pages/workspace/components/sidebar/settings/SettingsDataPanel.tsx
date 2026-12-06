@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { Download, FileText, Globe, RotateCcw, Upload, Cloud, CloudOff, RefreshCw, ChevronRight, Trash2 } from "lucide-react";
 import type { ExportOptions } from "@/lib/export";
 import { SelectableCard } from "@/components/ui/selectable-card";
@@ -90,7 +91,21 @@ export function SettingsDataPanel({
     webdavLastDownloadAt,
     webdavLastDownloadFilename,
     updateWebdavSettings,
-  } = useSettings();
+  } = useSettings(
+    useShallow((s) => ({
+      webdavUrl: s.webdavUrl,
+      webdavUsername: s.webdavUsername,
+      webdavPassword: s.webdavPassword,
+      webdavRemoteDir: s.webdavRemoteDir,
+      webdavRetentionDays: s.webdavRetentionDays,
+      webdavAutoBackupEnabled: s.webdavAutoBackupEnabled,
+      webdavLastUploadAt: s.webdavLastUploadAt,
+      webdavLastUploadFilename: s.webdavLastUploadFilename,
+      webdavLastDownloadAt: s.webdavLastDownloadAt,
+      webdavLastDownloadFilename: s.webdavLastDownloadFilename,
+      updateWebdavSettings: s.updateWebdavSettings,
+    })),
+  );
 
   const [tempUrl, setTempUrl] = useState(webdavUrl);
   const [tempUsername, setTempUsername] = useState(webdavUsername);

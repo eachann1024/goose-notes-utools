@@ -1,4 +1,4 @@
-import { create } from "zustand";
+import { createSelectorStore } from "@/stores/shared/createSelectorStore";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { uToolsStorage } from "@/lib/storage";
 import { removeLocalPageMetaByWorkspaceId } from "@/lib/storage/pageRepository";
@@ -97,7 +97,7 @@ const DEFAULT_NOTEBOOK_ID = "default-notebook";
 const isElectronHost =
   typeof __HOST_TARGET__ !== "undefined" && __HOST_TARGET__ === "electron";
 
-export const useNotebooks = create<NotebooksState>()(
+export const useNotebooks = createSelectorStore<NotebooksState>()(
   persist(
     (set, get) => ({
       notebooks: isElectronHost

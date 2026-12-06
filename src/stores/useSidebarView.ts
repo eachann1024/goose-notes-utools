@@ -1,4 +1,4 @@
-import { create } from "zustand";
+import { createSelectorStore } from "@/stores/shared/createSelectorStore";
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 
 const EMPTY_ARRAY: string[] = [];
@@ -88,7 +88,7 @@ type State = {
   setFavoritesCollapsed: (collapsed: boolean) => void;
 };
 
-export const useSidebarView = create<State>()(
+export const useSidebarView = createSelectorStore<State>()(
   persist(
     (set, get) => ({
       expandedByNotebook: {},

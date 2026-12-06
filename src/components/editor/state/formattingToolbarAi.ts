@@ -1,4 +1,4 @@
-import { create } from "zustand";
+import { createSelectorStore } from "@/stores/shared/createSelectorStore";
 
 interface FormattingToolbarAiState {
   active: boolean;
@@ -7,7 +7,7 @@ interface FormattingToolbarAiState {
   reset: () => void;
 }
 
-export const useFormattingToolbarAi = create<FormattingToolbarAiState>((set) => ({
+export const useFormattingToolbarAi = createSelectorStore<FormattingToolbarAiState>((set) => ({
   active: false,
   selection: null,
   activate: (selection) => set({ active: true, selection }),
