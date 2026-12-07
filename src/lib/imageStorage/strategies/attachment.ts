@@ -56,11 +56,11 @@ export class AttachmentStrategy implements IImageStorageStrategy {
 
     // 存储到宿主附件（uTools 上限约 10MB，Electron 桌面端 50MB）
     const result = await UToolsAdapter.db.postAttachment(id, buffer, out.type)
-    if (!result || result.ok === false) {
+    if (!result.ok) {
       const detail =
-        result && typeof result.error === 'string'
+        typeof result.error === 'string'
           ? result.error
-          : result?.error
+          : result.error
             ? JSON.stringify(result.error)
             : 'unknown'
       if (detail.includes('上限')) {
@@ -72,9 +72,6 @@ export class AttachmentStrategy implements IImageStorageStrategy {
     return `${ATT_PREFIX}${id}`
   }
 
-  /**
-   * 加载附件图片
-   */
   async load(ref: string): Promise<Blob | null> {
     const id = ref.slice(ATT_PREFIX.length)
     const data = await UToolsAdapter.db.getAttachment(id)
@@ -84,9 +81,6 @@ export class AttachmentStrategy implements IImageStorageStrategy {
     return new Blob([data.buffer as ArrayBuffer], { type: mimeType })
   }
 
-  /**
-   * 删除附件
-   */
   async delete(ref: string): Promise<void> {
     const id = ref.slice(ATT_PREFIX.length)
     try {

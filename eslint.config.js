@@ -102,6 +102,38 @@ const goosePlugin = {
   },
 }
 
+const hostDbOkNotFalseMessage =
+  "Do not check '.ok !== false'; host/DB failures (e.g. uTools PouchDB '{ error: true }') and empty responses have 'ok === undefined' and are misread as success. Normalize at the host boundary (normalizeHostDbWriteResult) and check 'result.ok === true' or 'if (result.ok)'."
+
+const hostDbOkNotFalseSelectors = [
+  {
+    selector:
+      "BinaryExpression[operator=/^!==?$/][right.value=false][left.type='MemberExpression'][left.property.name='ok']",
+    message: hostDbOkNotFalseMessage,
+  },
+  {
+    selector:
+      "BinaryExpression[operator=/^!==?$/][right.value=false][left.type='ChainExpression'][left.expression.type='MemberExpression'][left.expression.property.name='ok']",
+    message: hostDbOkNotFalseMessage,
+  },
+]
+
+const preloadDbOkFalseMessage =
+  "Do not check '.ok === false' in preload scripts; uTools PouchDB errors return '{ error: true }' with 'ok === undefined'. Check 'Boolean(result && result.ok === true && !result.error)' instead."
+
+const preloadDbOkFalseSelectors = [
+  {
+    selector:
+      "BinaryExpression[operator=/^===?$/][right.value=false][left.type='MemberExpression'][left.property.name='ok']",
+    message: preloadDbOkFalseMessage,
+  },
+  {
+    selector:
+      "BinaryExpression[operator=/^===?$/][right.value=false][left.type='ChainExpression'][left.expression.type='MemberExpression'][left.expression.property.name='ok']",
+    message: preloadDbOkFalseMessage,
+  },
+]
+
 export default defineConfig([
   globalIgnores([
     'dist',
@@ -142,6 +174,7 @@ export default defineConfig([
           ],
         },
       ],
+      'no-restricted-syntax': ['error', ...hostDbOkNotFalseSelectors],
       '@typescript-eslint/no-explicit-any': 'warn',
       '@typescript-eslint/no-unused-vars': 'warn',
       '@typescript-eslint/no-require-imports': 'warn',
@@ -176,6 +209,25 @@ export default defineConfig([
     files: ['src/stores/shared/createSelectorStore.ts'],
     rules: {
       'no-restricted-imports': 'off',
+    },
+  },
+  {
+    files: ['preload/*.cjs'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'commonjs',
+      globals: {
+        ...globals.node,
+        ...globals.browser,
+        utools: 'readonly',
+      },
+    },
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...hostDbOkNotFalseSelectors,
+        ...preloadDbOkFalseSelectors,
+      ],
     },
   },
 ])

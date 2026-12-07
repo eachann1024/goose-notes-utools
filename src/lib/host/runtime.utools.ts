@@ -1,37 +1,16 @@
 import type { HostDoc, HostRuntime, HostPutResult, HostRemoveResult } from "./types";
-
-const WEB_DB_STORAGE_KEY = "goose-note:web-db";
+import {
+  nextWebRev,
+  normalizeHostDbRemoveResult,
+  normalizeHostDbWriteResult,
+  readWebDb,
+  writeWebDb,
+} from "./dbResult";
 
 const isUToolsEnv = () =>
   typeof window !== "undefined" && typeof window.utools !== "undefined";
 
 const getUTools = () => (isUToolsEnv() ? (window as any).utools : null);
-
-const readWebDb = (): Record<string, HostDoc<unknown>> => {
-  if (typeof window === "undefined") return {};
-  try {
-    const raw = window.localStorage.getItem(WEB_DB_STORAGE_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" ? parsed : {};
-  } catch {
-    return {};
-  }
-};
-
-const writeWebDb = (db: Record<string, HostDoc<unknown>>): void => {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(WEB_DB_STORAGE_KEY, JSON.stringify(db));
-  } catch {
-    // ignore local fallback write errors
-  }
-};
-
-const nextWebRev = (current?: string): string => {
-  const rev = Number(String(current || "0").split("-")[0] || 0) + 1;
-  return `${rev}-${Date.now().toString(36)}`;
-};
 
 export const hostRuntime: HostRuntime = {
   kind: "utools",
@@ -84,15 +63,20 @@ export const hostRuntime: HostRuntime = {
         const db = readWebDb();
         const nextRev = nextWebRev(rev || db[id]?._rev);
         db[id] = { _id: id, _rev: nextRev, data };
-        writeWebDb(db);
-        return { id, ok: true, rev: nextRev };
+        const written = writeWebDb(db);
+        return written.ok
+          ? { id, ok: true, rev: nextRev }
+          : { id, ok: false, error: written.error };
       }
       try {
-        return utools.db.put({
-          _id: id,
-          _rev: rev,
-          data,
-        });
+        return normalizeHostDbWriteResult(
+          id,
+          utools.db.put({
+            _id: id,
+            _rev: rev,
+            data,
+          }),
+        );
       } catch (error) {
         return { id, ok: false, error };
       }
@@ -111,11 +95,13 @@ export const hostRuntime: HostRuntime = {
       if (!utools) {
         const db = readWebDb();
         delete db[id];
-        writeWebDb(db);
-        return { id, ok: true };
+        const written = writeWebDb(db);
+        return written.ok
+          ? { id, ok: true }
+          : { id, ok: false, error: written.error };
       }
       try {
-        return utools.db.remove(id);
+        return normalizeHostDbRemoveResult(id, utools.db.remove(id));
       } catch (error) {
         return { id, ok: false, error };
       }
@@ -139,7 +125,10 @@ export const hostRuntime: HostRuntime = {
         return { id, ok: false, error: "uTools 环境不可用" };
       }
       try {
-        return utools.db.postAttachment(id, data, type);
+        return normalizeHostDbWriteResult(
+          id,
+          utools.db.postAttachment(id, data, type),
+        );
       } catch (error) {
         return { id, ok: false, error };
       }

@@ -5,7 +5,7 @@ if (!name) {
   process.exit(1);
 }
 
-const known = new Set(["settings-open", "heading-blocks"]);
+const known = new Set(["settings-open", "heading-blocks", "host-db-result"]);
 if (!known.has(name)) {
   console.error(`✗ 未知验证: ${name}`);
   process.exit(1);

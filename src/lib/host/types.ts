@@ -17,18 +17,13 @@ export interface HostDoc<T> {
   data: T;
 }
 
-export interface HostPutResult {
-  id: string;
-  ok: boolean;
-  rev?: string;
-  error?: unknown;
-}
+export type HostPutResult =
+  | { id: string; ok: true; rev?: string }
+  | { id: string; ok: false; error?: unknown };
 
-export interface HostRemoveResult {
-  id: string;
-  ok: boolean;
-  error?: unknown;
-}
+export type HostRemoveResult =
+  | { id: string; ok: true }
+  | { id: string; ok: false; error?: unknown };
 
 /** 全局热键注册结果；state 供设置页区分 占用/无效/其它错误。 */
 export interface HostHotkeyRegisterResult {

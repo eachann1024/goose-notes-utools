@@ -74,7 +74,7 @@ const removeLegacyDoc = (id: string): void => {
   const current = UToolsAdapter.db.get(id);
   if (current) {
     const result = UToolsAdapter.db.remove(id);
-    if (result.ok === false) {
+    if (!result.ok) {
       console.error("[storageMigration] remove legacy doc failed", id, result.error);
     }
   }

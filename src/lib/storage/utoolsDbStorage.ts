@@ -94,7 +94,7 @@ const putStorageDoc = (name: string, value: string): boolean => {
     current?._rev,
   );
 
-  if (result.ok !== false) return true;
+  if (result.ok) return true;
 
   const latest = UToolsAdapter.db.get<PersistedStorageDoc>(id);
   const retry = UToolsAdapter.db.put<PersistedStorageDoc>(
@@ -106,7 +106,7 @@ const putStorageDoc = (name: string, value: string): boolean => {
     latest?._rev,
   );
 
-  if (retry.ok === false) {
+  if (!retry.ok) {
     console.error("[uToolsDbStorage] storage doc put failed", name, retry.error);
     return false;
   }
@@ -120,7 +120,7 @@ const removeStorageDoc = (name: string): boolean => {
   if (!current) return true;
 
   const result = UToolsAdapter.db.remove(id);
-  if (result.ok === false) {
+  if (!result.ok) {
     console.error("[uToolsDbStorage] storage doc remove failed", name, result.error);
     return false;
   }
