@@ -1,4 +1,4 @@
-import { create } from "zustand";
+import { createSelectorStore } from "@/stores/shared/createSelectorStore";
 
 export type AiActivityPhase = "idle" | "streaming" | "done";
 
@@ -21,7 +21,7 @@ const clearDoneTimer = () => {
   }
 };
 
-export const useAiStatus = create<AiStatusState>((set, get) => ({
+export const useAiStatus = createSelectorStore<AiStatusState>((set, get) => ({
   phase: "idle",
   doneToken: 0,
   beginStreaming: () => {

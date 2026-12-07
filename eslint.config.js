@@ -1,3 +1,6 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import js from '@eslint/js'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
@@ -6,6 +9,98 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import reactPlugin from 'eslint-plugin-react'
 import jsxA11y from 'eslint-plugin-jsx-a11y'
+
+const repoRoot = path.dirname(fileURLToPath(import.meta.url))
+
+function collectZustandStoreHooks(dir, found = new Set()) {
+  if (!fs.existsSync(dir)) return found
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = path.join(dir, entry.name)
+    if (entry.isDirectory()) {
+      if (entry.name === 'node_modules') continue
+      collectZustandStoreHooks(fullPath, found)
+    } else if (/\.(?:ts|tsx)$/.test(entry.name) && !entry.name.endsWith('.d.ts')) {
+      const content = fs.readFileSync(fullPath, 'utf8')
+      for (const match of content.matchAll(
+        /(?:^|\n)\s*(?:export\s+)?const\s+(use[A-Z]\w*)\s*=\s*(?:createSelectorStore|create)\s*[<(]/g,
+      )) {
+        found.add(match[1])
+      }
+    }
+  }
+  return found
+}
+
+const zustandStoreHooks = collectZustandStoreHooks(path.join(repoRoot, 'src'))
+
+const goosePlugin = {
+  rules: {
+    'require-zustand-selector': {
+      meta: {
+        type: 'problem',
+        docs: {
+          description:
+            'Require an explicit selector on Zustand store hooks and reject ignored Zustand v5 second arguments',
+        },
+        schema: [],
+      },
+      create(context) {
+        const localStoreAliases = new Map()
+        const localEqualityHooks = new Set(['useStoreWithEqualityFn'])
+
+        return {
+          ImportDeclaration(node) {
+            const source = node.source?.value
+            for (const spec of node.specifiers ?? []) {
+              if (spec.type !== 'ImportSpecifier') continue
+              const importedName =
+                spec.imported.type === 'Identifier' ? spec.imported.name : String(spec.imported.value)
+              const localName = spec.local.name
+              if (zustandStoreHooks.has(importedName)) {
+                localStoreAliases.set(localName, importedName)
+              }
+              if (source === 'zustand/traditional' && importedName === 'useStoreWithEqualityFn') {
+                localEqualityHooks.add(localName)
+              }
+            }
+          },
+          CallExpression(node) {
+            if (node.callee.type !== 'Identifier') return
+            const calleeName = node.callee.name
+
+            if (localEqualityHooks.has(calleeName)) {
+              if (node.arguments.length < 2) {
+                context.report({
+                  node,
+                  message:
+                    "Pass an explicit selector as the second argument to 'useStoreWithEqualityFn(store, selector, equalityFn)' to avoid subscribing to the entire store.",
+                })
+              }
+              return
+            }
+
+            const canonicalStore = localStoreAliases.get(calleeName) ?? (
+              zustandStoreHooks.has(calleeName) ? calleeName : null
+            )
+            if (!canonicalStore) return
+
+            if (node.arguments.length === 0) {
+              context.report({
+                node,
+                message: `Do not call '${calleeName}()' without a selector; it subscribes to the entire store and causes unnecessary re-renders. Pass a selector like ${calleeName}((s) => s.field), use useShallow(...) for multiple fields, or call ${calleeName}.getState() outside render.`,
+              })
+            } else if (node.arguments.length > 1) {
+              context.report({
+                node,
+                message: `Zustand v5 ignores extra arguments to '${calleeName}(selector, equalityFn)'. Use useStoreWithEqualityFn(${calleeName}, selector, equalityFn) from 'zustand/traditional' or wrap the selector with useShallow.`,
+              })
+            }
+          },
+        }
+      },
+    },
+  },
+}
 
 export default defineConfig([
   globalIgnores([
@@ -27,11 +122,26 @@ export default defineConfig([
     plugins: {
       react: reactPlugin,
       'jsx-a11y': jsxA11y,
+      goose: goosePlugin,
     },
     settings: {
       react: { version: 'detect' },
     },
     rules: {
+      'goose/require-zustand-selector': 'error',
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'zustand',
+              importNames: ['create', 'useStore'],
+              message:
+                "Import createSelectorStore from '@/stores/shared/createSelectorStore' instead of zustand's create/useStore so every store hook requires an explicit selector.",
+            },
+          ],
+        },
+      ],
       '@typescript-eslint/no-explicit-any': 'warn',
       '@typescript-eslint/no-unused-vars': 'warn',
       '@typescript-eslint/no-require-imports': 'warn',
@@ -60,6 +170,12 @@ export default defineConfig([
     languageOptions: {
       ecmaVersion: 2020,
       globals: globals.browser,
+    },
+  },
+  {
+    files: ['src/stores/shared/createSelectorStore.ts'],
+    rules: {
+      'no-restricted-imports': 'off',
     },
   },
 ])

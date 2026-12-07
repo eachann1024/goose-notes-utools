@@ -1,4 +1,4 @@
-import { create } from "zustand";
+import { createSelectorStore } from "@/stores/shared/createSelectorStore";
 
 /**
  * 历史模式（整页接管）状态。
@@ -21,7 +21,7 @@ interface HistoryViewState {
   bumpRefresh: () => void;
 }
 
-export const useHistoryView = create<HistoryViewState>((set) => ({
+export const useHistoryView = createSelectorStore<HistoryViewState>((set) => ({
   active: null,
   selectedVersionId: null,
   refreshTick: 0,

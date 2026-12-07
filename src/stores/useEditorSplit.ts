@@ -1,4 +1,4 @@
-import { create } from "zustand";
+import { createSelectorStore } from "@/stores/shared/createSelectorStore";
 import { useStoreWithEqualityFn } from "zustand/traditional";
 import {
   FALLBACK_WINDOW_ID,
@@ -168,7 +168,7 @@ function patchTab(
 
 const persisted = loadPersisted();
 
-export const useEditorSplit = create<EditorSplitStore>()((set, get) => ({
+export const useEditorSplit = createSelectorStore<EditorSplitStore>()((set, get) => ({
   byTabId: persisted.byTabId,
 
   getStateForTab: (tabId) => get().byTabId[tabId] ?? null,

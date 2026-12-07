@@ -1,4 +1,4 @@
-import { create } from "zustand";
+import { createSelectorStore } from "@/stores/shared/createSelectorStore";
 import { isElectronRuntime } from "@/lib/electron/runtime";
 import {
   getWindowId,
@@ -49,7 +49,7 @@ const pageSaveState: TabsPageSaveState = {
 };
 const { scheduleSetActivePage } = createPageSaveHelpers(pageSaveState);
 
-export const useTabs = create<TabsState>()((set, get) => {
+export const useTabs = createSelectorStore<TabsState>()((set, get) => {
   let singleTabSwitchToken = 0;
   const singleTabToken = {
     get current() {

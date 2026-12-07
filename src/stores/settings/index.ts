@@ -1,4 +1,4 @@
-import { create } from "zustand";
+import { createSelectorStore } from "@/stores/shared/createSelectorStore";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { uToolsStorage } from "@/lib/storage";
 import { applyAccentColor, syncAccentColorCssVars } from "@/lib/accentColor";
@@ -119,7 +119,7 @@ function applyCodeStyle(codeStyle: CodeStyle) {
 const applyFns = { applyTheme, applyAccentColor, applyCodeStyle };
 const getApply = () => applyFns;
 
-export const useSettings = create<SettingsState>()(
+export const useSettings = createSelectorStore<SettingsState>()(
   persist(
     (set) => ({
       ...createAISlice(set as Parameters<typeof createAISlice>[0]),

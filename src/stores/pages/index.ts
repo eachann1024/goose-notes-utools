@@ -1,4 +1,4 @@
-import { create } from "zustand";
+import { createSelectorStore } from "@/stores/shared/createSelectorStore";
 import { useNotebooks, DEFAULT_NOTEBOOK } from "../useNotebooks";
 import type { JSONContent } from "@/types";
 
@@ -81,7 +81,7 @@ import {
   setActivePageAction,
 } from "./actions/pageMutations";
 
-export const usePages = create<PagesState>()((set, get) => ({
+export const usePages = createSelectorStore<PagesState>()((set, get) => ({
   pages: {},
   activePageId: null,
   pendingNavigatePageId: null,
