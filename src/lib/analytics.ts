@@ -3,8 +3,6 @@ import {
   durationBucket,
   flush,
   initTelemetry,
-  isTelemetryEnabled,
-  setTelemetryEnabled,
   subscribeTelemetry,
   telemetryPreview,
   track,
@@ -25,16 +23,9 @@ let sessionStartedAt = Date.now();
 let justColdStarted = false;
 let coldStartTimer: ReturnType<typeof setTimeout> | null = null;
 
-function syncEnabledFromSharedStorage(): void {
+function cleanupLegacyTelemetryStorage(): void {
   try {
-    const raw = uToolsStorage.getItem("goose:telemetry:v1");
-    const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
-    if (parsed && typeof parsed === "object" && "enabled" in parsed) {
-      const enabled = (parsed as { enabled?: unknown }).enabled !== false;
-      if (enabled !== isTelemetryEnabled()) {
-        setTelemetryEnabled(enabled);
-      }
-    }
+    uToolsStorage.removeItem("goose:telemetry:v1");
   } catch {
     /* ignore */
   }
@@ -151,7 +142,6 @@ export function initAppTelemetry(options: {
     };
 
     const handleQuicknoteEnter = (event: Event) => {
-      syncEnabledFromSharedStorage();
       startSession();
       if (currentSurface !== "quicknote") return;
       if (justColdStarted) {
@@ -171,10 +161,11 @@ export function initAppTelemetry(options: {
     window.addEventListener("goose-note:quicknote-enter", handleQuicknoteEnter);
   }
 
+  cleanupLegacyTelemetryStorage();
+
   initTelemetry({
     project: "notes",
     version: typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "0.0.0",
-    storage: uToolsStorage,
     theme: options.theme,
     osVersion: () =>
       typeof window !== "undefined"

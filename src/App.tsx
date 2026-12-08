@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { WorkspacePage } from "./pages/workspace/WorkspacePage";
 import { Toaster } from "@/components/ui/sonner";
+import { TelemetryConsentDialog } from "@/components/TelemetryConsentDialog";
 import { usePages } from "./stores/usePages";
 import { useTabs } from "./stores/useTabs";
 import { useSettings } from "@/stores/useSettings";
@@ -132,6 +133,7 @@ function App() {
     <>
       <WorkspacePage />
       <Toaster />
+      <TelemetryConsentDialog />
     </>
   );
 }

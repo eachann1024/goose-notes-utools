@@ -98,6 +98,28 @@ function SortableNotebookItem({
           dragMoved.current = false;
           return;
         }
+        const needsReauth =
+          notebook.source === "local-folder" &&
+          Boolean(notebook.localPath) &&
+          typeof window.gooseFs?.isMountedRoot === "function" &&
+          !window.gooseFs.isMountedRoot(notebook.localPath!);
+        if (needsReauth) {
+          void (async () => {
+            try {
+              const selected = await window.gooseFs?.selectDirectory?.();
+              if (selected) {
+                useNotebooks.getState().updateNotebook(notebook.id, {
+                  localPath: selected,
+                  localPathMissing: false,
+                });
+                onActivate(notebook.id);
+              }
+            } catch (err) {
+              console.error("[NotebookSwitcher] re-authorize failed:", err);
+            }
+          })();
+          return;
+        }
         // 路径失效也允许点击：重新触发存在性检测，若云盘目录恢复（如 iCloud 已物化）
         // 可自动清除「路径失效」并重新加载页面；若确实已删除则保持失效状态。
         onActivate(notebook.id);
@@ -111,6 +133,15 @@ function SortableNotebookItem({
         {notebook.localPathMissing && (
           <span className="text-xs text-destructive">路径失效</span>
         )}
+        {!notebook.localPathMissing &&
+          notebook.source === "local-folder" &&
+          Boolean(notebook.localPath) &&
+          typeof window.gooseFs?.isMountedRoot === "function" &&
+          !window.gooseFs.isMountedRoot(notebook.localPath!) && (
+            <span className="text-xs text-amber-600 dark:text-amber-400">
+              需要重新授权
+            </span>
+          )}
       </div>
       <div
         className="flex items-center gap-1 shrink-0 justify-end"

@@ -255,4 +255,5 @@ module.exports = {
   fetchPublicText,
   isPrivateIp,
   parsePublicUrl,
+  resolvePublicAddress,
 };

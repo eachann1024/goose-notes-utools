@@ -26,6 +26,7 @@ import {
   setTelemetryEnabled,
   subscribeTelemetry,
   telemetryPreview,
+  TELEMETRY_DISCLOSURE,
 } from "@/lib/telemetry";
 import { useShallow } from "zustand/react/shallow";
 import { useNotebooks, sortNotebooksByOrder } from "@/stores/useNotebooks";
@@ -407,8 +408,34 @@ export function SettingsDialog({
                     className="data-[state=unchecked]:bg-[hsl(var(--foreground)/0.12)]"
                   />
                 </div>
+                <div className="mt-3 space-y-2 rounded-[12px] border border-border/60 bg-muted/30 p-3 text-xs leading-relaxed text-muted-foreground">
+                  <p>
+                    <span className="font-medium text-foreground">上报域名：</span>
+                    {TELEMETRY_DISCLOSURE.host}
+                  </p>
+                  <p>
+                    <span className="font-medium text-foreground">用途：</span>
+                    {TELEMETRY_DISCLOSURE.purpose}
+                  </p>
+                  <div>
+                    <span className="font-medium text-foreground">发送字段：</span>
+                    <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                      {TELEMETRY_DISCLOSURE.fields.map((field) => (
+                        <li key={field}>{field}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <p>
+                    <span className="font-medium text-foreground">绝不发送：</span>
+                    {TELEMETRY_DISCLOSURE.never}
+                  </p>
+                  <p>
+                    <span className="font-medium text-foreground">关闭方式：</span>
+                    {TELEMETRY_DISCLOSURE.where}
+                  </p>
+                </div>
                 <p className="mt-2 px-1 text-xs leading-relaxed text-muted-foreground">
-                  联网说明：默认离线运行，不主动连接外部服务器。仅在你主动使用 AI 对话/联网搜索（访问所选模型服务商或自定义域名）、WebDAV 备份（访问你配置的服务器域名）、笔记外链图片（访问图片所在域名）或开启匿名统计/错误上报时产生网络请求。
+                  联网说明：默认离线运行，不主动连接外部服务器。仅在你主动使用 AI 对话/联网搜索（访问所选模型服务商或自定义域名）、WebDAV 备份（访问你配置的服务器域名）、笔记外链图片（访问图片所在域名）或同意开启匿名统计/错误上报时产生网络请求。
                 </p>
               </SettingsSectionCard>
             </div>

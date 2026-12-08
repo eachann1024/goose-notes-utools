@@ -472,6 +472,59 @@ if (typeof window !== "undefined" && typeof utools !== "undefined") {
 
   const mountedRoots = new Set();
 
+  const getMountedRootsFilePath = () => {
+    try {
+      const base =
+        typeof utools?.getPluginLocalDataPath === "function"
+          ? utools.getPluginLocalDataPath()
+          : "";
+      if (typeof base === "string" && base.trim()) {
+        return path.join(base.trim(), "mounted-roots.json");
+      }
+    } catch {
+      /* noop */
+    }
+    return path.join(os.tmpdir(), "goose-notes-mounted-roots.json");
+  };
+
+  const persistMountedRoots = () => {
+    try {
+      const filePath = getMountedRootsFilePath();
+      fs.mkdirSync(path.dirname(filePath), { recursive: true });
+      fs.writeFileSync(
+        filePath,
+        JSON.stringify({ roots: Array.from(mountedRoots) }, null, 2),
+        "utf8",
+      );
+    } catch (err) {
+      console.error("[gooseFs] persist mounted-roots.json failed:", err);
+    }
+  };
+
+  const isTooBroadRoot = (realPath) => {
+    const normalize = (value) =>
+      isPathCaseInsensitive() ? value.toLowerCase() : value;
+    const target = normalize(path.resolve(realPath));
+    const parsedRoot = normalize(path.parse(target).root);
+    if (target === parsedRoot) return true;
+
+    const blocked = new Set(
+      [
+        os.homedir(),
+        "/Users",
+        "/System",
+        "/Applications",
+        "/Library",
+        "/etc",
+        "/var",
+        "/usr",
+        "C:\\Users",
+        "C:\\Windows",
+      ].map((p) => normalize(path.resolve(p))),
+    );
+    return blocked.has(target);
+  };
+
   const isPathInsideRoot = (candidateRealPath, rootRealPath) => {
     const normalize = (value) =>
       isPathCaseInsensitive() ? value.toLowerCase() : value;
@@ -480,24 +533,42 @@ if (typeof window !== "undefined" && typeof utools !== "undefined") {
     return target === root || target.startsWith(`${root}${path.sep}`);
   };
 
-  const addMountedRoot = (dirPath) => {
+  const addMountedRoot = (dirPath, persist = true) => {
     if (typeof dirPath !== "string" || !dirPath.trim()) return null;
     try {
       const real = fs.realpathSync(dirPath.trim());
       const stat = fs.statSync(real);
       if (!stat.isDirectory()) return null;
+      if (isTooBroadRoot(real)) return null;
       mountedRoots.add(real);
+      if (persist) persistMountedRoots();
       return real;
     } catch {
       return null;
     }
   };
 
-  // 启动时将已持久化的本地文件夹笔记本纳入根目录白名单
+  const isMountedRoot = (dirPath) => {
+    if (typeof dirPath !== "string" || !dirPath.trim()) return false;
+    try {
+      const real = fs.realpathSync(dirPath.trim());
+      return mountedRoots.has(real);
+    } catch {
+      return false;
+    }
+  };
+
+  // 启动时只从插件本地数据目录的 mounted-roots.json 恢复挂载根
   try {
-    for (const notebook of listPersistedNotebooks()) {
-      if (notebook?.source === "local-folder" && typeof notebook.localPath === "string") {
-        addMountedRoot(notebook.localPath);
+    const filePath = getMountedRootsFilePath();
+    if (fs.existsSync(filePath)) {
+      const raw = fs.readFileSync(filePath, "utf8");
+      const parsed = JSON.parse(raw);
+      const roots = Array.isArray(parsed?.roots) ? parsed.roots : [];
+      for (const root of roots) {
+        if (typeof root === "string") {
+          addMountedRoot(root, false);
+        }
       }
     }
   } catch {
@@ -1308,8 +1379,12 @@ if (typeof window !== "undefined" && typeof utools !== "undefined") {
   // Node 端下载远程图片，绕开渲染端 CORS。用于图片导出场景。
   // 返回 data URL（带 mime），失败返回 null。
   const fetchRemoteImage = (url, timeoutMs = 8000) => {
-    const MAX_BYTES = 20 * 1024 * 1024;
+    const MAX_BYTES = 10 * 1024 * 1024;
     const MAX_REDIRECTS = 5;
+    const {
+      parsePublicUrl,
+      resolvePublicAddress,
+    } = require("./web-fetch.cjs");
 
     return new Promise((resolve) => {
       if (typeof url !== "string" || !/^https?:\/\//i.test(url)) {
@@ -1324,14 +1399,16 @@ if (typeof window !== "undefined" && typeof utools !== "undefined") {
         resolve(value);
       };
 
-      const visit = (currentUrl, redirectsLeft) => {
+      const visit = async (currentUrl, redirectsLeft) => {
         let parsed;
         try {
-          parsed = new NodeURL(currentUrl);
+          parsed = parsePublicUrl(currentUrl);
+          await resolvePublicAddress(parsed.hostname);
         } catch {
           finish(null);
           return;
         }
+        if (settled) return;
         const lib = parsed.protocol === "http:" ? http : https;
         const req = lib.get(
           currentUrl,
@@ -1358,10 +1435,20 @@ if (typeof window !== "undefined" && typeof utools !== "undefined") {
                 return;
               }
               res.resume();
-              visit(next, redirectsLeft - 1);
+              void visit(next, redirectsLeft - 1);
               return;
             }
             if (status < 200 || status >= 400) {
+              res.resume();
+              finish(null);
+              return;
+            }
+
+            const rawType = String(res.headers["content-type"] || "")
+              .split(";")[0]
+              .trim()
+              .toLowerCase();
+            if (!rawType.startsWith("image/")) {
               res.resume();
               finish(null);
               return;
@@ -1678,6 +1765,7 @@ if (typeof window !== "undefined" && typeof utools !== "undefined") {
   // 本地文件系统 API 桥接（仅用于本地文件夹模式）
   window.gooseFs = {
     fetchRemoteImage,
+    isMountedRoot,
     selectDirectory: async () => {
       if (typeof utools?.showOpenDialog !== "function") {
         throw new Error("当前环境无法选择本地文件夹");
@@ -1691,9 +1779,13 @@ if (typeof window !== "undefined" && typeof utools !== "undefined") {
       const selected =
         Array.isArray(paths) && typeof paths[0] === "string" ? paths[0] : null;
       if (selected) {
-        addMountedRoot(selected);
+        const added = addMountedRoot(selected, true);
+        if (!added) {
+          throw new Error("不能挂载系统目录或用户主目录，请选择具体的笔记文件夹");
+        }
+        return added;
       }
-      return selected;
+      return null;
     },
 
     readDir: (dir) => {

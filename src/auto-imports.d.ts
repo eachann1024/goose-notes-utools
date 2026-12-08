@@ -153,6 +153,7 @@ declare global {
   const Separator: typeof import('./components/ui/separator').Separator
   const Suspense: typeof import('react').Suspense
   const Switch: typeof import('./components/ui/switch').Switch
+  const TELEMETRY_DISCLOSURE: typeof import('./lib/telemetry').TELEMETRY_DISCLOSURE
   const THINKING_PLACEHOLDER_MIN_MS: typeof import('./components/ui/ai-motion').THINKING_PLACEHOLDER_MIN_MS
   const TITLE_HEADING_LEVEL: typeof import('./components/editor/utils/blocknote-content/index').TITLE_HEADING_LEVEL
   const TOOLTIP_DELAY_MS: typeof import('./components/ui/tooltip-delay').TOOLTIP_DELAY_MS
@@ -360,6 +361,7 @@ declare global {
   const getSettingsProviderId: typeof import('./lib/ai-provider/index').getSettingsProviderId
   const getShortcutFromMouseEvent: typeof import('./lib/shortcut-match').getShortcutFromMouseEvent
   const getStoredAIModelOptions: typeof import('./lib/ai-provider/index').getStoredAIModelOptions
+  const getTelemetryConsent: typeof import('./lib/telemetry').getTelemetryConsent
   const gripPaint: typeof import('./components/ui/grip-textarea').gripPaint
   const hasSidebarListEscapeOverlay: typeof import('./lib/sidebarListCollapse').hasSidebarListEscapeOverlay
   const hasStructuredBlocks: typeof import('./components/editor/utils/blocknote-content/index').hasStructuredBlocks
@@ -461,6 +463,7 @@ declare global {
   const migrateLocalPageIdMapEntry: typeof import('./lib/local-page-idmap').migrateLocalPageIdMapEntry
   const migrateNotebookAiChatsState: typeof import('./stores/useNotebookAiChats').migrateNotebookAiChatsState
   const needsBodyParagraphAfterTitle: typeof import('./components/editor/utils/blocknote-content/index').needsBodyParagraphAfterTitle
+  const needsTelemetryConsent: typeof import('./lib/telemetry').needsTelemetryConsent
   const normalizeBaseUrl: typeof import('./lib/webdavSync').normalizeBaseUrl
   const normalizeBlockContent: typeof import('./components/editor/utils/blocknote-content/index').normalizeBlockContent
   const normalizeBlocks: typeof import('./components/editor/utils/blocknote-content/index').normalizeBlocks
@@ -789,7 +792,7 @@ declare global {
   export type { SidebarCollapsePage } from './lib/sidebarListCollapse'
   import('./lib/sidebarListCollapse')
   // @ts-ignore
-  export type { TelemetryValue, TelemetryProps, TelemetryStorage, TelemetryOptions } from './lib/telemetry'
+  export type { TelemetryValue, TelemetryProps, TelemetryConsent, TelemetryOptions } from './lib/telemetry'
   import('./lib/telemetry')
   // @ts-ignore
   export type { PlatformKind } from './lib/utils'
