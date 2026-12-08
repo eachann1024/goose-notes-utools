@@ -230,6 +230,11 @@ export function EditorContextMenu({
       } catch {
         /* 选区读不到时按普通多行粘贴 */
       }
+      // 与键盘粘贴一致：Markdown 先整体转换，不能按行拆成纯文本段落。
+      if (looksLikeMarkdownFragment(text)) {
+        editor.pasteMarkdown(text);
+        return;
+      }
       if (lines && lines.length >= 2) {
         let blockType: string | null = null;
         try {
@@ -240,11 +245,7 @@ export function EditorContextMenu({
         pasteLinesAsBlocks(editor, lines, blockType);
         return;
       }
-      if (looksLikeMarkdownFragment(text)) {
-        editor.pasteMarkdown(text);
-      } else {
-        editor.insertInlineContent(text);
-      }
+      editor.insertInlineContent(text);
     } catch (error) {
       console.error("Failed to read clipboard contents: ", error);
     }
