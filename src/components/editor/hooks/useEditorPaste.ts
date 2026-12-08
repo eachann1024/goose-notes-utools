@@ -71,11 +71,14 @@ export function shouldPasteClipboardAsBlocks(
   return shouldPasteHtmlAsBlocks(htmlText);
 }
 
-/** plain 含 Goose 块属性标记或 style 颜色 span 时优先 importMarkdownFragment。 */
+/** plain 含 Goose 标记、块级公式、GitHub 提示框、双链或 style 颜色 span 时优先 importMarkdownFragment。 */
 export function plainHasGooseMarkdownMarkers(plain: string): boolean {
   return (
     /goose-note:block-props|data-goose-note-block-props/i.test(plain) ||
-    /<span[^>]*style\s*=/i.test(plain)
+    /<span[^>]*style\s*=/i.test(plain) ||
+    /(?:^|\n)\s*\$\$/.test(plain) ||
+    /(?:^|\n)\s*>\s*\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION|INFO)\b/i.test(plain) ||
+    /\[\[[^\]\n]+\]\]/.test(plain)
   );
 }
 
@@ -161,6 +164,17 @@ export function tryPasteGooseMarkdownFragment(
   if (!fragment || fragment.length === 0) return false;
   const restored = restoreBlockPropsMarkers(fragment as BlockNoteContent);
   return finishPasteAtAnchor(editor, restored, target);
+}
+
+/** 优先用项目自带解析器还原公式/提示框/双链/Goose 标记，失败再回退 BlockNote pasteMarkdown。 */
+export function pasteMarkdownContent(editor: Editor, plainText: string): void {
+  if (plainHasGooseMarkdownMarkers(plainText)) {
+    const target = cachePasteTarget(editor);
+    if (target && tryPasteGooseMarkdownFragment(editor, plainText, target)) {
+      return;
+    }
+  }
+  editor.pasteMarkdown(plainText);
 }
 
 type UseEditorPasteOptions = {
@@ -476,7 +490,7 @@ export function useEditorPaste({
       if (hasMarkdownCodeFence) {
         event.preventDefault();
         event.stopPropagation();
-        editor.pasteMarkdown(plainText);
+        pasteMarkdownContent(editor, plainText);
         return;
       }
 
@@ -517,14 +531,7 @@ export function useEditorPaste({
       event.preventDefault();
       event.stopPropagation();
 
-      if (plainHasGooseMarkdownMarkers(plainText)) {
-        const target = cachePasteTarget(editor);
-        if (target && tryPasteGooseMarkdownFragment(editor, plainText, target)) {
-          return;
-        }
-      }
-
-      editor.pasteMarkdown(plainText);
+      pasteMarkdownContent(editor, plainText);
     },
     [editable, editor],
   );

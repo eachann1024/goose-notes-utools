@@ -23,6 +23,7 @@ import {
   cachePasteTarget,
   pasteClipboardHtmlAsBlocks,
   pasteLinesAsBlocks,
+  pasteMarkdownContent,
   shouldPasteHtmlAsBlocks,
 } from "@/components/editor/hooks/useEditorPaste";
 import {
@@ -232,7 +233,7 @@ export function EditorContextMenu({
       }
       // 与键盘粘贴一致：Markdown 先整体转换，不能按行拆成纯文本段落。
       if (looksLikeMarkdownFragment(text)) {
-        editor.pasteMarkdown(text);
+        pasteMarkdownContent(editor, text);
         return;
       }
       if (lines && lines.length >= 2) {
