@@ -1,24 +1,51 @@
 #!/usr/bin/env bash
-# 用仓库 Secret 里的 Codex ChatGPT 登录审核 PR diff。不执行 PR 里的脚本。
+# 经 Tailscale 用 Mac 上的 Magpie（OpenAI 兼容）审核 PR diff。
+# Codex 0.159.2，Authorization: Bearer magpie。先试 group/grok，再试 r/codex/gpt-6.2-sol。
+# 不使用 ChatGPT 登录，不读取 CODEX_AUTH_JSON，不回退到 ChatGPT，不执行 PR 里的脚本。
 set -euo pipefail
 
-if [ -z "${CODEX_AUTH_JSON:-}" ]; then
-  echo "缺少 CODEX_AUTH_JSON" >&2
+unset CODEX_AUTH_JSON OPENAI_API_KEY OPENAI_BASE_URL || true
+
+magpie_base_url="${MAGPIE_BASE_URL:-}"
+if [ "$magpie_base_url" != "http://100.118.27.43:3425/v1" ]; then
+  echo "Mac 上的 Magpie 地址不可用。审核只走 Tailscale 上的 Mac（100.118.27.43:3425），不会回退到 ChatGPT。" >&2
   exit 1
 fi
+
+# 固定 Bearer magpie。不读取 ChatGPT 登录，也不使用 OpenAI 公网密钥。
+export MAGPIE_API_KEY=magpie
 
 review_codex_home="${RUNNER_TEMP}/codex-home"
 trap 'rm -rf "$review_codex_home"' EXIT
 mkdir -p "$review_codex_home"
-printf '%s' "$CODEX_AUTH_JSON" > "$review_codex_home/auth.json"
-chmod 600 "$review_codex_home/auth.json"
-unset CODEX_AUTH_JSON
-cat > "$review_codex_home/config.toml" <<'CFG'
+chmod 700 "$review_codex_home"
+rm -f "$review_codex_home/auth.json"
+
+write_config() {
+  case "$1" in
+    group/grok|r/codex/gpt-6.2-sol) ;;
+    *)
+      echo "模型不在 Magpie 允许列表内。" >&2
+      exit 1
+      ;;
+  esac
+  cat > "$review_codex_home/config.toml" <<CFG
 approval_policy = "never"
 sandbox_mode = "read-only"
-model = "gpt-6.1-sol"
+model = "$1"
+model_provider = "magpie"
 model_reasoning_effort = "medium"
+
+[model_providers.magpie]
+name = "magpie"
+base_url = "http://100.118.27.43:3425/v1"
+env_key = "MAGPIE_API_KEY"
+wire_api = "responses"
+requires_openai_auth = false
+supports_websockets = false
 CFG
+  chmod 600 "$review_codex_home/config.toml"
+}
 
 npm install -g @openai/codex@0.159.2 >&2
 
@@ -72,22 +99,27 @@ PROMPT
 
 out="${RUNNER_TEMP}/review.json"
 codex_log="${RUNNER_TEMP}/codex-exec.log"
-# Codex 自己的输出可能含审核原文。只留退出状态，不把日志打进 Actions。
-if ! env -u GH_TOKEN -u GITHUB_TOKEN -u CODEX_AUTH_JSON CODEX_HOME="$review_codex_home" codex exec \
-  --ephemeral \
-  --disable shell_tool \
-  --skip-git-repo-check \
-  -s read-only \
-  --output-schema .github/codex-review/schema.json \
-  -o "$out" \
-  - < "$prompt_file" >"$codex_log" 2>&1; then
+reviewed=0
+for model in "group/grok" "r/codex/gpt-6.2-sol"; do
+  write_config "$model"
+  rm -f "$out" "$codex_log"
+  # Codex 自己的输出可能含审核原文。只留退出状态，不把日志打进 Actions。
+  # 去掉 OpenAI / ChatGPT 凭据，避免打到公网计费接口。
+  if ! env -u GH_TOKEN -u GITHUB_TOKEN -u CODEX_AUTH_JSON -u OPENAI_API_KEY -u OPENAI_BASE_URL \
+    MAGPIE_API_KEY="$MAGPIE_API_KEY" CODEX_HOME="$review_codex_home" codex exec \
+    --ephemeral \
+    --disable shell_tool \
+    --skip-git-repo-check \
+    -s read-only \
+    --output-schema .github/codex-review/schema.json \
+    -o "$out" \
+    - < "$prompt_file" >"$codex_log" 2>&1; then
+    rm -f "$codex_log" "$out"
+    echo "模型 ${model} 未完成审核，改试下一个模型。" >&2
+    continue
+  fi
   rm -f "$codex_log"
-  echo "codex exec 失败。未打印其输出。" >&2
-  exit 1
-fi
-rm -f "$codex_log"
-
-python3 - "$out" <<'PARSE'
+  if python3 - "$out" <<'PARSE'
 import json, sys
 
 def output_facts(raw, missing_field):
@@ -158,3 +190,16 @@ if not isinstance(issues, list) or len(issues) > 3 or any(
 json.dump(data, sys.stdout, ensure_ascii=False)
 print()
 PARSE
+  then
+    reviewed=1
+    echo "Magpie 模型 ${model} 已给出合法审核结果。" >&2
+    break
+  fi
+  rm -f "$out"
+  echo "模型 ${model} 的审核输出不合法，改试下一个模型。" >&2
+done
+
+if [ "$reviewed" -ne 1 ]; then
+  echo "Magpie 审核失败：已尝试 group/grok 和 r/codex/gpt-6.2-sol，都没有得到合法审核结果。不会回退到 ChatGPT。" >&2
+  exit 1
+fi
