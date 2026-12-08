@@ -74,8 +74,8 @@ function parseNestedList(
 
     const stripped = stripLeadingIndent(line);
 
-    const taskM = stripped.match(/^-\s+\[([ xX])\](?:\s+(.*))?$/);
-    const orderedM = !taskM && stripped.match(/^(\d+)\.[ \t]+(.*)$/);
+    const taskM = stripped.match(/^[-*+]\s+\[([ xX])\](?:\s+(.*))?$/);
+    const orderedM = !taskM && stripped.match(/^(\d+)[.)][ \t]+(.*)$/);
     const bulletM = !taskM && !orderedM && stripped.match(/^[-*+][ \t]+(.*)$/);
 
     if (!taskM && !orderedM && !bulletM) break;
@@ -442,9 +442,9 @@ export function markdownToJsonContent(markdown: string): any {
     const baseIndent = indentLevel(line);
     const stripped = stripLeadingIndent(line);
     if (
-      stripped.match(/^-\s+\[[ xX]\](?:\s+.*)?$/) ||
+      stripped.match(/^[-*+]\s+\[[ xX]\](?:\s+.*)?$/) ||
       stripped.match(/^[-*+][ \t]+/) ||
-      stripped.match(/^\d+\.[ \t]+/)
+      stripped.match(/^\d+[.)][ \t]+/)
     ) {
       const { items, nextIndex } = parseNestedList(
         lines,
@@ -509,9 +509,9 @@ export function markdownToJsonContent(markdown: string): any {
             currentLine.startsWith("```") ||
             currentLine.startsWith("~~~") ||
             currentLine.startsWith("$$") ||
-            currentLine.match(/^-\s+\[[ xX]\]/) ||
+            currentLine.match(/^[-*+]\s+\[[ xX]\]/) ||
             currentLine.match(/^[-*+]\s+/) ||
-            currentLine.match(/^\d+\.\s+/) ||
+            currentLine.match(/^\d+[.)]\s+/) ||
             isThematicBreakLine(currentLine) ||
             currentLine.match(/^\|/) ||
             currentLine.match(/^\[📎/) ||
