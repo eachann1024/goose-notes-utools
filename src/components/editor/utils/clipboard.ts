@@ -160,7 +160,7 @@ export function looksLikeMarkdownFragment(text: string): boolean {
   const value = text.trim();
   if (!value) return false;
   return (
-    /^(#{1,6}\s|\s*[-*+]\s|\s*\d+\.\s|\s*[-*+]\s\[[ xX]\]\s|\s*[•·]\s|\s*\.\s|\s*>\s|\s*(?:-{3,}|\*{3,}|_{3,})\s*$)/m.test(value) ||
+    /^(#{1,6}\s|\s*[-*+]\s|\s*\d+[.)]\s|\s*\d+、[ \t]*\S|\s*[-*+]\s\[[ xX]\]\s|\s*[•·]\s|\s*\.\s|\s*>\s|\s*(?:-{3,}|\*{3,}|_{3,})\s*$)/m.test(value) ||
     /```/.test(value) ||
     /(?:^|\n)\s*\$\$/.test(value) ||
     /goose-note:block-props|data-goose-note-block-props/i.test(value) ||
@@ -228,10 +228,9 @@ export function stripMarkdownHardBreaks(text: string): string {
 }
 
 export function normalizeMarkdownPasteText(text: string): string {
-  return stripMarkdownHardBreaks(text).replace(
-    /^(\s*)(?:[•·]|\.)\s+/gm,
-    "$1- ",
-  );
+  return stripMarkdownHardBreaks(text)
+    .replace(/^(\s*)(?:[•·]|\.)\s+/gm, "$1- ")
+    .replace(/^(\s*)(\d+)、[ \t]*(?=\S)/gm, "$1$2. ");
 }
 
 export function parseMarkdownLink(text: string): { text: string; url: string } | null {
@@ -298,7 +297,7 @@ export function looksLikeBlockStructure(
   if (/\n/.test(text)) return true;
   // 单行但含块级 Markdown 语法。
   if (
-    /^(#{1,6}\s|\s*[-*+]\s|\s*\d+\.\s|\s*[-*+]\s\[[ xX]\]\s|>\s|```|\$\$|\|.+\||-{3,}$)/.test(
+    /^(#{1,6}\s|\s*[-*+]\s|\s*\d+[.)]\s|\s*\d+、[ \t]*\S|\s*[-*+]\s\[[ xX]\]\s|>\s|```|\$\$|\|.+\||-{3,}$)/.test(
       text,
     )
   ) {
