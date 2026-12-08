@@ -127,6 +127,18 @@ export function htmlHasInlineFormatting(html: string): boolean {
   return /<\s*(strong|b|em|i|u|s|del|code|a|span)\b/i.test(html || "");
 }
 
+/** 含代码围栏、表格、块级公式或提示框等块结构时，不应压成引用/提示框内的软换行。 */
+export function hasBlockMarkdownForSoftWrapBreakout(text: string): boolean {
+  const value = normalizeClipboardLineEndings(text || "");
+  if (!value.trim()) return false;
+  return (
+    /(?:^|\n)\s*(?:```|~~~)/.test(value) ||
+    /(?:^|\n)\s*\$\$/.test(value) ||
+    /(?:^|\n)\s*\|.+\|\s*\n\s*\|[\s:|-]+\|/.test(value) ||
+    /(?:^|\n)\s*>\s*\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION|INFO)\b/i.test(value)
+  );
+}
+
 export function hasStyledSoftWrapItems(items: SoftWrapInlineItem[]): boolean {
   return items.some((item) => {
     if (typeof item === "string") return false;

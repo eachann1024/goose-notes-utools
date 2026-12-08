@@ -25,6 +25,7 @@ import {
   pasteLinesAsBlocks,
   pasteMarkdownContent,
   shouldPasteHtmlAsBlocks,
+  tryPasteGooseMarkdownFragment,
 } from "@/components/editor/hooks/useEditorPaste";
 import {
   GOOSE_BLOCKNOTE_BLOCK_COPY_MIME,
@@ -41,6 +42,7 @@ import {
 } from "@/components/editor/utils/multilinePaste";
 import {
   buildSoftWrapPasteInline,
+  hasBlockMarkdownForSoftWrapBreakout,
   insertSoftWrappedInline,
   insertSoftWrappedLines,
 } from "@/components/editor/utils/softWrapPaste";
@@ -222,6 +224,14 @@ export function EditorContextMenu({
         const container = inspectPasteContainer(
           editor.prosemirrorState.selection.$from,
         );
+        if (container.inSoftWrap && hasBlockMarkdownForSoftWrapBreakout(text)) {
+          const target = cachePasteTarget(editor);
+          if (target && tryPasteGooseMarkdownFragment(editor, text, target)) {
+            return;
+          }
+          editor.pasteMarkdown(text);
+          return;
+        }
         if (container.inSoftWrap && lines && lines.length >= 2) {
           const inline = buildSoftWrapPasteInline({ plainText: text });
           if (inline.length > 0) insertSoftWrappedInline(editor, inline);

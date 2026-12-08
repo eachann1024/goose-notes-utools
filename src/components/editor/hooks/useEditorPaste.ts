@@ -25,6 +25,7 @@ import {
 } from "../utils/multilinePaste";
 import {
   buildSoftWrapPasteInline,
+  hasBlockMarkdownForSoftWrapBreakout,
   htmlHasInlineFormatting,
   insertSoftWrappedInline,
   insertSoftWrappedLines,
@@ -389,6 +390,16 @@ export function useEditorPaste({
       }
       const pasteLines = resolvePasteLines(plainText, htmlText);
       const softWrapText = pasteLines ? pasteLines.join("\n") : plainText;
+      if (container.inSoftWrap && hasBlockMarkdownForSoftWrapBreakout(plainText)) {
+        event.preventDefault();
+        event.stopPropagation();
+        const target = cachePasteTarget(editor);
+        if (target && tryPasteGooseMarkdownFragment(editor, plainText, target)) {
+          return;
+        }
+        editor.pasteMarkdown(plainText);
+        return;
+      }
       if (container.inSoftWrap && softWrapText.includes("\n")) {
         event.preventDefault();
         event.stopPropagation();
