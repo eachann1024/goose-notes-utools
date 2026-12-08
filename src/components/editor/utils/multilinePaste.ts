@@ -56,8 +56,8 @@ export function htmlLooksLikeBlockNoteClipboard(html: string): boolean {
   );
 }
 
-/** 有格式的 HTML 交给编辑器解析；仅带 alt 的表情图片可继续按文本拆行。 */
-export function htmlHasRichPasteContent(html: string): boolean {
+/** 含语义富文本标签或块（不含仅靠 div/span+style 表达的代码编辑器高亮壳子）。 */
+export function htmlHasSemanticRichPasteContent(html: string): boolean {
   if (htmlLooksLikeBlockNoteClipboard(html)) return true;
   const hasImage = [...html.matchAll(/<img\b[^>]*>/gi)].some(([tag]) => {
     const alt = tag.match(/\balt\s*=\s*["']([^"']*)["']/i)?.[1];
@@ -66,9 +66,16 @@ export function htmlHasRichPasteContent(html: string): boolean {
   return (
     htmlHasNonTextPasteBlocks(html) ||
     htmlHasNonDefaultGooseBlockAttrs(html) ||
-    /<\s*(strong|b|em|i|u|s|del|code|a|h[1-6]|ul|ol|li|blockquote)\b/i.test(html) ||
-    /\bstyle\s*=\s*["'][^"']*(?:font-weight|font-style|text-decoration|color|text-align)\s*:/i.test(html) ||
+    /<\s*(strong|b|em|i|u|s|del|code|a|h[1-6]|ul|ol|li|blockquote|hr)\b/i.test(html) ||
     hasImage
+  );
+}
+
+/** 有格式的 HTML 交给编辑器解析；仅带 alt 的表情图片可继续按文本拆行。 */
+export function htmlHasRichPasteContent(html: string): boolean {
+  return (
+    htmlHasSemanticRichPasteContent(html) ||
+    /\bstyle\s*=\s*["'][^"']*(?:font-weight|font-style|text-decoration|color|text-align)\s*:/i.test(html)
   );
 }
 
@@ -97,7 +104,7 @@ export function htmlToPlainTextForPaste(htmlText: string): string {
   s = s.replace(/<\s*(script|style)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "");
   s = s.replace(/<\s*(script|style|meta|link)\b[^>]*\/?\s*>/gi, "");
   s = s.replace(/<img\b[^>]*\balt\s*=\s*(["'])([\s\S]*?)\1[^>]*>/gi, "$2");
-  s = s.replace(/<\s*br\s*\/?\s*>/gi, "\n");
+  s = s.replace(/<\s*(?:br|hr)\s*\/?\s*>/gi, "\n");
   s = s.replace(
     /<\s*\/\s*(p|div|li|h[1-6]|tr|blockquote|section|article|header|footer)\s*>/gi,
     "\n",

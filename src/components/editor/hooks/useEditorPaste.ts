@@ -17,6 +17,7 @@ import {
 import {
   inspectPasteContainer,
   htmlHasRichPasteContent,
+  htmlHasSemanticRichPasteContent,
   planMultilinePaste,
   resolvePasteLines,
   shouldPreferPlainMultilinePaste,
@@ -508,10 +509,10 @@ export function useEditorPaste({
         return;
       }
 
-      // 3. 其他 Markdown 内容
+      // 3. 其他 Markdown 内容（仅当 HTML 含真正语义富文本时才让位；VS Code 等编辑器带 color style 的 div/span 仍走 pasteMarkdown）
       if (!looksLikeMarkdownFragment(plainText)) return;
 
-      if (htmlHasRichPasteContent(htmlText)) return;
+      if (htmlHasSemanticRichPasteContent(htmlText)) return;
 
       event.preventDefault();
       event.stopPropagation();

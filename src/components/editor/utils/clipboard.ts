@@ -160,10 +160,11 @@ export function looksLikeMarkdownFragment(text: string): boolean {
   const value = text.trim();
   if (!value) return false;
   return (
-    /^(#{1,6}\s|\s*[-*+]\s|\s*\d+\.\s|\s*[-*+]\s\[[ xX]\]\s|\s*[•·]\s|\s*\.\s)/m.test(value) ||
+    /^(#{1,6}\s|\s*[-*+]\s|\s*\d+\.\s|\s*[-*+]\s\[[ xX]\]\s|\s*[•·]\s|\s*\.\s|\s*>\s|\s*(?:-{3,}|\*{3,}|_{3,})\s*$)/m.test(value) ||
     /```/.test(value) ||
     /\|.+\|/.test(value) ||
     /(\*\*|__|~~|`[^`]+`)/.test(value) ||
+    /(?:^|[^\w*])\*[^*\s][^*\n]*\*(?=[^\w*]|$)/.test(value) ||
     /\[([^\]]+)\]\(([^)]+)\)/.test(value) ||
     /\[\[[^\]\n]+\]\]/.test(value)
   );
