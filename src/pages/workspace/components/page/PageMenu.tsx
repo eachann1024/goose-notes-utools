@@ -17,6 +17,7 @@ import {
   getEditorSelectedBlocksForExport,
 } from "@/components/editor/utils/selection";
 import { useHistoryView } from "@/stores/useHistoryView";
+import { useLocalSourceView } from "@/stores/useLocalSourceView";
 import { deletePageWithUndo } from "@/lib/page-delete-actions";
 import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/sonner";
@@ -53,10 +54,23 @@ export function PageMenu() {
   const [selectedBlocks, setSelectedBlocks] = useState<BlockNoteContent>([]);
   const selectedBlocksRef = useRef<BlockNoteContent>([]);
   const isLocalItem = Boolean(page?.localFilePath);
+  const isSourceMode = useLocalSourceView((s) =>
+    activePageId ? Boolean(s.activePageIds[activePageId]) : false,
+  );
+  const setSourceMode = useLocalSourceView((s) => s.setSourceMode);
   const activeTab = useTabs((s) =>
     s.openTabs.find((tab) => tab.id === s.activeTabId),
   );
   const canOpenInNewWindow = isElectronRuntime();
+
+  const handleToggleSourceMode = (checked: boolean) => {
+    if (!activePageId || !page || page.isFolder || !page.localFilePath) return;
+    if (checked && (typeof window === "undefined" || !window.gooseFs)) {
+      toast.error("当前环境不支持查看本地源码");
+      return;
+    }
+    setSourceMode(activePageId, checked);
+  };
 
   const captureSelectedBlocks = () => {
     const blocks = captureEditorSelectedBlocks();
@@ -330,6 +344,30 @@ export function PageMenu() {
                 onClick={(e) => e.stopPropagation()}
               />
             </div>
+
+            {isLocalItem && !page.isFolder ? (
+              <div
+                role="button"
+                tabIndex={0}
+                className="group grid min-h-[32px] cursor-pointer grid-cols-[18px_minmax(0,1fr)_auto] items-center gap-x-1.5 rounded-[9px] px-2 text-xs hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+                onClick={() => handleToggleSourceMode(!isSourceMode)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handleToggleSourceMode(!isSourceMode);
+                  }
+                }}
+              >
+                <LucideIcons.Code className="h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-[var(--goose-interactive-selected-fg)]" />
+                <span className="min-w-0 truncate">查看源码</span>
+                <Switch
+                  aria-label="查看源码"
+                  checked={isSourceMode}
+                  onCheckedChange={handleToggleSourceMode}
+                  onClick={(e) => e.stopPropagation()}
+                />
+              </div>
+            ) : null}
           </section>
 
           {canOpenInNewWindow && activeTab ? (
