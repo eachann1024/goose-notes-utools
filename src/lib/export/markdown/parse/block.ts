@@ -20,6 +20,15 @@ import {
 const GOOSE_INDENT_MARKER_RE = /^<!--[ \t]*goose-note:indent=(\d+)[ \t]*-->$/i;
 const GOOSE_EMPTY_BLOCK_MARKER_RE = /^<!--[ \t]*goose-note:empty-block[ \t]*-->$/i;
 
+const GITHUB_CALLOUT_ICONS: Record<string, string> = {
+  NOTE: "Pin",
+  INFO: "Lightbulb",
+  TIP: "Lightbulb",
+  IMPORTANT: "CircleAlert",
+  WARNING: "AlertTriangle",
+  CAUTION: "Flame",
+};
+
 /** 计算行的缩进空格数（tab 记 2） */
 function indentLevel(line: string): number {
   let count = 0;
@@ -270,6 +279,19 @@ export function markdownToJsonContent(markdown: string): any {
       continue;
     }
 
+    const singleLineMathMatch = trimmedLine.match(/^\$\$\s*(.+?)\s*\$\$$/);
+    if (singleLineMathMatch) {
+      pushBlocks([
+        {
+          type: "codeBlock",
+          props: { language: "math" },
+          content: singleLineMathMatch[1],
+        },
+      ]);
+      i++;
+      continue;
+    }
+
     if (trimmedLine === "$$") {
       const mathLines: string[] = [];
       i++;
@@ -392,6 +414,29 @@ export function markdownToJsonContent(markdown: string): any {
           {
             type: "callout",
             props: { icon: calloutMatch[1] },
+            content: parseInlineMarkdown(calloutLines.join("\n")),
+          },
+        ]);
+        continue;
+      }
+
+      const githubCalloutMatch = firstLine.match(
+        /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION|INFO)\](?:\s+(.*))?$/i,
+      );
+      if (githubCalloutMatch) {
+        const alertType = githubCalloutMatch[1].toUpperCase();
+        const icon = GITHUB_CALLOUT_ICONS[alertType] ?? "Lightbulb";
+        const inlineRest = (githubCalloutMatch[2] ?? "").trim();
+        const calloutLines: string[] = inlineRest ? [inlineRest] : [];
+        i++;
+        while (i < lines.length && lines[i].trim().startsWith(">")) {
+          calloutLines.push(lines[i].trim().slice(1).trim());
+          i++;
+        }
+        pushBlocks([
+          {
+            type: "callout",
+            props: { icon },
             content: parseInlineMarkdown(calloutLines.join("\n")),
           },
         ]);
