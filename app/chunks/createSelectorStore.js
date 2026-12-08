@@ -1,1 +1,0 @@
-import{u as e}from"./vendor-react.js";var t=e;export{t};

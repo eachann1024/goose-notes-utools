@@ -21,7 +21,6 @@ import { useSettings } from "@/stores/useSettings";
 import { effectiveSingleTabMode } from "@/lib/tabMode";
 import { isElectronHost, pickVaultParentDirectory } from "@/lib/local-vault";
 import { CreateVaultDialog } from "@/pages/workspace/components/sidebar/CreateVaultDialog";
-import { trackEvent } from "@/lib/analytics";
 
 const isEmptyContent = (
   content:
@@ -192,7 +191,6 @@ export function PageEmptyState() {
     if (isTargetLocalFolder) {
       const localPageId = await createLocalPage(undefined, notebookId || undefined);
       if (localPageId) {
-        trackEvent("note.create", { source });
         openInCurrentTab(localPageId);
       }
       return localPageId;
@@ -224,7 +222,6 @@ export function PageEmptyState() {
 
     const newPageId = createPage(undefined, matchWorkspaceId);
     if (newPageId) {
-      trackEvent("note.create", { source });
     }
     openInCurrentTab(newPageId);
     return newPageId;

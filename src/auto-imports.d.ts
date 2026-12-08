@@ -126,6 +126,7 @@ declare global {
   const ONBOARDING_THIRD_CHILD_CONTENT: typeof import('./lib/onboarding').ONBOARDING_THIRD_CHILD_CONTENT
   const ORB_PHASE_HOLD_MS: typeof import('./components/ui/ai-motion').ORB_PHASE_HOLD_MS
   const ORB_VISIBLE_MIN_MS: typeof import('./components/ui/ai-motion').ORB_VISIBLE_MIN_MS
+  const PRIVACY_POLICY_URL: typeof import('./lib/analytics').PRIVACY_POLICY_URL
   const Popover: typeof import('./components/ui/popover').Popover
   const PopoverAction: typeof import('./components/ui/popover').PopoverAction
   const PopoverAnchor: typeof import('./components/ui/popover').PopoverAnchor
@@ -627,9 +628,6 @@ declare global {
   const track: typeof import('./lib/telemetry').track
   const trackAppError: typeof import('./lib/analytics').trackAppError
   const trackError: typeof import('./lib/telemetry').trackError
-  const trackEvent: typeof import('./lib/analytics').trackEvent
-  const trackMcpCall: typeof import('./lib/analytics').trackMcpCall
-  const trackNotebookCount: typeof import('./lib/analytics').trackNotebookCount
   const transcodeVideo: typeof import('./lib/videoProcessor').transcodeVideo
   const triggerAutoWebdavBackup: typeof import('./lib/webdavSync').triggerAutoWebdavBackup
   const tryCollapseSidebarListOnEscape: typeof import('./lib/sidebarListCollapse').tryCollapseSidebarListOnEscape

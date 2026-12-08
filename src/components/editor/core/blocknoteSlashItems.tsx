@@ -2,7 +2,6 @@ import type { BlockNoteEditor } from "@blocknote/core";
 import { FilePanelExtension } from "@blocknote/core/extensions";
 import { GooseAIExtension } from "@/components/editor/ai/GooseAIExtension";
 import { createRoot, type Root } from "react-dom/client";
-import { trackEvent } from "@/lib/analytics";
 import {
   CheckSquare,
   Code,
@@ -212,9 +211,6 @@ function resolveSlashInsertBlockType(block: {
 }
 
     if (target?.id) focusAndScrollTo(target);
-    trackEvent("editor.block_insert", {
-      type: resolveSlashInsertBlockType(block),
-    });
     return target;
   };
 

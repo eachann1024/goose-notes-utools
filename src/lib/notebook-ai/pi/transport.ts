@@ -11,7 +11,6 @@ import {
   extractLastUserPrompt,
   uiMessagesToAgentMessages,
 } from "./messages";
-import { trackEvent } from "@/lib/analytics";
 
 function createMessageId(prefix: string) {
   if (typeof globalThis.crypto?.randomUUID === "function") {
@@ -61,10 +60,6 @@ export function buildPiTransport(
           const emitAiRequestTelemetry = (ok: boolean) => {
             if (telemetrySent) return;
             telemetrySent = true;
-            trackEvent("ai.request", {
-              ok,
-              dur_ms: Date.now() - requestStartedAt,
-            });
           };
 
           const openStep = () => {

@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { PRIVACY_POLICY_URL } from "@/lib/analytics";
 import {
   needsTelemetryConsent,
   setTelemetryEnabled,
@@ -15,9 +15,17 @@ import {
   TELEMETRY_DISCLOSURE,
 } from "@/lib/telemetry";
 
+function openPrivacyPolicy() {
+  if (typeof window !== "undefined" && window.utools?.shellOpenExternal) {
+    window.utools.shellOpenExternal(PRIVACY_POLICY_URL);
+    return;
+  }
+  window.open(PRIVACY_POLICY_URL, "_blank", "noopener,noreferrer");
+}
+
 export function TelemetryConsentDialog() {
   const [open, setOpen] = useState(() => needsTelemetryConsent());
-  const declineBtnRef = useRef<HTMLButtonElement | null>(null);
+  const acceptBtnRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     const sync = () => setOpen(needsTelemetryConsent());
@@ -28,7 +36,7 @@ export function TelemetryConsentDialog() {
   useEffect(() => {
     if (!open) return;
     const timer = setTimeout(() => {
-      declineBtnRef.current?.focus();
+      acceptBtnRef.current?.focus();
     }, 0);
     return () => clearTimeout(timer);
   }, [open]);
@@ -52,53 +60,40 @@ export function TelemetryConsentDialog() {
         }
       }}
     >
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle>匿名使用统计告知</DialogTitle>
-          <DialogDescription>
-            为了改进「鹅的笔记」，你可以选择是否开启匿名使用统计（默认关闭）。
-          </DialogDescription>
+      <DialogContent className="flex max-h-[calc(100vh-2rem)] max-w-sm flex-col gap-4">
+        <DialogHeader className="shrink-0">
+          <DialogTitle>帮我们改进鹅的笔记</DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-2 rounded-[12px] border border-border/60 bg-muted/30 p-3 text-xs leading-relaxed text-muted-foreground">
-          <p>
-            <span className="font-medium text-foreground">上报域名：</span>
-            {TELEMETRY_DISCLOSURE.host}
-          </p>
-          <p>
-            <span className="font-medium text-foreground">用途：</span>
-            {TELEMETRY_DISCLOSURE.purpose}
-          </p>
-          <div>
-            <span className="font-medium text-foreground">发送字段：</span>
-            <ul className="mt-1 list-disc space-y-0.5 pl-4">
-              {TELEMETRY_DISCLOSURE.fields.map((field) => (
-                <li key={field}>{field}</li>
-              ))}
-            </ul>
-          </div>
-          <p>
-            <span className="font-medium text-foreground">绝不发送：</span>
-            {TELEMETRY_DISCLOSURE.never}
-          </p>
-          <p>
-            <span className="font-medium text-foreground">关闭方式：</span>
-            {TELEMETRY_DISCLOSURE.where}
+        <div className="min-h-0 flex-1 space-y-2 overflow-y-auto text-sm leading-relaxed text-foreground">
+          <p>{TELEMETRY_DISCLOSURE.summary}</p>
+          <p className="text-xs text-muted-foreground">
+            会发送到 {TELEMETRY_DISCLOSURE.host}，可在 设置 → 隐私与统计 随时关闭。{" "}
+            <button
+              type="button"
+              onClick={openPrivacyPolicy}
+              className="text-primary underline underline-offset-2 hover:opacity-80"
+            >
+              了解详情
+            </button>
           </p>
         </div>
 
-        <DialogFooter className="gap-2 sm:justify-end">
+        <DialogFooter className="shrink-0 gap-2 sm:justify-end">
           <Button
-            ref={declineBtnRef}
             type="button"
-            variant="outline"
-            autoFocus
+            variant="ghost"
             onClick={handleDecline}
           >
-            不开启
+            不用了
           </Button>
-          <Button type="button" onClick={handleAccept}>
-            同意并开启
+          <Button
+            ref={acceptBtnRef}
+            type="button"
+            autoFocus
+            onClick={handleAccept}
+          >
+            好的
           </Button>
         </DialogFooter>
       </DialogContent>

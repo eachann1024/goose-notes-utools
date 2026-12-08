@@ -396,7 +396,7 @@ export function SettingsDialog({
                       </Label>
                     </div>
                     <p className="mt-1 pl-7 text-xs text-muted-foreground">
-                      只统计功能使用次数和报错类型，不含任何笔记内容，关闭后会删除匿名编号。
+                      {TELEMETRY_DISCLOSURE.summary}
                     </p>
                   </div>
                   <Switch
@@ -408,32 +408,49 @@ export function SettingsDialog({
                     className="data-[state=unchecked]:bg-[hsl(var(--foreground)/0.12)]"
                   />
                 </div>
-                <div className="mt-3 space-y-2 rounded-[12px] border border-border/60 bg-muted/30 p-3 text-xs leading-relaxed text-muted-foreground">
-                  <p>
-                    <span className="font-medium text-foreground">上报域名：</span>
-                    {TELEMETRY_DISCLOSURE.host}
-                  </p>
-                  <p>
-                    <span className="font-medium text-foreground">用途：</span>
-                    {TELEMETRY_DISCLOSURE.purpose}
-                  </p>
-                  <div>
-                    <span className="font-medium text-foreground">发送字段：</span>
-                    <ul className="mt-1 list-disc space-y-0.5 pl-4">
-                      {TELEMETRY_DISCLOSURE.fields.map((field) => (
-                        <li key={field}>{field}</li>
-                      ))}
-                    </ul>
+                <details className="mt-3 rounded-[12px] border border-border/60 bg-muted/30 p-3 text-xs leading-relaxed text-muted-foreground">
+                  <summary className="cursor-pointer select-none font-medium text-foreground">
+                    发送的内容
+                  </summary>
+                  <div className="mt-2 space-y-2">
+                    <p>
+                      <span className="font-medium text-foreground">上报域名：</span>
+                      {TELEMETRY_DISCLOSURE.host}
+                    </p>
+                    <p>
+                      <span className="font-medium text-foreground">用途：</span>
+                      {TELEMETRY_DISCLOSURE.purpose}
+                    </p>
+                    <div>
+                      <span className="font-medium text-foreground">发送字段：</span>
+                      <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                        {TELEMETRY_DISCLOSURE.fields.map((field) => (
+                          <li key={field}>{field}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <p>
+                      <span className="font-medium text-foreground">绝不发送：</span>
+                      {TELEMETRY_DISCLOSURE.never}
+                    </p>
+                    <p>
+                      <span className="font-medium text-foreground">隐私政策：</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (window.utools?.shellOpenExternal) {
+                            window.utools.shellOpenExternal("https://goose.cooool.top/privacy/");
+                          } else {
+                            window.open("https://goose.cooool.top/privacy/", "_blank", "noopener,noreferrer");
+                          }
+                        }}
+                        className="text-primary underline underline-offset-2 hover:opacity-80"
+                      >
+                        https://goose.cooool.top/privacy/
+                      </button>
+                    </p>
                   </div>
-                  <p>
-                    <span className="font-medium text-foreground">绝不发送：</span>
-                    {TELEMETRY_DISCLOSURE.never}
-                  </p>
-                  <p>
-                    <span className="font-medium text-foreground">关闭方式：</span>
-                    {TELEMETRY_DISCLOSURE.where}
-                  </p>
-                </div>
+                </details>
                 <p className="mt-2 px-1 text-xs leading-relaxed text-muted-foreground">
                   联网说明：默认离线运行，不主动连接外部服务器。仅在你主动使用 AI 对话/联网搜索（访问所选模型服务商或自定义域名）、WebDAV 备份（访问你配置的服务器域名）、笔记外链图片（访问图片所在域名）或同意开启匿名统计/错误上报时产生网络请求。
                 </p>

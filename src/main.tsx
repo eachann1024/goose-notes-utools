@@ -240,9 +240,6 @@ import { recoverMissingNotebooksFromPages } from "./lib/storage/recoverMissingNo
 import {
   initAppTelemetry,
   trackAppError,
-  trackEvent,
-  trackMcpCall,
-  trackNotebookCount,
 } from "./lib/analytics";
 import { migrateLegacyStorage } from "./lib/storage/migrateLegacyStorage";
 import { UToolsAdapter } from "./lib/utools";
@@ -648,15 +645,9 @@ export const bootstrap = async (
       onWarmEnter: lean
         ? undefined
         : () => {
-            trackNotebookCount(
-              Object.keys(useNotebooks.getState().notebooks).length,
-            );
           },
     });
     if (!lean) {
-      trackNotebookCount(
-        Object.keys(useNotebooks.getState().notebooks).length,
-      );
     }
   } catch (error) {
     console.error("[bootstrap] 初始化失败", error);
@@ -679,7 +670,6 @@ export const bootstrap = async (
       event as CustomEvent<{ tool?: string; ok?: boolean }>
     ).detail;
     if (detail?.tool) {
-      trackMcpCall(detail.tool, Boolean(detail.ok));
     }
   });
 
@@ -700,7 +690,6 @@ export const bootstrap = async (
           .getState()
           .createPageRecord({ workspaceId: nbId, content: blocks });
         if (pageId) {
-          trackEvent("note.create", { source: "quicknote" });
         }
       } catch (e) {
         console.error("[quicknote_save] 落库失败", e);
