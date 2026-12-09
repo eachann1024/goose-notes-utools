@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 经 Tailscale 用 Mac 上的 Magpie（OpenAI 兼容）审核 PR diff。
-# Codex 0.159.2，Authorization: Bearer magpie。先试 group/low，再试 r/codex/gpt-6.2-sol。
+# Codex 0.159.2，Authorization: Bearer magpie。只用 group/low。
 # 不使用 ChatGPT 登录，不读取 CODEX_AUTH_JSON，不回退到 ChatGPT，不执行 PR 里的脚本。
 set -euo pipefail
 
@@ -36,7 +36,7 @@ rm -f "$review_codex_home/auth.json"
 
 write_config() {
   case "$1" in
-    group/low|group/grok|r/codex/gpt-6.2-sol) ;;
+    group/low) ;;
     *)
       echo "模型不在 Magpie 允许列表内。" >&2
       exit 1
@@ -113,7 +113,7 @@ PROMPT
 out="${RUNNER_TEMP}/review.json"
 codex_log="${RUNNER_TEMP}/codex-exec.log"
 reviewed=0
-for model in "group/low" "r/codex/gpt-6.2-sol"; do
+for model in "group/low"; do
   write_config "$model"
   rm -f "$out" "$codex_log"
   # Codex 自己的输出可能含审核原文。只留退出状态，不把日志打进 Actions。
@@ -213,6 +213,6 @@ PARSE
 done
 
 if [ "$reviewed" -ne 1 ]; then
-  echo "Magpie 审核失败：已尝试 group/low 和 r/codex/gpt-6.2-sol，都没有得到合法审核结果。不会回退到 ChatGPT。" >&2
+  echo "Magpie 审核失败：group/low 没有得到合法审核结果。不会回退到 ChatGPT。" >&2
   exit 1
 fi

@@ -1,5 +1,5 @@
 # AI 审核使用 Codex CLI 0.159.2，经 Tailscale 连接 Mac 上的 Magpie（OpenAI 兼容）。
-# 主模型 group/low，失败再试 r/codex/gpt-6.2-sol。不使用 ChatGPT 登录。
+# 只用模型 group/low。不使用 ChatGPT 登录。
 # Magpie 不可达时直接失败，不回退到 ChatGPT，也不依赖 VPS 上的 Magpie。
 # 审核只读默认分支脚本和 PR diff，不执行 PR 代码；沿用原自动合并闸门。
 # workflow_dispatch 仅验收审核结果，不触发合并、评论或标签。
