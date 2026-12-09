@@ -1,11 +1,8 @@
-# AI 审核使用 Codex CLI 0.159.2，经 Tailscale 连接 Mac 上的 Magpie（OpenAI 兼容）。
-# 只用模型 group/low。不使用 ChatGPT 登录。
-# Magpie 不可达时直接失败，不回退到 ChatGPT，也不依赖 VPS 上的 Magpie。
-# 审核只读默认分支脚本和 PR diff，不执行 PR 代码；沿用原自动合并闸门。
+# AI 审核使用 Codex CLI，经 Cloudflare Workers VPC 网关（https://ci-ai.cooool.top/v1）调用 VPS Magpie group/low。
+# 通过 GitHub Actions OIDC（id-token: write）免密钥鉴权，无需 Tailscale，也无需仓库/环境 Secret。
+# 审核与合并闸门始终只检出默认分支的可信脚本，不执行 PR 代码。
+# 使用 pull_request 事件（仅限仓库主人 eachann1024 的同仓库 PR），避开公开仓 pull_request_target 默认拦截，fork PR 不进入本任务。
 # workflow_dispatch 仅验收审核结果，不触发合并、评论或标签。
-# Secret 缺失、审核异常或输出不合法时失败，自动合并仍按原规则拦截。
-# Codex job 使用 environment: release-notes，需要 TS_OAUTH_CLIENT_ID 与 TS_AUDIENCE。
-# 不再读取 CODEX_AUTH_JSON。Magpie 内网地址存在 Environment release-notes Secrets 中，只允许 Tailscale 地址。
 
 name: AI review & auto-merge
 
@@ -16,7 +13,7 @@ on:
         description: '同仓库 PR 编号（只读验收，可选已关闭 PR）'
         required: true
         type: string
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize, ready_for_review, labeled]
 
 permissions: {}
@@ -47,90 +44,35 @@ env:
 jobs:
   review:
     name: ai-review
-    # 只审同仓库分支、作者是仓库主人的非草稿 PR（作者名与 env.ALLOWED_AUTHORS 保持一致）；labeled 事件只在加的是自动合并标签时才触发
     if: >-
-      github.event_name == 'pull_request_target' &&
+      github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.user.login == 'eachann1024' &&
+      github.actor == 'eachann1024' &&
       github.event.pull_request.draft == false &&
       (github.event.action != 'labeled' || github.event.label.name == 'bot-automerge')
     runs-on: ubuntu-24.04
-    environment: release-notes
     timeout-minutes: 20
     permissions:
       contents: read
+      id-token: write
       issues: write
       pull-requests: write
-      id-token: write
     steps:
-      - name: Checkout review script from default branch
+      - name: Checkout trusted review script from default branch
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
-      - name: Detect Tailscale OIDC secrets
-        env:
-          TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-          TS_AUDIENCE: ${{ secrets.TS_AUDIENCE }}
-        run: |
-          set -euo pipefail
-          missing=0
-          if [ -z "${TS_OAUTH_CLIENT_ID:-}" ]; then
-            echo "缺少 environment release-notes 的密钥 TS_OAUTH_CLIENT_ID。" >&2
-            missing=1
-          fi
-          if [ -z "${TS_AUDIENCE:-}" ]; then
-            echo "缺少 environment release-notes 的密钥 TS_AUDIENCE。" >&2
-            missing=1
-          fi
-          if [ "$missing" -ne 0 ]; then
-            echo "Tailscale 无法加入，Mac Magpie 审核不会启动，也不会回退到 ChatGPT。" >&2
-            exit 1
-          fi
-      - name: Join Tailscale
-        id: tailscale
-        continue-on-error: true
-        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c
-        with:
-          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-          audience: ${{ secrets.TS_AUDIENCE }}
-          tags: "tag:ci-release-notes"
-          version: "1.104.4"
-          ping: ${{ secrets.MAC_MAGPIE_HOST }}
-          timeout: "1m"
-          retry: "2"
-          args: "--shields-up"
-      - name: Check Mac Magpie
-        env:
-          MAGPIE_BASE_URL: ${{ secrets.MAC_MAGPIE_BASE_URL }}
-        run: |
-          set -euo pipefail
-          if [ -z "${MAGPIE_BASE_URL:-}" ]; then
-            echo "未配置 MAC_MAGPIE_BASE_URL，无法探测 Mac Magpie。不会回退到 ChatGPT。" >&2
-            exit 1
-          fi
-          http_code="$(curl -sS -o /dev/null -w '%{http_code}' --connect-timeout 10 --max-time 20 --max-redirs 0 \
-            -H 'Authorization: Bearer magpie' \
-            "${MAGPIE_BASE_URL%/}/models" || true)"
-          case "$http_code" in
-            ''|000)
-              echo "Mac 上的 Magpie 不可达。请确认这台 Mac 已开机、Magpie 在监听，并且 Tailscale 在线。不会回退到 ChatGPT。" >&2
-              exit 1
-              ;;
-          esac
-          echo "Mac Magpie 已响应（HTTP ${http_code}）。" >&2
-      - name: Codex review (Magpie)
+      - name: Codex review (VPS Magpie group/low via OIDC)
         id: pragent
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          MAGPIE_BASE_URL: ${{ secrets.MAC_MAGPIE_BASE_URL }}
         run: |
           bash .github/codex-review/run.sh > "$RUNNER_TEMP/gate-review.json"
-      # 审核 JSON 只走 artifact。放进 job/step output 时，多行 Secret 按行掩码会整段丢弃
-      # （Skip output 'review' since it may contain secret），闸门会误判成没有审核结果。
       - name: Upload review result
         uses: actions/upload-artifact@v4
         with:
@@ -138,75 +80,21 @@ jobs:
           path: ${{ runner.temp }}/gate-review.json
           if-no-files-found: error
 
-
   validate:
     name: ai-review-validation
-    # 手动验收仅生成审核结果；不调用合并闸门、不写评论或标签。
-    if: github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    if: github.event_name == 'workflow_dispatch' && github.actor == 'eachann1024'
     runs-on: ubuntu-24.04
-    environment: release-notes
     timeout-minutes: 20
     permissions:
       contents: read
-      pull-requests: read
       id-token: write
+      pull-requests: read
     steps:
       - name: Checkout trusted review script
         uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Detect Tailscale OIDC secrets
-        env:
-          TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-          TS_AUDIENCE: ${{ secrets.TS_AUDIENCE }}
-        run: |
-          set -euo pipefail
-          missing=0
-          if [ -z "${TS_OAUTH_CLIENT_ID:-}" ]; then
-            echo "缺少 environment release-notes 的密钥 TS_OAUTH_CLIENT_ID。" >&2
-            missing=1
-          fi
-          if [ -z "${TS_AUDIENCE:-}" ]; then
-            echo "缺少 environment release-notes 的密钥 TS_AUDIENCE。" >&2
-            missing=1
-          fi
-          if [ "$missing" -ne 0 ]; then
-            echo "Tailscale 无法加入，Mac Magpie 审核不会启动，也不会回退到 ChatGPT。" >&2
-            exit 1
-          fi
-      - name: Join Tailscale
-        id: tailscale
-        continue-on-error: true
-        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c
-        with:
-          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-          audience: ${{ secrets.TS_AUDIENCE }}
-          tags: "tag:ci-release-notes"
-          version: "1.104.4"
-          ping: ${{ secrets.MAC_MAGPIE_HOST }}
-          timeout: "1m"
-          retry: "2"
-          args: "--shields-up"
-      - name: Check Mac Magpie
-        env:
-          MAGPIE_BASE_URL: ${{ secrets.MAC_MAGPIE_BASE_URL }}
-        run: |
-          set -euo pipefail
-          if [ -z "${MAGPIE_BASE_URL:-}" ]; then
-            echo "未配置 MAC_MAGPIE_BASE_URL，无法探测 Mac Magpie。不会回退到 ChatGPT。" >&2
-            exit 1
-          fi
-          http_code="$(curl -sS -o /dev/null -w '%{http_code}' --connect-timeout 10 --max-time 20 --max-redirs 0 \
-            -H 'Authorization: Bearer magpie' \
-            "${MAGPIE_BASE_URL%/}/models" || true)"
-          case "$http_code" in
-            ''|000)
-              echo "Mac 上的 Magpie 不可达。请确认这台 Mac 已开机、Magpie 在监听，并且 Tailscale 在线。不会回退到 ChatGPT。" >&2
-              exit 1
-              ;;
-          esac
-          echo "Mac Magpie 已响应（HTTP ${http_code}）。" >&2
       - name: Resolve owned same-repository PR
         id: target
         env:
@@ -228,34 +116,21 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
               output.write(f'sha={sha}\n')
           PY
-      - name: Validate Codex review (Magpie, read-only)
+      - name: Validate Codex review (VPS Magpie group/low via OIDC)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           PR: ${{ inputs.pr_number }}
           HEAD_SHA: ${{ steps.target.outputs.sha }}
-          MAGPIE_BASE_URL: ${{ secrets.MAC_MAGPIE_BASE_URL }}
         run: |
           bash .github/codex-review/run.sh > "$RUNNER_TEMP/validated-review.json"
-          python3 - <<'PY'
-          import json, os
-          data = json.load(open(os.environ["RUNNER_TEMP"] + "/validated-review.json", encoding="utf-8"))
-          rec = str(data.get("merge_recommendation", "")).strip()
-          risk = str(data.get("risk_level", "")).strip().lower()
-          if rec not in {"safe_to_merge", "merge_with_caution", "changes_required"}:
-              rec = "invalid"
-          if risk not in {"low", "medium", "high"}:
-              risk = "invalid"
-          issues = data.get("key_issues_to_review")
-          count = len(issues) if isinstance(issues, list) else 0
-          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
-              fh.write(
-                  "## Codex 审核验收\n\n"
-                  f"- merge_recommendation: {rec}\n"
-                  f"- risk_level: {risk}\n"
-                  f"- issues: {count}\n"
-              )
-          PY
+          {
+            echo '## Codex 审核验收'
+            echo
+            echo '```json'
+            cat "$RUNNER_TEMP/validated-review.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload review result
         uses: actions/upload-artifact@v4
         with:
