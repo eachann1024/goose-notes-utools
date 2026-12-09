@@ -5,7 +5,7 @@
 # workflow_dispatch 仅验收审核结果，不触发合并、评论或标签。
 # Secret 缺失、审核异常或输出不合法时失败，自动合并仍按原规则拦截。
 # Codex job 使用 environment: release-notes，需要 TS_OAUTH_CLIENT_ID 与 TS_AUDIENCE。
-# 不再读取 CODEX_AUTH_JSON。Magpie 只允许 Tailscale 地址 100.118.27.43:3425。
+# 不再读取 CODEX_AUTH_JSON。Magpie 内网地址存在 Environment release-notes Secrets 中，只允许 Tailscale 地址。
 
 name: AI review & auto-merge
 
@@ -96,19 +96,25 @@ jobs:
           audience: ${{ secrets.TS_AUDIENCE }}
           tags: "tag:ci-release-notes"
           version: "1.104.4"
-          ping: "100.118.27.43"
+          ping: ${{ secrets.MAC_MAGPIE_HOST }}
           timeout: "1m"
           retry: "2"
           args: "--shields-up"
       - name: Check Mac Magpie
+        env:
+          MAGPIE_BASE_URL: ${{ secrets.MAC_MAGPIE_BASE_URL }}
         run: |
           set -euo pipefail
+          if [ -z "${MAGPIE_BASE_URL:-}" ]; then
+            echo "未配置 MAC_MAGPIE_BASE_URL，无法探测 Mac Magpie。不会回退到 ChatGPT。" >&2
+            exit 1
+          fi
           http_code="$(curl -sS -o /dev/null -w '%{http_code}' --connect-timeout 10 --max-time 20 --max-redirs 0 \
             -H 'Authorization: Bearer magpie' \
-            'http://100.118.27.43:3425/v1/models' || true)"
+            "${MAGPIE_BASE_URL%/}/models" || true)"
           case "$http_code" in
             ''|000)
-              echo "Mac 上的 Magpie（100.118.27.43:3425）不可达。请确认这台 Mac 已开机、Magpie 在监听，并且 Tailscale 在线。不会回退到 ChatGPT。" >&2
+              echo "Mac 上的 Magpie 不可达。请确认这台 Mac 已开机、Magpie 在监听，并且 Tailscale 在线。不会回退到 ChatGPT。" >&2
               exit 1
               ;;
           esac
@@ -120,7 +126,7 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          MAGPIE_BASE_URL: http://100.118.27.43:3425/v1
+          MAGPIE_BASE_URL: ${{ secrets.MAC_MAGPIE_BASE_URL }}
         run: |
           bash .github/codex-review/run.sh > "$RUNNER_TEMP/gate-review.json"
       # 审核 JSON 只走 artifact。放进 job/step output 时，多行 Secret 按行掩码会整段丢弃
@@ -178,19 +184,25 @@ jobs:
           audience: ${{ secrets.TS_AUDIENCE }}
           tags: "tag:ci-release-notes"
           version: "1.104.4"
-          ping: "100.118.27.43"
+          ping: ${{ secrets.MAC_MAGPIE_HOST }}
           timeout: "1m"
           retry: "2"
           args: "--shields-up"
       - name: Check Mac Magpie
+        env:
+          MAGPIE_BASE_URL: ${{ secrets.MAC_MAGPIE_BASE_URL }}
         run: |
           set -euo pipefail
+          if [ -z "${MAGPIE_BASE_URL:-}" ]; then
+            echo "未配置 MAC_MAGPIE_BASE_URL，无法探测 Mac Magpie。不会回退到 ChatGPT。" >&2
+            exit 1
+          fi
           http_code="$(curl -sS -o /dev/null -w '%{http_code}' --connect-timeout 10 --max-time 20 --max-redirs 0 \
             -H 'Authorization: Bearer magpie' \
-            'http://100.118.27.43:3425/v1/models' || true)"
+            "${MAGPIE_BASE_URL%/}/models" || true)"
           case "$http_code" in
             ''|000)
-              echo "Mac 上的 Magpie（100.118.27.43:3425）不可达。请确认这台 Mac 已开机、Magpie 在监听，并且 Tailscale 在线。不会回退到 ChatGPT。" >&2
+              echo "Mac 上的 Magpie 不可达。请确认这台 Mac 已开机、Magpie 在监听，并且 Tailscale 在线。不会回退到 ChatGPT。" >&2
               exit 1
               ;;
           esac
@@ -222,7 +234,7 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ inputs.pr_number }}
           HEAD_SHA: ${{ steps.target.outputs.sha }}
-          MAGPIE_BASE_URL: http://100.118.27.43:3425/v1
+          MAGPIE_BASE_URL: ${{ secrets.MAC_MAGPIE_BASE_URL }}
         run: |
           bash .github/codex-review/run.sh > "$RUNNER_TEMP/validated-review.json"
           python3 - <<'PY'

@@ -6,11 +6,24 @@ set -euo pipefail
 
 unset CODEX_AUTH_JSON OPENAI_API_KEY OPENAI_BASE_URL || true
 
-magpie_base_url="${MAGPIE_BASE_URL:-}"
-if [ "$magpie_base_url" != "http://100.118.27.43:3425/v1" ]; then
-  echo "Mac 上的 Magpie 地址不可用。审核只走 Tailscale 上的 Mac（100.118.27.43:3425），不会回退到 ChatGPT。" >&2
+magpie_base_url="$(python3 - "${MAGPIE_BASE_URL:-}" <<'PY'
+import ipaddress, sys
+from urllib.parse import urlparse
+raw = (sys.argv[1] or "").strip().rstrip("/")
+u = urlparse(raw)
+if u.scheme != "http" or not u.hostname or not u.port or u.username or u.password or u.query or u.fragment:
+    raise SystemExit(1)
+if u.path not in ("", "/v1"):
+    raise SystemExit(1)
+ip = ipaddress.ip_address(u.hostname)
+if ip not in ipaddress.ip_network("100.64.0.0/10"):
+    raise SystemExit(1)
+print(f"http://{u.hostname}:{u.port}/v1")
+PY
+)" || {
+  echo "Mac 上的 Magpie 地址不可用。审核只走 Tailscale 内网地址，不会回退到 ChatGPT。" >&2
   exit 1
-fi
+}
 
 # 固定 Bearer magpie。不读取 ChatGPT 登录，也不使用 OpenAI 公网密钥。
 export MAGPIE_API_KEY=magpie
@@ -38,7 +51,7 @@ model_reasoning_effort = "medium"
 
 [model_providers.magpie]
 name = "magpie"
-base_url = "http://100.118.27.43:3425/v1"
+base_url = "${magpie_base_url}"
 env_key = "MAGPIE_API_KEY"
 wire_api = "responses"
 requires_openai_auth = false
