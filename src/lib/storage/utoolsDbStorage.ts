@@ -232,13 +232,72 @@ const deleteStorageValue = (name: string): boolean => {
   return removed;
 };
 
+const DEFERRED_WRITE_DEBOUNCE_MS = 60;
+const pendingDeferredWrites = new Map<string, string>();
+let deferredWriteTimer: ReturnType<typeof setTimeout> | null = null;
+
+function flushDeferredStorageWritesSync(): void {
+  if (deferredWriteTimer !== null) {
+    clearTimeout(deferredWriteTimer);
+    deferredWriteTimer = null;
+  }
+  if (pendingDeferredWrites.size === 0) return;
+  const entries = [...pendingDeferredWrites.entries()];
+  pendingDeferredWrites.clear();
+  for (const [name, value] of entries) {
+    writeStorageValue(name, value);
+  }
+}
+
+function scheduleDeferredStorageFlush(): void {
+  if (deferredWriteTimer !== null) return;
+  deferredWriteTimer = setTimeout(() => {
+    deferredWriteTimer = null;
+    flushDeferredStorageWritesSync();
+  }, DEFERRED_WRITE_DEBOUNCE_MS);
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", flushDeferredStorageWritesSync);
+  window.addEventListener("beforeunload", flushDeferredStorageWritesSync);
+  if (typeof document !== "undefined") {
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        flushDeferredStorageWritesSync();
+      }
+    });
+  }
+}
+
 export const uToolsStorage: StateStorage = {
   getItem: (name: string) => readStorageValue(name),
   setItem: (name: string, value: string) => writeStorageValue(name, value),
   removeItem: (name: string) => deleteStorageValue(name),
 };
 
-export const flushUToolsStorageWrites = async (): Promise<void> => {};
+/**
+ * 乐观写队列：点击/切换时立即更新内存与 UI，将 JSON 落盘与 uTools IPC 合并延后。
+ * getItem 会优先读取待落盘队列，保证同会话读写强一致。
+ */
+export const deferredUToolsStorage: StateStorage = {
+  getItem: (name: string) => {
+    const queued = pendingDeferredWrites.get(name);
+    if (queued !== undefined) return queued;
+    return readStorageValue(name);
+  },
+  setItem: (name: string, value: string) => {
+    pendingDeferredWrites.set(name, value);
+    scheduleDeferredStorageFlush();
+  },
+  removeItem: (name: string) => {
+    pendingDeferredWrites.delete(name);
+    deleteStorageValue(name);
+  },
+};
+
+export const flushUToolsStorageWrites = async (): Promise<void> => {
+  flushDeferredStorageWritesSync();
+};
 
 export const getDbStorageItem = (name: string): string | null => {
   return readStorageValue(name);

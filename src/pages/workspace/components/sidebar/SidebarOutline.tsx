@@ -1,3 +1,4 @@
+import { memo } from "react";
 import type { EditorRef } from "@/components/editor/core/Editor";
 import {
   isFoldableHeadingBlock,
@@ -19,7 +20,7 @@ interface SidebarOutlineProps {
   enabled: boolean;
 }
 
-export function SidebarOutline({
+export const SidebarOutline = memo(function SidebarOutline({
   editorRef,
   scrollContainerRef,
   pageId,
@@ -79,4 +80,4 @@ export function SidebarOutline({
       onHeadingToggle={handleHeadingToggle}
     />
   );
-}
+});

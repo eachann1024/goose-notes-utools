@@ -1,4 +1,4 @@
-import { useCallback, useState, type CSSProperties } from "react";
+import { memo, useCallback, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import { FileText } from "lucide-react";
 import {
@@ -75,7 +75,7 @@ export function OutlinePanel({
   );
 }
 
-function OutlineTreeNode({
+const OutlineTreeNode = memo(function OutlineTreeNode({
   heading,
   depth,
   activeId,
@@ -175,4 +175,4 @@ function OutlineTreeNode({
       ) : null}
     </div>
   );
-}
+});

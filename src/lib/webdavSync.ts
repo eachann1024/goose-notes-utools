@@ -2,7 +2,6 @@ import { createClient } from "webdav";
 import { useSettings } from "@/stores/settings";
 import { useNotebooks } from "@/stores/useNotebooks";
 import { usePages } from "@/stores/usePages";
-import { generateExportZip } from "@/lib/export";
 import { isServiceUrlAllowed } from "@/lib/serviceUrl";
 
 export interface WebdavBackupFile {
@@ -289,6 +288,7 @@ export async function triggerAutoWebdavBackup(): Promise<void> {
       .map((n) => n.id);
     if (notebookIds.length === 0) return;
 
+    const { generateExportZip } = await import("@/lib/export");
     const zipBlob = await generateExportZip(
       { format: "md", notebookIds },
       notebooksStore.notebooks,

@@ -387,7 +387,7 @@ export function SortablePageRow({
                 aria-label={item.isOpen ? "折叠子页面" : "展开子页面"}
                 aria-expanded={item.isOpen}
                 className={cn(
-                  "ml-1.5 flex items-center justify-center w-5 h-5 shrink-0 rounded border-0 bg-transparent p-0 transition-all duration-300 ease-out",
+                  "ml-1.5 flex items-center justify-center w-5 h-5 shrink-0 rounded border-0 bg-transparent p-0 transition-[opacity,background-color,color] duration-120 ease-out",
                   showArrow
                     ? "hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)] cursor-pointer"
                     : "opacity-0 pointer-events-none",

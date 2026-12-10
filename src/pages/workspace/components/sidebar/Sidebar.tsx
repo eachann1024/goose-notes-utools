@@ -91,18 +91,23 @@ export function Sidebar({
   const [settingsRequestedTab, setSettingsRequestedTab] = useState<
     SettingsTab | undefined
   >(undefined);
-  // 首次打开后保持挂载：保留关闭动画与设置页内的临时状态（与懒加载前一致）。
-  const [settingsMounted, setSettingsMounted] = useState(false);
-  if (showSettings && !settingsMounted) setSettingsMounted(true);
+  // 首次打开后保持挂载：保留关闭动画与设置页内的临时状态；用 ref 避免渲染期 setState 二次重渲染。
+  const settingsMountedRef = useRef(false);
+  if (showSettings) settingsMountedRef.current = true;
+  const settingsMounted = settingsMountedRef.current;
 
-  // 空闲时预取设置页 chunk，首次打开不用等加载。
+  const handlePrefetchSettings = useCallback(() => {
+    void loadSettingsDialog().catch(() => {});
+  }, []);
+
+  // 空闲时尽早预取设置页 chunk，首次打开不用等加载。
   useEffect(() => {
     const prefetch = () => void loadSettingsDialog().catch(() => {});
     if (typeof requestIdleCallback === "function") {
-      const id = requestIdleCallback(prefetch, { timeout: 8000 });
+      const id = requestIdleCallback(prefetch, { timeout: 600 });
       return () => cancelIdleCallback(id);
     }
-    const timer = window.setTimeout(prefetch, 3000);
+    const timer = window.setTimeout(prefetch, 300);
     return () => window.clearTimeout(timer);
   }, []);
   const [currentView, setCurrentView] = useState<SidebarView>("pages");
@@ -273,16 +278,55 @@ export function Sidebar({
     setExpandPageId,
   ]);
 
-  const handleSearch = () => {
+  const handleSearch = useCallback(() => {
     window.dispatchEvent(new CustomEvent("goose-note:open-search"));
-  };
+  }, []);
+
+  const handleSwitchToPages = useCallback(() => {
+    if (currentView === "pages" && activeNotebookId) {
+      setExpanded(activeNotebookId, []);
+    } else {
+      setCurrentView("pages");
+    }
+  }, [activeNotebookId, currentView, setExpanded]);
+
+  const handleSwitchToOutline = useCallback(() => {
+    closeNotebookAiIfFullscreen();
+    setCurrentView("outline");
+  }, []);
+
+  const handleOpenPinnedPage = useCallback(() => {
+    setCurrentView("pages");
+    setShowSettings(false);
+  }, []);
+
+  const handleSwitchToTrash = useCallback(() => {
+    // 再点一次回收箱图标即返回页面视图（回收箱视图隐藏了页面/大纲分区头，
+    // 没有别的返回入口，靠这个图标做开关，避免卡在回收箱里出不来）。
+    if (currentView === "trash") {
+      setCurrentView("pages");
+      setSelectedTrashPageId(null);
+      return;
+    }
+    if (inHistoryMode) exitHistoryView();
+    closeNotebookAiIfFullscreen();
+    setCurrentView("trash");
+    setShowSettings(false);
+    setSelectedTrashPageId(null);
+    setActivePage(null);
+  }, [currentView, exitHistoryView, inHistoryMode, setActivePage]);
+
+  const handleOpenSettingsFromFooter = useCallback(() => {
+    if (inHistoryMode) exitHistoryView();
+    setShowSettings(true);
+  }, [exitHistoryView, inHistoryMode]);
 
   return (
     <div
       ref={sidebarRef}
       className={cn(
         "pb-0 bg-[hsl(var(--goose-shell-bg))] h-full flex flex-col relative group/sidebar",
-        "transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]",
+        "transition-[opacity,transform] duration-120 ease-[cubic-bezier(0.16,1,0.3,1)]",
         sidebarCollapsed && "pointer-events-none",
         className,
       )}
@@ -312,10 +356,7 @@ export function Sidebar({
             <SidebarHeader
               dragGuide={dragGuide}
               selectedPageId={selectedPageId}
-              onOpenPinnedPage={() => {
-                setCurrentView("pages");
-                setShowSettings(false);
-              }}
+              onOpenPinnedPage={handleOpenPinnedPage}
             />
 
             {currentView === "trash" ? (
@@ -352,17 +393,8 @@ export function Sidebar({
                       onCreate={electronNoVault ? undefined : handleCreatePage}
                       createTitle={isLocalFolder ? "新建文件" : "新建页面"}
                       view={currentView === "outline" ? "outline" : "pages"}
-                      onSwitchToPages={() => {
-                        if (currentView === "pages" && activeNotebookId) {
-                          setExpanded(activeNotebookId, []);
-                        } else {
-                          setCurrentView("pages");
-                        }
-                      }}
-                      onSwitchToOutline={() => {
-                        closeNotebookAiIfFullscreen();
-                        setCurrentView("outline");
-                      }}
+                      onSwitchToPages={handleSwitchToPages}
+                      onSwitchToOutline={handleSwitchToOutline}
                     />
                   </div>
                   <div
@@ -407,25 +439,9 @@ export function Sidebar({
         currentView={currentView}
         isSettingsOpen={showSettings}
         hideTrash={isLocalFolder}
-        onSwitchToTrash={() => {
-          // 再点一次回收箱图标即返回页面视图（回收箱视图隐藏了页面/大纲分区头，
-          // 没有别的返回入口，靠这个图标做开关，避免卡在回收箱里出不来）。
-          if (currentView === "trash") {
-            setCurrentView("pages");
-            setSelectedTrashPageId(null);
-            return;
-          }
-          if (inHistoryMode) exitHistoryView();
-          closeNotebookAiIfFullscreen();
-          setCurrentView("trash");
-          setShowSettings(false);
-          setSelectedTrashPageId(null);
-          setActivePage(null);
-        }}
-        onOpenSettings={() => {
-          if (inHistoryMode) exitHistoryView();
-          setShowSettings(true);
-        }}
+        onSwitchToTrash={handleSwitchToTrash}
+        onOpenSettings={handleOpenSettingsFromFooter}
+        onPrefetchSettings={handlePrefetchSettings}
       />
 
       {noticeReady && !__GOOSE_LITE__ && !isElectronHost ? (
