@@ -26,8 +26,11 @@ import {
   shouldSkipAppHotkeyEvent,
 } from "@/hooks/useImeInput";
 import {
+  closeFocusedSplitPane,
   closePaneOrTab,
   focusNeighbor,
+  focusNextSplit,
+  focusPreviousSplit,
   splitDown,
   splitRight,
   toggleZoom,
@@ -486,6 +489,36 @@ export function useAppHotkeys() {
         },
       },
       {
+        id: "split-focus-previous",
+        shortcutId: "splitFocusPrevious",
+        allowRepeat: true,
+        when: () => isElectronRuntime(),
+        match: (event) => {
+          const s = useSettings.getState().appShortcuts.splitFocusPrevious;
+          return !!s && matchesConfiguredShortcut(event, s);
+        },
+        handler: (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          focusPreviousSplit();
+        },
+      },
+      {
+        id: "split-focus-next",
+        shortcutId: "splitFocusNext",
+        allowRepeat: true,
+        when: () => isElectronRuntime(),
+        match: (event) => {
+          const s = useSettings.getState().appShortcuts.splitFocusNext;
+          return !!s && matchesConfiguredShortcut(event, s);
+        },
+        handler: (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          focusNextSplit();
+        },
+      },
+      {
         id: "split-zoom",
         shortcutId: "splitZoom",
         when: () => isElectronRuntime(),
@@ -510,10 +543,7 @@ export function useAppHotkeys() {
         handler: (event) => {
           event.preventDefault();
           event.stopPropagation();
-          if (closePaneOrTab() !== "close-tab") return;
-          if (!isElectronRuntime() && effectiveSingleTabMode()) return;
-          const activeId = useTabs.getState().activeTabId;
-          if (activeId) useTabs.getState().closeTab(activeId);
+          closeFocusedSplitPane();
         },
       },
       // new-tab (Mod+T)

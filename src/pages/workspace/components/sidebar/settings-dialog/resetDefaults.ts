@@ -8,6 +8,10 @@ import {
 } from "@/stores/useQuickNote";
 import { createEmptySlotStacks } from "@/lib/quicknote/undoHistory";
 import { useSidebarView } from "@/stores/useSidebarView";
+import {
+  EDITOR_SPLIT_PERSIST_KEY_PREFIX,
+  useEditorSplit,
+} from "@/stores/useEditorSplit";
 import { AI_INITIAL_STATE } from "@/stores/settings/slices/aiSlice";
 import { APPEARANCE_INITIAL_STATE } from "@/stores/settings/slices/appearanceSlice";
 import { LOCAL_FOLDER_INITIAL_STATE } from "@/stores/settings/slices/localFolderSlice";
@@ -15,6 +19,11 @@ import { SEARCH_PROVIDERS_INITIAL_STATE } from "@/stores/settings/slices/searchP
 import { SHORTCUTS_INITIAL_STATE } from "@/stores/settings/slices/shortcutsSlice";
 import { UTOOLS_INITIAL_STATE } from "@/stores/settings/slices/utoolsSlice";
 import { WEBDAV_INITIAL_STATE } from "@/stores/settings/slices/webdavSlice";
+import { writeLocalSecrets } from "@/stores/settings/localSecrets";
+import { setTelemetryEnabled } from "@/lib/telemetry";
+import { applyAppearanceScaleVariables } from "@/lib/appearance";
+import { applyFontVariables } from "@/lib/fontLoader";
+import { clearLocalSkillsCache } from "@/lib/notebook-ai/localContext";
 import { isElectronHost } from "./configuration";
 
 export const createDefaultNotebook = () => {
@@ -75,6 +84,14 @@ export const resetAuxiliaryAppState = () => {
     sidebarCollapsed: false,
   });
 
+  useEditorSplit.setState({ byTabId: {} });
+  for (let i = window.localStorage.length - 1; i >= 0; i -= 1) {
+    const key = window.localStorage.key(i);
+    if (key?.startsWith(`${EDITOR_SPLIT_PERSIST_KEY_PREFIX}:`)) {
+      window.localStorage.removeItem(key);
+    }
+  }
+
   [
     "goose-recent-excludes",
     "goose-note-ai-panel-open",
@@ -86,6 +103,9 @@ export const resetAuxiliaryAppState = () => {
 export function createSettingsResetToDefaults(resetAppsBanner: () => void) {
   const resetSettingsToDefaults = async () => {
     await useSettings.persist.clearStorage();
+    writeLocalSecrets({});
+    clearLocalSkillsCache();
+    setTelemetryEnabled(false);
     useSettings.setState({
       ...structuredClone(AI_INITIAL_STATE),
       ...structuredClone(APPEARANCE_INITIAL_STATE),
@@ -96,9 +116,15 @@ export function createSettingsResetToDefaults(resetAppsBanner: () => void) {
       ...structuredClone(WEBDAV_INITIAL_STATE),
       _hasHydrated: true,
     });
-    useSettings.getState().setTheme("system");
+    useSettings.getState().setTheme(APPEARANCE_INITIAL_STATE.theme);
     useSettings.getState().setAccentColor(APPEARANCE_INITIAL_STATE.accentColor);
-    useSettings.getState().setCodeStyle("default");
+    useSettings.getState().setCodeStyle(APPEARANCE_INITIAL_STATE.codeStyle);
+    applyAppearanceScaleVariables({
+      uiFontSize: APPEARANCE_INITIAL_STATE.uiFontSize,
+      editorFontSize: APPEARANCE_INITIAL_STATE.editorFontSize,
+      sidebarFontSize: APPEARANCE_INITIAL_STATE.sidebarFontSize,
+    });
+    applyFontVariables(APPEARANCE_INITIAL_STATE.customFonts);
     resetAppsBanner();
   };
 

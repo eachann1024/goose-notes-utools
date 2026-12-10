@@ -141,6 +141,7 @@ declare global {
     } | null>
     openWithApp: (app: string, p: string) => Promise<void>
     openTerminalAtPath: (p: string, terminal?: string) => Promise<void>
+    setNativeTheme?: (theme: "system" | "light" | "dark") => Promise<void>
     writeText: (t: string) => Promise<void>
     writeImage: (dataUrl: string) => Promise<void>
     readText: () => Promise<string>

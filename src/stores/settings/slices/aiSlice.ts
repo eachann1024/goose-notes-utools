@@ -104,7 +104,11 @@ export function createAISlice(set: SetFn): AISlice {
       })),
     setAISelectedModelId: (selectedModelId) =>
       set((state) => {
-        const nextAI = { ...state.ai, selectedModelId };
+        const nextAI = {
+          ...state.ai,
+          selectedModelId,
+          workspaceSelectedModelId: null,
+        };
         return { ai: nextAI };
       }),
     setAIWorkspaceSelectedModelId: (workspaceSelectedModelId) =>
@@ -138,11 +142,12 @@ export function createAISlice(set: SetFn): AISlice {
             : (normalizedModelOptions[0]?.id ?? state.ai.selectedModelId);
         const preservedWorkspaceModelId =
           state.ai.workspaceSelectedModelId &&
-          normalizedModelOptions.some(
-            (item) => item.id === state.ai.workspaceSelectedModelId,
-          )
+          (normalizedModelOptions.length === 0 ||
+            normalizedModelOptions.some(
+              (item) => item.id === state.ai.workspaceSelectedModelId,
+            ))
             ? state.ai.workspaceSelectedModelId
-            : state.ai.workspaceSelectedModelId;
+            : null;
 
         const protocol =
           protocolOverride ??

@@ -48,9 +48,8 @@ const TAB_ONLY_APP_SHORTCUT_IDS = new Set([
   "newTab",
 ])
 
-/** uTools 插件不提供分屏/多标签，设置页隐藏且不占用可配置位。 */
+/** uTools 插件不提供分屏，设置页隐藏且不占用可配置位。 */
 const UTOOLS_HIDDEN_APP_SHORTCUT_IDS = new Set([
-  "newTab",
   "splitRight",
   "splitDown",
   "splitFocusLeft",
@@ -114,10 +113,9 @@ export function getAllConfiguredShortcuts(
     searchHotkey?: string
   },
 ): string[] {
-  const fixedValues =
-    singleTabMode || !isElectronHost
-      ? ALWAYS_FIXED_SHORTCUT_VALUES
-      : FIXED_SHORTCUT_VALUES
+  const fixedValues = singleTabMode
+    ? ALWAYS_FIXED_SHORTCUT_VALUES
+    : FIXED_SHORTCUT_VALUES
   const shortcuts = fixedValues.map((shortcut) =>
     normalizeShortcutForConflict(shortcut, isMac),
   )
@@ -405,9 +403,11 @@ function DesktopGlobalHotkeysCard({
         isMacPlatform(),
         singleTabMode,
         {
-          wakeHotkey: desktop.wakeHotkey,
-          quicknoteHotkey: desktop.quicknoteHotkey,
-          searchHotkey: desktop.searchHotkey,
+          wakeHotkey: desktop.wakeHotkeyEnabled ? desktop.wakeHotkey : "",
+          quicknoteHotkey: desktop.quicknoteHotkeyEnabled
+            ? desktop.quicknoteHotkey
+            : "",
+          searchHotkey: desktop.searchHotkeyEnabled ? desktop.searchHotkey : "",
         },
       )
       if (existing.includes(normalizeShortcutForConflict(shortcut))) {
@@ -493,7 +493,7 @@ function DesktopGlobalHotkeysCard({
         <ShortcutField
           id="search-hotkey"
           title="唤出搜索面板（全局）"
-          description="在其他软件中也可唤出，默认 ⌘⇧K / Ctrl+Shift+K。点击输入框修改，清空即关闭，不影响应用内快捷键。"
+          description={`在其他软件中也可唤出，默认 ${formatShortcut(DEFAULT_SEARCH_HOTKEY, "mac")} / ${formatShortcut(DEFAULT_SEARCH_HOTKEY, "windows")}。点击输入框修改，清空即关闭，不影响应用内快捷键。`}
           value={desktop.searchHotkeyEnabled ? desktop.searchHotkey : ""}
           onChange={makeDesktopSetter(
             "search-hotkey",
@@ -526,9 +526,15 @@ export function SettingsShortcuts({
 }: SettingsShortcutsProps) {
   const [confirmReset, setConfirmReset] = useState(false)
   // zustand v5 忽略第二个 equalityFn 参数，对象选择器会导致重复渲染，故拆成原始值。
-  const wakeHotkey = useSettings((s) => s.desktop.wakeHotkey)
-  const quicknoteHotkey = useSettings((s) => s.desktop.quicknoteHotkey)
-  const searchHotkey = useSettings((s) => s.desktop.searchHotkey)
+  const wakeHotkey = useSettings((s) =>
+    s.desktop.wakeHotkeyEnabled ? s.desktop.wakeHotkey : "",
+  )
+  const quicknoteHotkey = useSettings((s) =>
+    s.desktop.quicknoteHotkeyEnabled ? s.desktop.quicknoteHotkey : "",
+  )
+  const searchHotkey = useSettings((s) =>
+    s.desktop.searchHotkeyEnabled ? s.desktop.searchHotkey : "",
+  )
   const desktopHotkeys = isElectronHost
     ? { wakeHotkey, quicknoteHotkey, searchHotkey }
     : undefined
@@ -670,7 +676,7 @@ export function SettingsShortcuts({
             resetValue={DEFAULT_APP_SHORTCUTS.navForward}
           />
         </div>
-        {isElectronHost && !singleTabMode && <>
+        {!singleTabMode && <>
           <div className="mt-2">
           <ShortcutField
             id="shortcut-new-tab"
@@ -822,7 +828,7 @@ export function SettingsShortcuts({
             ))}
           </div>
           {FIXED_SHORTCUTS.filter(
-            (item) => !item.tabOnly || (isElectronHost && !singleTabMode),
+            (item) => !item.tabOnly || !singleTabMode,
           ).map((item) => (
             <FixedShortcutRow
               key={item.label}

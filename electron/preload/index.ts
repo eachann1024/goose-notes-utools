@@ -121,6 +121,8 @@ const gooseDesktop = {
     invoke("desktop:openWithApp", app, p) as Promise<void>,
   openTerminalAtPath: (p: string, terminal?: string) =>
     invoke("desktop:openTerminalAtPath", p, terminal) as Promise<void>,
+  setNativeTheme: (theme: "system" | "light" | "dark") =>
+    invoke("desktop:setNativeTheme", theme) as Promise<void>,
   writeText: (t: string) => invoke("desktop:writeText", t) as Promise<void>,
   writeImage: (dataUrl: string) =>
     invoke("desktop:writeImage", dataUrl) as Promise<void>,
@@ -243,3 +245,17 @@ const gooseDesktop = {
 };
 
 contextBridge.exposeInMainWorld("gooseDesktop", gooseDesktop);
+
+const gooseAiContext = {
+  selectContextFiles: () =>
+    invoke("desktop:selectAiContextFiles") as Promise<
+      Array<{ path: string; name: string }>
+    >,
+  readSelectedFiles: (paths: string[]) =>
+    ipcRenderer.sendSync("desktop:readAiContextFilesSync", paths) as Array<{
+      path: string;
+      content: string;
+    }>,
+};
+
+contextBridge.exposeInMainWorld("gooseAiContext", gooseAiContext);

@@ -54,11 +54,12 @@ import {
   readPersistentDismissState,
   writePersistentDismissState,
 } from "@/lib/dismiss-state";
-import { useSettings } from "@/stores/settings";
+import { useSettings, EDITOR_FONT_SIZE_DEFAULT } from "@/stores/settings";
 import {
   computeEditorUiScale,
   EDITOR_UI_SCALE_CHANGE_EVENT,
 } from "@/lib/appearance";
+import { applyFontVariables } from "@/lib/fontLoader";
 
 const QUICKNOTE_STORE_HINT_ID = "quicknote-note-store-hint";
 const GOOSE_NOTE_STORE_URL =
@@ -110,11 +111,17 @@ export function QuickNoteApp() {
   // 编辑界面缩放（持久化：下次开窗沿用上次 Cmd +/- 的程度）。
   const zoom = useQuickNote((s) => s.editorZoom);
   const editorFontSize = useSettings((s) => s.editorFontSize);
+  const customFonts = useSettings((s) => s.customFonts);
 
-  // 速记运行在独立 WebView：全局编辑字号与小窗局部缩放共同决定工具条等
-  // 编辑器 UI 的有效尺寸。卸载时不清理，避免复用窗口期间退回错误的默认值。
+  // 速记运行在独立 WebView：全局编辑字号与小窗局部缩放共同决定正文与工具条尺寸。
+  // 卸载时不清理，避免复用窗口期间退回错误的默认值。
   useEffect(() => {
     const root = document.documentElement;
+    root.style.setProperty("--editor-font-size", `${editorFontSize}px`);
+    root.style.setProperty(
+      "--editor-scale",
+      (editorFontSize / EDITOR_FONT_SIZE_DEFAULT).toFixed(4),
+    );
     const scale = computeEditorUiScale(editorFontSize, zoom);
     if (root.style.getPropertyValue("--editor-ui-scale") === scale) return;
     root.style.setProperty("--editor-ui-scale", scale);
@@ -124,6 +131,10 @@ export function QuickNoteApp() {
       }),
     );
   }, [editorFontSize, zoom]);
+
+  useEffect(() => {
+    applyFontVariables(customFonts);
+  }, [customFonts]);
 
   /**
    * 撤销/重做后递增，迫使 EditorHostBridge 用最新 drafts 重建。
@@ -417,15 +428,22 @@ export function QuickNoteApp() {
     requestAnimationFrame(() => editorRef.current?.editor?.focus?.());
   }, []);
 
-  // 复用窗口：父窗以「速记」再次唤起已存在的小窗时（preload 发 quicknote:enter），
-  // 重新聚焦即可（草稿延续，不重解析笔记）。
+  // 复用窗口：父窗以「速记」再次唤起或重新聚焦已存在的小窗时，
+  // 同步一次主窗最新设置（主题/强调色/代码风格/字体/字号/搜索引擎），并重新聚焦编辑器。
   useEffect(() => {
+    const syncSettings = () => {
+      void useSettings.persist.rehydrate();
+    };
     const handler = () => {
+      syncSettings();
       requestAnimationFrame(() => editorRef.current?.editor?.focus?.());
     };
     window.addEventListener("goose-note:quicknote-enter", handler);
-    return () =>
+    window.addEventListener("focus", syncSettings);
+    return () => {
       window.removeEventListener("goose-note:quicknote-enter", handler);
+      window.removeEventListener("focus", syncSettings);
+    };
   }, []);
   // 强制置顶（无失焦自动隐藏）：小窗常驻最前层，置顶由主窗 preload 在创建时设定，
   // 失焦不再触发隐藏——点窗外不会收起，只能 Esc / 关闭按钮收起。

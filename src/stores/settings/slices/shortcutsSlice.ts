@@ -24,6 +24,8 @@ export const DEFAULT_APP_SHORTCUTS: Record<string, string> = {
     splitFocusRight: 'Mod+Alt+ArrowRight',
     splitFocusUp: 'Mod+Alt+ArrowUp',
     splitFocusDown: 'Mod+Alt+ArrowDown',
+    splitFocusPrevious: '',
+    splitFocusNext: '',
     splitZoom: 'Mod+Shift+Enter',
     closeSplitPane: '',
 }

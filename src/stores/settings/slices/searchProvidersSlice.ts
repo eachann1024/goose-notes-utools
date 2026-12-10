@@ -145,17 +145,14 @@ export function createSearchProvidersSlice(set: SetFn): SearchProvidersSlice {
             set((state) => ({
                 customActions: [...state.customActions, {
                     ...action,
-                    id: Date.now().toString(),
+                    id: `custom-action-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
                 }],
             })),
         updateCustomAction: (id, updates) =>
             set((state) => ({
                 customActions: state.customActions.map((a) => {
                     if (a.id !== id) return a
-                    const newAction = { ...a, ...updates }
-                    // 名称为空时自动关闭
-                    if (!newAction.name.trim()) newAction.isEnabled = false
-                    return newAction
+                    return { ...a, ...updates }
                 }),
             })),
         removeCustomAction: (id) =>
