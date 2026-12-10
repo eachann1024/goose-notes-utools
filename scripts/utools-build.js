@@ -31,7 +31,7 @@ const cleanBuildDirectory = (dir, { removeMaps }) => {
 // 小窗用不到新手指南封面。
 for (const [dir, rels] of [
   ['dist', ['fonts/README.md', 'legal/upstream/index.json']],
-  ['dist-quicknote', ['fonts/README.md', 'legal/upstream/index.json', 'welcome-cover.webp']],
+  ['dist-quicknote', ['fonts/README.md', 'legal/upstream/index.json', 'welcome-cover.svg']],
 ]) {
   for (const rel of rels) fs.rmSync(path.resolve(dir, rel), { force: true });
   const fontsDir = path.resolve(dir, 'fonts');

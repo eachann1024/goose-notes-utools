@@ -8,7 +8,7 @@ export const ONBOARDING_GUIDE_TITLE = "鹅的笔记 · 新手指南";
 export const LEGACY_ONBOARDING_GUIDE_TITLE = "思绪 · Thinkly · 新手指南";
 
 /** 封面随包内置，打开指南不联网。 */
-const WELCOME_IMAGE = "./welcome-cover.webp";
+const WELCOME_IMAGE = "./welcome-cover.svg";
 
 function formatKey(part: string, isMac: boolean): string {
   const p = part.trim().toLowerCase();
