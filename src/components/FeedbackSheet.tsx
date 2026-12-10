@@ -8,7 +8,12 @@ import {
 } from "react";
 import { ImagePlus, MessageSquare, Shield, Video, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { GripTextarea, gripPaint } from "@/components/ui/grip-textarea";
 import { isImeKeyboardEvent } from "@/hooks/useImeInput";
 import { hostRuntime } from "@/lib/host";
@@ -118,16 +123,23 @@ export function FeedbackPanel({
   const [sending, setSending] = useState(false);
   const sendingRef = useRef(false);
   const controller = useRef<AbortController | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const imageRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLInputElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
+  const initialScrollDone = useRef(false);
   const followLatest = useRef(false);
   const revealSent = useRef(false);
 
   useLayoutEffect(() => {
     const root = viewport.current;
-    if (root && (revealSent.current || followLatest.current)) {
+    if (
+      root &&
+      messages.length > 0 &&
+      (!initialScrollDone.current || revealSent.current || followLatest.current)
+    ) {
       root.scrollTop = root.scrollHeight;
+      initialScrollDone.current = true;
       revealSent.current = false;
       followLatest.current = true;
     }
@@ -369,7 +381,7 @@ export function FeedbackPanel({
           followLatest.current =
             root.scrollHeight - root.scrollTop - root.clientHeight < 40;
         }}
-        className="flex-1 min-h-0 overflow-y-auto px-5 py-4"
+        className="min-h-[120px] flex-1 overflow-y-auto px-5 py-4"
         aria-label="反馈聊天记录"
         role="log"
       >
@@ -414,7 +426,7 @@ export function FeedbackPanel({
                     dateTime={entry.at}
                     className={`block text-[11px] ${
                       entry.role === "user"
-                        ? "text-primary-foreground opacity-80"
+                        ? "text-primary-foreground opacity-90"
                         : "text-muted-foreground"
                     }`}
                   >
@@ -442,13 +454,14 @@ export function FeedbackPanel({
         )}
       </div>
 
-      <form className="shrink-0 px-4 pb-4 pt-2" onSubmit={submit}>
+      <form ref={formRef} className="shrink-0 px-4 pb-4 pt-2" onSubmit={submit}>
         <div className="rounded-[12px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] p-2.5 focus-within:border-[var(--goose-clay-card-hover-border)]">
           <GripTextarea
             className="block w-full border-0 bg-transparent px-1 py-0.5 text-[13px] leading-[1.6] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-50"
             paint={gripPaint.goose}
             gripLabel="反馈内容"
             minHeight={56}
+            maxHeight={220}
             aria-label="反馈内容"
             placeholder="说说遇到的问题，或想要的新功能…"
             value={message}
@@ -467,7 +480,7 @@ export function FeedbackPanel({
               }
               if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
                 event.preventDefault();
-                void sendFeedback();
+                formRef.current?.requestSubmit();
               }
             }}
           />
@@ -544,6 +557,15 @@ export function FeedbackPanel({
                 changed();
                 setContact(event.target.value);
               }}
+              onKeyDown={(event) => {
+                if (
+                  event.key === "Enter" &&
+                  (isImeKeyboardEvent(event.nativeEvent) ||
+                    isImeKeyboardEvent(event))
+                ) {
+                  event.preventDefault();
+                }
+              }}
               className="h-7 w-[148px] rounded-[7px] border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] px-2 text-[12px] text-foreground placeholder:text-muted-foreground transition-none focus:border-[var(--goose-accent-focus)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 sm:w-[172px]"
             />
             <Button
@@ -605,6 +627,9 @@ export function FeedbackSheet({
         className="flex h-[min(640px,85vh)] max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl"
       >
         <DialogTitle className="sr-only">问题反馈</DialogTitle>
+        <DialogDescription className="sr-only">
+          提交问题或建议，并查看开发者回复
+        </DialogDescription>
         <FeedbackPanel
           project={project}
           headerExtra={

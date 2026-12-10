@@ -8,8 +8,8 @@ export const gripPaint = {
   brand: { rest: "var(--color-border)", warm: "var(--color-accent-border)", hot: "var(--color-accent)" },
   goose: {
     rest: "var(--color-border, hsl(var(--border)))",
-    warm: "color-mix(in srgb, var(--goose-accent-solid, var(--goose-accent-focus)) 42%, transparent)",
-    hot: "var(--goose-accent-solid, var(--goose-accent-focus))",
+    warm: "var(--goose-clay-card-hover-border, var(--goose-accent-focus))",
+    hot: "var(--goose-accent-focus)",
   },
   accent: {
     rest: "var(--border, var(--field-border))",
@@ -22,6 +22,7 @@ export const gripPaint = {
 type GripProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
   gripLabel: string;
   minHeight?: number;
+  maxHeight?: number;
   paint: GripPaint;
   fitContent?: boolean;
 };
@@ -46,7 +47,7 @@ function maxHeight(field: HTMLElement, min: number, top = field.getBoundingClien
   return { max: Math.max(min, Math.min(room, cap)), scroller: view.scroller };
 }
 
-export function GripTextarea({ gripLabel, minHeight = 64, paint, fitContent = true, className, style, onChange, ...props }: GripProps) {
+export function GripTextarea({ gripLabel, minHeight = 64, maxHeight: maxHeightCap, paint, fitContent = true, className, style, onChange, ...props }: GripProps) {
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const contentHeight = useRef(minHeight);
@@ -59,11 +60,13 @@ export function GripTextarea({ gripLabel, minHeight = 64, paint, fitContent = tr
   const [height, setHeight] = useState<number | null>(fitContent ? minHeight : null);
   const [ceiling, setCeiling] = useState(minHeight);
   const sized = () => frameRef.current ?? areaRef.current;
+  const resolveMax = (computed: number) =>
+    maxHeightCap != null ? Math.max(minHeight, Math.min(computed, maxHeightCap)) : computed;
 
   const publish = (top?: number) => {
     const el = sized();
     if (!el) return;
-    const { max } = maxHeight(el, minHeight, top);
+    const max = resolveMax(maxHeight(el, minHeight, top).max);
     const base = explicit.current ?? contentHeight.current;
     const next = Math.min(max, Math.max(minHeight, base));
     if (explicit.current != null) explicit.current = next;
@@ -110,7 +113,7 @@ export function GripTextarea({ gripLabel, minHeight = 64, paint, fitContent = tr
     event.currentTarget.setPointerCapture(event.pointerId);
     const move = (ev: PointerEvent) => {
       if (scroller) scroller.scrollTop = startScroll;
-      const { max } = maxHeight(el, minHeight, startTop);
+      const max = resolveMax(maxHeight(el, minHeight, startTop).max);
       const next = Math.round(Math.min(max, Math.max(minHeight, startH + ev.clientY - startY)));
       explicit.current = next;
       setHeight(next);
@@ -133,7 +136,7 @@ export function GripTextarea({ gripLabel, minHeight = 64, paint, fitContent = tr
   const step = (delta: number) => {
     const el = sized();
     if (!el) return;
-    const { max } = maxHeight(el, minHeight);
+    const max = resolveMax(maxHeight(el, minHeight).max);
     const next = Math.round(Math.min(max, Math.max(minHeight, (explicit.current ?? el.getBoundingClientRect().height) + delta)));
     explicit.current = next;
     setHeight(next);

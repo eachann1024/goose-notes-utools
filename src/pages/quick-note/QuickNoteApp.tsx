@@ -170,7 +170,10 @@ export function QuickNoteApp() {
       switchSlots: formatShortcut("Mod+1–5", platform),
       alternateSwitchSlots:
         platform === "windows" ? formatShortcut("Alt+1–5", platform) : null,
-      zoom: `${formatShortcut("Mod+Plus", platform)} / -`,
+      zoom:
+        platform === "mac"
+          ? `${formatShortcut("Mod+Plus", platform)} / -`
+          : "Ctrl + +/-",
       close: formatShortcut("Esc", platform),
       saveToNotes: formatShortcut("Mod+S", platform),
     };
@@ -675,7 +678,11 @@ export function QuickNoteApp() {
       )}
       <div
         className="quicknote-titlebar"
-        style={{ WebkitAppRegion: "drag" } as CSSProperties}
+        style={
+          {
+            WebkitAppRegion: renamingSlot === null ? "drag" : "no-drag",
+          } as CSSProperties
+        }
       >
         <div className="quicknote-titlebar-left">
           <button

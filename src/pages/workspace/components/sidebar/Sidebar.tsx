@@ -314,6 +314,7 @@ export function Sidebar({
 
   const handleOpenSettingsFromFooter = useCallback(() => {
     if (inHistoryMode) exitHistoryView();
+    setSettingsRequestedTab(undefined);
     setShowSettings(true);
   }, [exitHistoryView, inHistoryMode]);
 

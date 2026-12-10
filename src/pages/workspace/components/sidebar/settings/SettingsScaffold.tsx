@@ -1,4 +1,10 @@
-import { Fragment, useLayoutEffect, useRef, type ReactNode } from "react";
+import {
+  Fragment,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  type ReactNode,
+} from "react";
 import { Settings as SettingsIcon, X } from "lucide-react";
 import type { SettingsTab, SettingsTabConfig } from "./types";
 
@@ -26,9 +32,17 @@ export function SettingsScaffold({
   contentLayout = "scroll",
 }: SettingsScaffoldProps) {
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const tabButtonRefs = useRef<Partial<Record<SettingsTab, HTMLButtonElement | null>>>({});
   const scrollPositionsRef = useRef<Partial<Record<SettingsTab, number>>>({});
   const previousActiveTabRef = useRef<SettingsTab>(activeTab);
   const previousLayoutRef = useRef<"scroll" | "fill">(contentLayout);
+
+  useEffect(() => {
+    tabButtonRefs.current[activeTab]?.scrollIntoView({
+      block: "nearest",
+      inline: "nearest",
+    });
+  }, [activeTab]);
 
   useLayoutEffect(() => {
     const scrollContainer = scrollContainerRef.current;
@@ -96,7 +110,7 @@ export function SettingsScaffold({
         <aside className="flex w-full shrink-0 flex-col py-1 md:w-[224px]">
           <nav
             aria-label="设置分类"
-            className="flex gap-1 overflow-x-auto md:block md:flex-1 md:space-y-1"
+            className="flex flex-wrap gap-1 md:block md:flex-1 md:space-y-1"
           >
             {tabs.map((tab) => {
               const Icon = tab.icon;
@@ -108,23 +122,26 @@ export function SettingsScaffold({
                     <div className="my-2 hidden border-t border-[var(--goose-divider-subtle)] md:block" />
                   ) : null}
                   <button
+                    ref={(node) => {
+                      tabButtonRefs.current[tab.id] = node;
+                    }}
                     type="button"
                     onClick={() => handleTabChange(tab.id)}
                     className={cn(
-                      "flex h-auto w-auto shrink-0 cursor-pointer items-center justify-start gap-2.5 whitespace-nowrap rounded-[10px] px-3 py-2.5 text-[14px] transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:w-full",
+                      "flex h-auto w-auto shrink-0 cursor-pointer items-center justify-start gap-1 whitespace-nowrap rounded-[9px] px-2 py-1.5 text-[12.5px] transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:w-full md:gap-2.5 md:rounded-[10px] md:px-3 md:py-2.5 md:text-[14px]",
                       isSelected
                         ? "bg-[var(--goose-interactive-selected)] font-medium text-[var(--goose-interactive-selected-fg)]"
                         : "font-normal text-muted-foreground hover:bg-[var(--goose-interactive-hover)] hover:text-foreground",
                     )}
                   >
                     <Icon
-                      className="h-4 w-4 shrink-0"
+                      className="h-3.5 w-3.5 shrink-0 md:h-4 md:w-4"
                       strokeWidth={isSelected ? 1.85 : 1.75}
                     />
                     <span>{tab.label}</span>
                     {hasBadge ? (
                       <span
-                        className="ml-auto h-2 w-2 shrink-0 rounded-full bg-destructive"
+                        className="ml-0.5 h-2 w-2 shrink-0 rounded-full bg-[var(--goose-color-danger)] md:ml-auto"
                         aria-hidden
                       />
                     ) : null}
@@ -135,7 +152,7 @@ export function SettingsScaffold({
           </nav>
 
           {feedbackBanner || appsBanner ? (
-            <div className="mt-3 space-y-3">
+            <div className="mt-3 hidden space-y-3 md:block">
               {feedbackBanner}
               {appsBanner}
             </div>

@@ -423,6 +423,19 @@ export function SettingsDialog({
   const [activeTab, setActiveTab] = useState<SettingsTab>(
     initialTab ?? "general",
   );
+  const prevOpenRef = useRef(open);
+
+  useEffect(() => {
+    const wasOpen = prevOpenRef.current;
+    prevOpenRef.current = open;
+    if (open && !wasOpen) {
+      if (initialTab) {
+        setActiveTab(initialTab);
+      } else if (activeTab === "feedback") {
+        setActiveTab("general");
+      }
+    }
+  }, [open, initialTab, activeTab]);
 
   useEffect(() => {
     const handleTabChange = (event: Event) => {

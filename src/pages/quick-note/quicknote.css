@@ -122,7 +122,7 @@ body,
   user-select: none;
   -webkit-app-region: drag;
   app-region: drag;
-  background: hsl(var(--goose-editor-bg));
+  background: transparent;
   border-bottom: 0;
 }
 
@@ -135,8 +135,8 @@ body,
 .quicknote-titlebar-reveal-zone[data-renaming="true"] .quicknote-titlebar {
   visibility: hidden;
   pointer-events: none;
-  -webkit-app-region: no-drag;
-  app-region: no-drag;
+  -webkit-app-region: no-drag !important;
+  app-region: no-drag !important;
 }
 
 .quicknote-titlebar-btn {
@@ -212,7 +212,7 @@ body,
   justify-content: center;
   width: auto;
   min-width: 118px;
-  height: 24px;
+  height: 32px;
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
@@ -235,14 +235,35 @@ body,
 }
 
 /* 标题栏已占布局高度；正文从剩余区域顶部开始。 */
-.quicknote-editor-surface {
+.quicknote-editor-surface,
+.dark .quicknote-editor-surface,
+.quicknote-editor-surface .dark {
   --goose-active-line-bg: transparent;
+}
+
+.quicknote-editor-surface {
   box-sizing: border-box;
   height: 100%;
   min-height: 100%;
   padding-inline: 4px;
   padding-top: 0;
   padding-bottom: 16px;
+}
+
+.quicknote-editor-surface
+  .bn-editor:focus-within
+  .bn-block-outer.goose-active-line
+  > .bn-block
+  > .bn-block-content {
+  background-color: transparent !important;
+}
+
+/* BlockNote 默认暗色主题会给 .bn-editor 铺一层圆角深灰底色，小窗强制透明以呈现纯净无界纸面。 */
+.quicknote-editor-surface .bn-container,
+.quicknote-editor-surface .bn-root,
+.quicknote-editor-surface .bn-editor {
+  background: transparent !important;
+  border-radius: 0;
 }
 
 /* BlockNote 的 contenteditable 默认只按内容撑高。小窗让编辑面填满
@@ -252,13 +273,21 @@ body,
   min-height: 100%;
 }
 
-/* 首块去掉 BlockNote 给 heading 的 18px 内置上间距：该间距是用来跟「上文」拉开
-   距离的，但首块前面没有内容，叠加 surface padding 后顶部会显出一大段死空白。
-   仅作用于首块，不影响文中其它 heading 的上间距。 */
+/* 首块去掉 BlockNote 给 heading 的 18px 内置上间距，并压过活动标题行的 margin-top，
+   避免首行为标题时点击聚焦向下跳动。仅作用于首块，不影响文中其它 heading。 */
 .quicknote-editor-surface
+  .bn-editor
   .bn-block-group
   > .bn-block-outer:first-child
-  .bn-block-content[data-content-type="heading"] {
+  > .bn-block
+  > .bn-block-content[data-content-type="heading"],
+.quicknote-editor-surface
+  .bn-editor:focus-within
+  .bn-block-group
+  > .bn-block-outer:first-child.goose-active-line
+  > .bn-block
+  > .bn-block-content[data-content-type="heading"] {
+  margin-top: 0;
   padding-top: 0;
 }
 /* 无侧边菜单（无把手/加号），收窄左右留白让正文贴近窗口。
@@ -577,8 +606,8 @@ body,
   justify-content: center;
   gap: 2px;
   width: auto;
-  height: 24px;
-  padding: 0;
+  height: 32px;
+  padding: 4px 2px;
   border: 0;
   background: transparent;
   box-shadow: none;
@@ -684,6 +713,39 @@ html.quicknote-slot-scrubbing * {
   box-shadow:
     0 0 0 2px hsl(var(--goose-editor-bg)),
     0 0 0 3.5px var(--goose-accent-focus);
+}
+
+@media (max-width: 304px) {
+  .quicknote-titlebar {
+    padding: 0 8px;
+  }
+
+  .quicknote-slot-name-display {
+    max-width: min(72px, calc(50vw - 62px));
+    padding: 0 6px;
+    gap: 5px;
+  }
+
+  .quicknote-slot-switcher-positioner {
+    min-width: 99px;
+  }
+
+  .quicknote-slot-switcher {
+    gap: 1px;
+    padding: 4px 1px;
+  }
+
+  .quicknote-slot-btn {
+    width: 19px;
+    font-size: 11px;
+  }
+
+  .quicknote-titlebar-action-btn,
+  .quicknote-help-trigger,
+  .quicknote-close-btn {
+    width: 22px;
+    height: 22px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

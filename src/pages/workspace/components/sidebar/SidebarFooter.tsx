@@ -131,7 +131,7 @@ export const SidebarFooter = memo(function SidebarFooter({
                 <LucideIcons.Settings className="h-4 w-4" />
                 {unreadFeedback ? (
                   <span
-                    className="absolute right-1 top-1 h-2 w-2 rounded-full bg-destructive"
+                    className="absolute right-1 top-1 h-2 w-2 rounded-full bg-[var(--goose-color-danger)]"
                     aria-hidden
                   />
                 ) : null}
