@@ -534,8 +534,27 @@
     );
   }
 
-  [data-sonner-toaster][data-y-position="top"] {
-    top: calc(var(--offset-top, 14px) + var(--goose-top-safe-area)) !important;
+  /* 收紧 Modal 打开/关闭动画与 Tabs 切换过渡，避免弹层发闷。 */
+  .modal__backdrop[data-entering="true"] {
+    animation-duration: 110ms !important;
+  }
+  .modal__backdrop[data-exiting="true"] {
+    animation-duration: 80ms !important;
+  }
+  .modal__container[data-entering="true"] {
+    animation-duration: 120ms !important;
+  }
+  .modal__container[data-exiting="true"] {
+    animation-duration: 80ms !important;
+  }
+  .tabs__tab {
+    transition-duration: 100ms !important;
+  }
+  .popover[data-entering="true"] {
+    animation-duration: 90ms !important;
+  }
+  .popover[data-exiting="true"] {
+    animation-duration: 70ms !important;
   }
 
   ::selection {
