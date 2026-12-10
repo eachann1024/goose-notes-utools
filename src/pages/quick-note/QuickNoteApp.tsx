@@ -62,8 +62,7 @@ import {
 import { applyFontVariables } from "@/lib/fontLoader";
 
 const QUICKNOTE_STORE_HINT_ID = "quicknote-note-store-hint";
-const GOOSE_NOTE_STORE_URL =
-  "https://www.u-tools.cn/plugins/detail/%E9%B9%85%E7%9A%84%E7%AC%94%E8%AE%B0/";
+const GOOSE_NOTE_STORE_URL = "https://block.cooool.top/";
 
 const POSITION_POLL_IDLE_MS = 500;
 const POSITION_POLL_DRAG_MS = 120;
@@ -813,7 +812,7 @@ export function QuickNoteApp() {
                       className="quicknote-help-store-link"
                       onClick={() => openExternalUrl(GOOSE_NOTE_STORE_URL)}
                     >
-                      鹅的笔记
+                      鹅的笔记 完整版
                     </button>
                     」
                   </p>
