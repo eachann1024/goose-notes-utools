@@ -10,7 +10,7 @@ const os = require("os");
 const path = require("path");
 const http = require("http");
 const https = require("https");
-const { spawn } = require("child_process");
+const { spawn, execFile } = require("child_process");
 const { URL: NodeURL, pathToFileURL } = require("url");
 const {
   buildLocalPageId,
@@ -42,6 +42,17 @@ if (typeof window !== "undefined" && typeof utools !== "undefined") {
     /* noop */
   }
   const PENDING_OPEN_FOLDER_KEY = "__gooseNotePendingOpenFolder";
+  const getLocalDataDir = () => {
+    try {
+      if (typeof utools?.getPath === "function") {
+        const dir = utools.getPath("userData");
+        if (typeof dir === "string" && dir.trim()) return dir.trim();
+      }
+    } catch {
+      /* noop */
+    }
+    return path.join(os.homedir(), ".goose-note");
+  };
   const SETTINGS_STORAGE_KEY = "goose-note-settings";
   const NOTEBOOK_STORAGE_KEY = "goose-note-notebooks";
   const INTERNAL_PAGE_DOC_PREFIX = "gn:page:";
@@ -635,47 +646,359 @@ if (typeof window !== "undefined" && typeof utools !== "undefined") {
   };
 
   const OPEN_APP_CANDIDATES = [
-    { id: "finder", appName: "Finder", aliases: ["Finder"], kind: "file-manager" },
-    { id: "path-finder", appName: "Path Finder", kind: "file-manager" },
-    { id: "forklift", appName: "ForkLift", kind: "file-manager" },
-    { id: "commander-one", appName: "Commander One", kind: "file-manager" },
-    { id: "cursor", appName: "Cursor", commands: ["cursor"], kind: "editor" },
-    { id: "trae", appName: "Trae", commands: ["trae"], kind: "editor" },
-    { id: "zed", appName: "Zed", commands: ["zed"], kind: "editor" },
-    { id: "vscode", appName: "Visual Studio Code", aliases: ["Code"], commands: ["code"], kind: "editor" },
-    { id: "windsurf", appName: "Windsurf", commands: ["windsurf"], kind: "editor" },
-    { id: "typora", appName: "Typora", commands: ["typora"], kind: "editor" },
-    { id: "obsidian", appName: "Obsidian", kind: "editor" },
-    { id: "sublime-text", appName: "Sublime Text", aliases: ["Sublime Text 2"], commands: ["subl"], kind: "editor" },
-    { id: "vscodium", appName: "VSCodium", commands: ["codium"], kind: "editor" },
-    { id: "coteditor", appName: "CotEditor", kind: "editor" },
-    { id: "bbedit", appName: "BBEdit", commands: ["bbedit"], kind: "editor" },
-    { id: "textmate", appName: "TextMate", commands: ["mate"], kind: "editor" },
-    { id: "nova", appName: "Nova", kind: "editor" },
-    { id: "webstorm", appName: "WebStorm", aliases: ["JetBrains WebStorm"], kind: "editor" },
-    { id: "intellij-idea", appName: "IntelliJ IDEA", aliases: ["IntelliJ IDEA Ultimate", "IntelliJ IDEA CE"], kind: "editor" },
-    { id: "pycharm", appName: "PyCharm", aliases: ["PyCharm Professional", "PyCharm CE"], kind: "editor" },
-    { id: "goland", appName: "GoLand", kind: "editor" },
-    { id: "phpstorm", appName: "PhpStorm", kind: "editor" },
-    { id: "rubymine", appName: "RubyMine", kind: "editor" },
-    { id: "clion", appName: "CLion", kind: "editor" },
-    { id: "fleet", appName: "Fleet", kind: "editor" },
-    { id: "terminal", appName: "Terminal", aliases: ["Terminal"], kind: "terminal" },
-    { id: "iterm", appName: "iTerm", aliases: ["iTerm2"], kind: "terminal" },
-    { id: "ghostty", appName: "Ghostty", commands: ["ghostty"], kind: "terminal" },
-    { id: "wezterm", appName: "WezTerm", commands: ["wezterm"], kind: "terminal" },
-    { id: "warp", appName: "Warp", kind: "terminal" },
-    { id: "kitty", appName: "kitty", aliases: ["Kitty"], commands: ["kitty"], kind: "terminal" },
-    { id: "alacritty", appName: "Alacritty", commands: ["alacritty"], kind: "terminal" },
-    { id: "tabby", appName: "Tabby", commands: ["tabby"], kind: "terminal" },
-    { id: "hyper", appName: "Hyper", commands: ["hyper"], kind: "terminal" },
-    { id: "rio", appName: "Rio", commands: ["rio"], kind: "terminal" },
-    { id: "cmux", appName: "Cmux", commands: ["cmux"], kind: "terminal" },
-    { id: "otty", appName: "Otty", commands: ["otty"], kind: "terminal" },
-    { id: "kero", appName: "Kero", kind: "terminal" },
+    {
+      id: "finder",
+      appName: "Finder",
+      aliases: ["Finder"],
+      bundleIds: ["com.apple.finder"],
+      kind: "file-manager",
+    },
+    {
+      id: "path-finder",
+      appName: "Path Finder",
+      bundleIds: ["com.cocoatech.PathFinder"],
+      kind: "file-manager",
+    },
+    {
+      id: "forklift",
+      appName: "ForkLift",
+      bundleIds: [
+        "com.binarynights.ForkLift",
+        "com.binarynights.ForkLift-3",
+        "com.binarynights.ForkLift-4",
+      ],
+      kind: "file-manager",
+    },
+    {
+      id: "commander-one",
+      appName: "Commander One",
+      bundleIds: ["com.eltima.cmd1", "com.electronic.commanderone"],
+      kind: "file-manager",
+    },
+    {
+      id: "cursor",
+      appName: "Cursor",
+      bundleIds: ["com.todesktop.230313mzl4w4u92"],
+      commands: ["cursor"],
+      kind: "editor",
+    },
+    {
+      id: "trae",
+      appName: "Trae",
+      bundleIds: ["com.trae.app", "cn.trae.app"],
+      commands: ["trae"],
+      kind: "editor",
+    },
+    {
+      id: "zed",
+      appName: "Zed",
+      bundleIds: ["dev.zed.Zed", "dev.zed.Zed-Preview"],
+      commands: ["zed"],
+      kind: "editor",
+    },
+    {
+      id: "vscode",
+      appName: "Visual Studio Code",
+      aliases: ["Code"],
+      bundleIds: ["com.microsoft.VSCode", "com.microsoft.VSCodeInsiders"],
+      commands: ["code"],
+      kind: "editor",
+    },
+    {
+      id: "windsurf",
+      appName: "Windsurf",
+      bundleIds: ["com.exafunction.windsurf"],
+      commands: ["windsurf"],
+      kind: "editor",
+    },
+    {
+      id: "typora",
+      appName: "Typora",
+      bundleIds: ["abnerworks.Typora"],
+      commands: ["typora"],
+      kind: "editor",
+    },
+    {
+      id: "obsidian",
+      appName: "Obsidian",
+      bundleIds: ["md.obsidian"],
+      kind: "editor",
+    },
+    {
+      id: "sublime-text",
+      appName: "Sublime Text",
+      aliases: ["Sublime Text 2"],
+      bundleIds: ["com.sublimetext.4", "com.sublimetext.3", "com.sublimetext.2"],
+      commands: ["subl"],
+      kind: "editor",
+    },
+    {
+      id: "vscodium",
+      appName: "VSCodium",
+      bundleIds: ["com.vscodium", "com.visualstudio.code.oss"],
+      commands: ["codium"],
+      kind: "editor",
+    },
+    {
+      id: "coteditor",
+      appName: "CotEditor",
+      bundleIds: ["com.coteditor.CotEditor"],
+      kind: "editor",
+    },
+    {
+      id: "bbedit",
+      appName: "BBEdit",
+      bundleIds: ["com.barebones.bbedit"],
+      commands: ["bbedit"],
+      kind: "editor",
+    },
+    {
+      id: "textmate",
+      appName: "TextMate",
+      bundleIds: ["com.macromates.TextMate", "com.macromates.TextMate.preview"],
+      commands: ["mate"],
+      kind: "editor",
+    },
+    {
+      id: "nova",
+      appName: "Nova",
+      bundleIds: ["com.panic.Nova"],
+      kind: "editor",
+    },
+    {
+      id: "webstorm",
+      appName: "WebStorm",
+      aliases: ["JetBrains WebStorm"],
+      bundleIds: ["com.jetbrains.WebStorm", "com.jetbrains.WebStorm-EAP"],
+      kind: "editor",
+    },
+    {
+      id: "intellij-idea",
+      appName: "IntelliJ IDEA",
+      aliases: ["IntelliJ IDEA Ultimate", "IntelliJ IDEA CE"],
+      bundleIds: [
+        "com.jetbrains.intellij",
+        "com.jetbrains.intellij.ce",
+        "com.jetbrains.intellij-EAP",
+      ],
+      kind: "editor",
+    },
+    {
+      id: "pycharm",
+      appName: "PyCharm",
+      aliases: ["PyCharm Professional", "PyCharm CE"],
+      bundleIds: [
+        "com.jetbrains.pycharm",
+        "com.jetbrains.pycharm.ce",
+        "com.jetbrains.pycharm-EAP",
+      ],
+      kind: "editor",
+    },
+    {
+      id: "goland",
+      appName: "GoLand",
+      bundleIds: ["com.jetbrains.goland", "com.jetbrains.goland-EAP"],
+      kind: "editor",
+    },
+    {
+      id: "phpstorm",
+      appName: "PhpStorm",
+      bundleIds: ["com.jetbrains.PhpStorm", "com.jetbrains.PhpStorm-EAP"],
+      kind: "editor",
+    },
+    {
+      id: "rubymine",
+      appName: "RubyMine",
+      bundleIds: ["com.jetbrains.rubymine", "com.jetbrains.rubymine-EAP"],
+      kind: "editor",
+    },
+    {
+      id: "clion",
+      appName: "CLion",
+      bundleIds: ["com.jetbrains.CLion", "com.jetbrains.CLion-EAP"],
+      kind: "editor",
+    },
+    {
+      id: "fleet",
+      appName: "Fleet",
+      bundleIds: ["Fleet.app", "com.jetbrains.fleet"],
+      kind: "editor",
+    },
+    {
+      id: "terminal",
+      appName: "Terminal",
+      aliases: ["Terminal"],
+      bundleIds: ["com.apple.Terminal"],
+      kind: "terminal",
+    },
+    {
+      id: "iterm",
+      appName: "iTerm",
+      aliases: ["iTerm2"],
+      bundleIds: ["com.googlecode.iterm2"],
+      kind: "terminal",
+    },
+    {
+      id: "ghostty",
+      appName: "Ghostty",
+      bundleIds: ["com.mitchellh.ghostty"],
+      commands: ["ghostty"],
+      kind: "terminal",
+    },
+    {
+      id: "wezterm",
+      appName: "WezTerm",
+      bundleIds: ["com.github.wez.wezterm"],
+      commands: ["wezterm"],
+      kind: "terminal",
+    },
+    {
+      id: "warp",
+      appName: "Warp",
+      bundleIds: ["dev.warp.Warp-Stable", "dev.warp.Warp"],
+      kind: "terminal",
+    },
+    {
+      id: "kitty",
+      appName: "kitty",
+      aliases: ["Kitty"],
+      bundleIds: ["net.kovidgoyal.kitty"],
+      commands: ["kitty"],
+      kind: "terminal",
+    },
+    {
+      id: "alacritty",
+      appName: "Alacritty",
+      bundleIds: ["org.alacritty", "io.alacritty"],
+      commands: ["alacritty"],
+      kind: "terminal",
+    },
+    {
+      id: "tabby",
+      appName: "Tabby",
+      bundleIds: ["org.tabby"],
+      commands: ["tabby"],
+      kind: "terminal",
+    },
+    {
+      id: "hyper",
+      appName: "Hyper",
+      bundleIds: ["co.zeit.hyper"],
+      commands: ["hyper"],
+      kind: "terminal",
+    },
+    {
+      id: "rio",
+      appName: "Rio",
+      bundleIds: ["com.raphaelamorim.rio"],
+      commands: ["rio"],
+      kind: "terminal",
+    },
+    {
+      id: "cmux",
+      appName: "Cmux",
+      bundleIds: ["com.cmuxterm.app", "dev.cmux.cmux"],
+      commands: ["cmux"],
+      kind: "terminal",
+    },
+    {
+      id: "otty",
+      appName: "Otty",
+      bundleIds: ["io.appmakes.otty"],
+      commands: ["otty"],
+      kind: "terminal",
+    },
+    {
+      id: "kero",
+      appName: "Kero",
+      bundleIds: ["dev.kero.app"],
+      kind: "terminal",
+    },
   ];
 
   const OPEN_APP_BY_ID = new Map(OPEN_APP_CANDIDATES.map((c) => [c.id, c]));
+  const CUSTOM_OPEN_APP_PREFIX = "custom:";
+  const OPEN_APP_KINDS = new Set(["file-manager", "editor", "terminal"]);
+  const CUSTOM_OPEN_APPS_ALLOWLIST_PATH = path.join(
+    getLocalDataDir(),
+    "goose-note-custom-open-apps.json",
+  );
+  // customPath -> { id, path, label, kinds: Set<string> }
+  const allowedCustomOpenApps = new Map();
+
+  const isValidCustomAppPath = (appPath) => {
+    if (typeof appPath !== "string" || !appPath.trim() || /[\0\r\n]/.test(appPath)) {
+      return false;
+    }
+    const target = appPath.trim();
+    try {
+      const stat = fs.statSync(target);
+      if (process.platform === "darwin") {
+        if (target.toLowerCase().endsWith(".app")) {
+          return stat.isDirectory();
+        }
+        if (!stat.isFile()) return false;
+        fs.accessSync(target, fs.constants.X_OK);
+        return true;
+      }
+      if (!stat.isFile()) return false;
+      if (process.platform !== "win32") {
+        fs.accessSync(target, fs.constants.X_OK);
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  try {
+    if (fs.existsSync(CUSTOM_OPEN_APPS_ALLOWLIST_PATH)) {
+      const saved = JSON.parse(fs.readFileSync(CUSTOM_OPEN_APPS_ALLOWLIST_PATH, "utf-8"));
+      if (Array.isArray(saved)) {
+        for (const item of saved) {
+          if (!item || typeof item.path !== "string" || !item.path.trim()) continue;
+          const appPath = item.path.trim();
+          const kinds = new Set(
+            Array.isArray(item.kinds)
+              ? item.kinds.filter((k) => OPEN_APP_KINDS.has(k))
+              : [],
+          );
+          if (kinds.size === 0) continue;
+          const label =
+            typeof item.label === "string" && item.label.trim()
+              ? item.label.trim()
+              : path.basename(appPath).replace(/\.(app|exe|cmd|bat|lnk)$/i, "");
+          allowedCustomOpenApps.set(appPath, {
+            id: `${CUSTOM_OPEN_APP_PREFIX}${appPath}`,
+            path: appPath,
+            label,
+            kinds,
+          });
+        }
+      }
+    }
+  } catch {
+    /* noop */
+  }
+
+  const persistCustomOpenAppsAllowlist = () => {
+    try {
+      fs.mkdirSync(path.dirname(CUSTOM_OPEN_APPS_ALLOWLIST_PATH), { recursive: true });
+      const payload = Array.from(allowedCustomOpenApps.values()).map((entry) => ({
+        id: entry.id,
+        path: entry.path,
+        label: entry.label,
+        kinds: Array.from(entry.kinds),
+      }));
+      fs.writeFileSync(
+        CUSTOM_OPEN_APPS_ALLOWLIST_PATH,
+        JSON.stringify(payload, null, 2),
+        { encoding: "utf-8", mode: 0o600 },
+      );
+    } catch {
+      /* noop */
+    }
+  };
 
   const getCandidateNames = (candidate) => {
     const names = [candidate?.appName, ...(candidate?.aliases || [])]
@@ -685,16 +1008,28 @@ if (typeof window !== "undefined" && typeof utools !== "undefined") {
   };
 
   const macApplicationRoots = () => [
-    "/Applications",
-    "/System/Applications",
-    "/System/Applications/Utilities",
-    "/System/Library/CoreServices",
-    path.join(os.homedir(), "Applications"),
+    { dir: "/Applications", maxDepth: 3 },
+    { dir: "/System/Applications", maxDepth: 3 },
+    { dir: "/System/Applications/Utilities", maxDepth: 2 },
+    { dir: "/System/Library/CoreServices", maxDepth: 2 },
+    { dir: path.join(os.homedir(), "Applications"), maxDepth: 3 },
+    {
+      dir: path.join(
+        os.homedir(),
+        "Library",
+        "Application Support",
+        "JetBrains",
+        "Toolbox",
+        "apps",
+      ),
+      maxDepth: 4,
+    },
   ];
 
   const commandPathCache = new Map(); // command -> resolved executable path | null
-  const macAppExistsCache = new Map(); // bundle path -> boolean
-  const listAvailableOpenAppsCache = new Map(); // signature -> resolved candidates
+  const listAvailableOpenAppsCache = new Map(); // signature -> resolved candidates (non-empty only)
+  let macAppScanCache = null; // { apps, byBundleId, byName } | null
+  let macAppScanPromise = null;
 
   const getCandidatesSignature = (candidates) =>
     candidates
@@ -703,37 +1038,209 @@ if (typeof window !== "undefined" && typeof utools !== "undefined") {
           c?.id,
           c?.appName,
           (Array.isArray(c?.aliases) ? c.aliases : []).join("|"),
+          (Array.isArray(c?.bundleIds) ? c.bundleIds : []).join("|"),
           (Array.isArray(c?.commands) ? c.commands : []).join("|"),
           c?.kind,
         ].join("~"),
       )
       .join(";;");
 
-  const macAppExists = (bundlePath) => {
-    if (macAppExistsCache.has(bundlePath)) {
-      return macAppExistsCache.get(bundlePath);
-    }
-    let exists = false;
-    try {
-      exists = fs.existsSync(bundlePath);
-    } catch {
-      exists = false;
-    }
-    macAppExistsCache.set(bundlePath, exists);
-    return exists;
+  const execFileTextAsync = (cmd, args) =>
+    new Promise((resolve) => {
+      execFile(cmd, args, { encoding: "utf8", timeout: 2000 }, (err, stdout) => {
+        resolve(err ? null : String(stdout || ""));
+      });
+    });
+
+  const extractPlistStringValue = (xml, key) => {
+    const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const match = xml.match(
+      new RegExp(`<key>\\s*${escapedKey}\\s*<\\/key>\\s*<string>\\s*([^<]+?)\\s*<\\/string>`, "i"),
+    );
+    return match ? match[1].trim() : null;
   };
 
-  const resolveMacAppBundlePath = (candidate) => {
-    for (const name of getCandidateNames(candidate)) {
-      const bundleName = `${name}.app`;
+  const readMacAppPlistMeta = async (appPath) => {
+    const plistPath = path.join(appPath, "Contents", "Info.plist");
+    try {
+      const buf = await fs.promises.readFile(plistPath);
+      const xml =
+        buf.subarray(0, 6).toString("ascii") === "bplist"
+          ? await execFileTextAsync("plutil", ["-convert", "xml1", "-o", "-", plistPath])
+          : buf.toString("utf8");
+      if (!xml) return { bundleId: null, displayName: null };
+      const bundleId = extractPlistStringValue(xml, "CFBundleIdentifier");
+      const displayName =
+        extractPlistStringValue(xml, "CFBundleDisplayName") ||
+        extractPlistStringValue(xml, "CFBundleName");
+      return { bundleId, displayName };
+    } catch {
+      return { bundleId: null, displayName: null };
+    }
+  };
+
+  const scanMacApplications = async (forceRefresh = false) => {
+    if (process.platform !== "darwin") {
+      return { apps: [], byBundleId: new Map(), byName: new Map() };
+    }
+    if (forceRefresh) {
+      macAppScanCache = null;
+      macAppScanPromise = null;
+    }
+    if (macAppScanCache) return macAppScanCache;
+    if (macAppScanPromise) return macAppScanPromise;
+
+    const run = (async () => {
+      const visitedDirs = new Set();
+      const rawBundles = [];
+
+      const walk = async (dir, depth, maxDepth) => {
+        if (depth > maxDepth) return;
+        let realDir;
+        try {
+          realDir = await fs.promises.realpath(dir);
+        } catch {
+          return;
+        }
+        if (visitedDirs.has(realDir)) return;
+        visitedDirs.add(realDir);
+
+        let entries;
+        try {
+          entries = await fs.promises.readdir(dir, { withFileTypes: true });
+        } catch {
+          return;
+        }
+
+        const subdirs = [];
+        for (const entry of entries) {
+          if (entry.name.startsWith(".")) continue;
+          const fullPath = path.join(dir, entry.name);
+          let isDir = entry.isDirectory();
+          if (!isDir && entry.isSymbolicLink()) {
+            try {
+              isDir = (await fs.promises.stat(fullPath)).isDirectory();
+            } catch {
+              isDir = false;
+            }
+          }
+          if (!isDir) continue;
+          if (entry.name.toLowerCase().endsWith(".app")) {
+            rawBundles.push({
+              name: entry.name.replace(/\.app$/i, ""),
+              path: fullPath,
+            });
+            continue;
+          }
+          if (
+            /\.(bundle|xpc|framework|mlmodelc|menu|appex|plugin|kext|driver|qlgenerator|mdimporter|prefPane)$/i.test(
+              entry.name,
+            )
+          ) {
+            continue;
+          }
+          if (depth < maxDepth) {
+            subdirs.push(fullPath);
+          }
+        }
+        if (subdirs.length > 0) {
+          await Promise.all(subdirs.map((sub) => walk(sub, depth + 1, maxDepth)));
+        }
+      };
+
       for (const root of macApplicationRoots()) {
-        const bundlePath = path.join(root, bundleName);
-        if (macAppExists(bundlePath)) {
-          return { name, bundlePath };
+        await walk(root.dir, 1, root.maxDepth);
+      }
+
+      const uniqueBundles = [];
+      const seenPaths = new Set();
+      for (const item of rawBundles) {
+        if (seenPaths.has(item.path)) continue;
+        seenPaths.add(item.path);
+        uniqueBundles.push(item);
+      }
+
+      const apps = await Promise.all(
+        uniqueBundles.map(async (item) => {
+          const meta = await readMacAppPlistMeta(item.path);
+          return {
+            name: item.name,
+            path: item.path,
+            bundleId: meta.bundleId,
+            displayName: meta.displayName,
+          };
+        }),
+      );
+
+      const byBundleId = new Map();
+      const byName = new Map();
+      for (const app of apps) {
+        if (app.bundleId) {
+          const bid = app.bundleId.toLowerCase();
+          if (!byBundleId.has(bid)) byBundleId.set(bid, app);
+        }
+        const fileKey = app.name.toLowerCase();
+        if (!byName.has(fileKey)) byName.set(fileKey, app);
+        if (app.displayName) {
+          const dispKey = app.displayName.toLowerCase();
+          if (!byName.has(dispKey)) byName.set(dispKey, app);
         }
       }
+
+      const index = { apps, byBundleId, byName };
+      if (apps.length > 0) {
+        macAppScanCache = index;
+      }
+      return index;
+    })();
+
+    macAppScanPromise = run;
+    try {
+      return await run;
+    } finally {
+      if (macAppScanPromise === run) {
+        macAppScanPromise = null;
+      }
+    }
+  };
+
+  const resolveMacAppBundleFromIndex = (candidate, index) => {
+    if (!candidate || !index) return null;
+    const bundleIds = Array.isArray(candidate.bundleIds) ? candidate.bundleIds : [];
+    for (const bundleId of bundleIds) {
+      if (typeof bundleId !== "string" || !bundleId.trim()) continue;
+      const match = index.byBundleId.get(bundleId.trim().toLowerCase());
+      if (match) return { name: match.name, bundlePath: match.path };
+    }
+    for (const name of getCandidateNames(candidate)) {
+      const match = index.byName.get(name.toLowerCase());
+      if (match) return { name: match.name, bundlePath: match.path };
     }
     return null;
+  };
+
+  const resolveMacAppBundlePath = async (candidate, forceRefresh = false) => {
+    const index = await scanMacApplications(forceRefresh);
+    return resolveMacAppBundleFromIndex(candidate, index);
+  };
+
+  const getCommandSearchDirs = () => {
+    const envDirs = (process.env.PATH || "").split(path.delimiter).filter(Boolean);
+    if (process.platform === "win32") return Array.from(new Set(envDirs));
+    const home = os.homedir();
+    const extraDirs = [
+      "/opt/homebrew/bin",
+      "/opt/homebrew/sbin",
+      "/usr/local/bin",
+      "/usr/local/sbin",
+      path.join(home, ".local", "bin"),
+      path.join(home, "bin"),
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin",
+    ];
+    return Array.from(new Set([...envDirs, ...extraDirs]));
   };
 
   const findCommandInPath = (command) => {
@@ -745,8 +1252,7 @@ if (typeof window !== "undefined" && typeof utools !== "undefined") {
       return commandPathCache.get(normalized);
     }
 
-    const pathEnv = process.env.PATH || "";
-    const dirs = pathEnv.split(path.delimiter).filter(Boolean);
+    const dirs = getCommandSearchDirs();
     const exts =
       process.platform === "win32"
         ? (process.env.PATHEXT || ".EXE;.CMD;.BAT;.COM")
@@ -782,50 +1288,160 @@ if (typeof window !== "undefined" && typeof utools !== "undefined") {
     return resolved;
   };
 
-  const resolveOpenAppCandidate = async (candidate) => {
+  const resolveOpenAppCandidate = (candidate, macIndex) => {
     if (!candidate || typeof candidate !== "object") return null;
     const whitelisted = typeof candidate.id === "string" ? OPEN_APP_BY_ID.get(candidate.id) : null;
     if (!whitelisted) return null;
 
     if (process.platform === "darwin") {
-      const macMatch = resolveMacAppBundlePath(whitelisted);
-      if (macMatch) return { ...whitelisted, appName: macMatch.name };
+      const macMatch = resolveMacAppBundleFromIndex(whitelisted, macIndex);
+      if (macMatch) {
+        return {
+          ...whitelisted,
+          label: typeof candidate.label === "string" ? candidate.label : whitelisted.appName,
+          appName: macMatch.name,
+          path: macMatch.bundlePath,
+        };
+      }
     }
 
     const commands = Array.isArray(whitelisted.commands) ? whitelisted.commands : [];
     for (const command of commands) {
-      if (findCommandInPath(command)) return { ...whitelisted, appName: command };
+      const cmdPath = findCommandInPath(command);
+      if (cmdPath) {
+        return {
+          ...whitelisted,
+          label: typeof candidate.label === "string" ? candidate.label : whitelisted.appName,
+          appName: command,
+          path: cmdPath,
+        };
+      }
     }
 
     return null;
   };
 
-  const yieldToEventLoop = () =>
-    new Promise((resolve) => {
-      if (typeof setImmediate === "function") {
-        setImmediate(resolve);
-        return;
-      }
-      setTimeout(resolve, 0);
-    });
-
-  const listAvailableOpenApps = async (candidates) => {
+  const listAvailableOpenApps = async (candidates, options) => {
     if (!Array.isArray(candidates)) return [];
+    const forceRefresh = Boolean(options && options.forceRefresh);
     const key = `${process.platform}::${getCandidatesSignature(candidates)}`;
-    if (listAvailableOpenAppsCache.has(key)) {
+    if (forceRefresh) {
+      listAvailableOpenAppsCache.clear();
+      commandPathCache.clear();
+    } else if (listAvailableOpenAppsCache.has(key)) {
       return listAvailableOpenAppsCache.get(key);
     }
+
+    const macIndex = process.platform === "darwin"
+      ? await scanMacApplications(forceRefresh)
+      : null;
+
     const resolved = [];
-    for (let i = 0; i < candidates.length; i += 1) {
-      const item = await resolveOpenAppCandidate(candidates[i]);
+    for (const candidate of candidates) {
+      const item = resolveOpenAppCandidate(candidate, macIndex);
       if (item) resolved.push(item);
-      // macOS 只做 existsSync 时仍分片让出，避免一次扫完整候选列表卡住 UI。
-      if (i < candidates.length - 1 && (i + 1) % 3 === 0) {
-        await yieldToEventLoop();
+    }
+    // 空结果不缓存，避免瞬时环境异常锁死后续检测
+    if (resolved.length > 0) {
+      listAvailableOpenAppsCache.set(key, resolved);
+    }
+    return resolved;
+  };
+
+  const listCustomOpenApps = async (kind) => {
+    if (!OPEN_APP_KINDS.has(kind)) return [];
+    const items = [];
+    for (const entry of allowedCustomOpenApps.values()) {
+      if (!entry.kinds.has(kind)) continue;
+      if (!isValidCustomAppPath(entry.path)) continue;
+      items.push({
+        id: entry.id,
+        label: entry.label,
+        appName: entry.label,
+        kind,
+        path: entry.path,
+        isCustom: true,
+      });
+    }
+    return items;
+  };
+
+  const selectCustomOpenApp = async (kind) => {
+    if (!OPEN_APP_KINDS.has(kind)) {
+      throw new Error("不支持的应用分类");
+    }
+    if (typeof utools?.showOpenDialog !== "function") {
+      throw new Error("当前环境不支持选择应用");
+    }
+    const dialogOptions = {
+      title: "选择应用",
+      properties: ["openFile"],
+    };
+    if (process.platform === "darwin" && fs.existsSync("/Applications")) {
+      dialogOptions.defaultPath = "/Applications";
+    } else if (process.platform === "win32") {
+      dialogOptions.filters = [
+        { name: "应用程序", extensions: ["exe", "cmd", "bat", "lnk"] },
+      ];
+    }
+
+    const picked = await Promise.resolve(utools.showOpenDialog(dialogOptions));
+    const rawPath =
+      Array.isArray(picked) && typeof picked[0] === "string" ? picked[0].trim() : "";
+    if (!rawPath) return null;
+    if (!isValidCustomAppPath(rawPath)) {
+      throw new Error("所选文件不是有效的应用程序或可执行文件");
+    }
+
+    let label = path.basename(rawPath).replace(/\.(app|exe|cmd|bat|lnk)$/i, "").trim();
+    if (process.platform === "darwin" && rawPath.toLowerCase().endsWith(".app")) {
+      const meta = await readMacAppPlistMeta(rawPath);
+      if (meta.displayName) label = meta.displayName;
+      const macIndex = await scanMacApplications(false);
+      const bundleIdLower = meta.bundleId ? meta.bundleId.toLowerCase() : null;
+      const nameLower = path.basename(rawPath).replace(/\.app$/i, "").toLowerCase();
+      const preset = OPEN_APP_CANDIDATES.find((c) => {
+        if (c.kind !== kind) return false;
+        if (bundleIdLower && Array.isArray(c.bundleIds)) {
+          if (c.bundleIds.some((id) => id.toLowerCase() === bundleIdLower)) return true;
+        }
+        return getCandidateNames(c).some((n) => n.toLowerCase() === nameLower);
+      });
+      if (preset) {
+        const resolvedPreset = resolveMacAppBundleFromIndex(preset, macIndex);
+        if (resolvedPreset && resolvedPreset.bundlePath === rawPath) {
+          return {
+            ...preset,
+            label: preset.appName,
+            path: resolvedPreset.bundlePath,
+          };
+        }
       }
     }
-    listAvailableOpenAppsCache.set(key, resolved);
-    return resolved;
+
+    const existing = allowedCustomOpenApps.get(rawPath);
+    if (existing) {
+      existing.kinds.add(kind);
+      existing.label = label || existing.label;
+    } else {
+      allowedCustomOpenApps.set(rawPath, {
+        id: `${CUSTOM_OPEN_APP_PREFIX}${rawPath}`,
+        path: rawPath,
+        label: label || rawPath,
+        kinds: new Set([kind]),
+      });
+    }
+    persistCustomOpenAppsAllowlist();
+
+    const saved = allowedCustomOpenApps.get(rawPath);
+    return {
+      id: saved.id,
+      label: saved.label,
+      appName: saved.label,
+      kind,
+      path: saved.path,
+      isCustom: true,
+    };
   };
 
   const finishChildLaunch = (child, resolve, fallback) => {
@@ -880,11 +1496,25 @@ if (typeof window !== "undefined" && typeof utools !== "undefined") {
       }
     });
 
-  const launchWhitelistedApp = (candidate, safeTargetPath) => {
-    if (!candidate) return Promise.resolve(false);
+  const launchCustomOpenApp = (appId, allowedKinds, safeTargetPath) => {
+    if (!appId.startsWith(CUSTOM_OPEN_APP_PREFIX)) return Promise.resolve(false);
+    const customPath = appId.slice(CUSTOM_OPEN_APP_PREFIX.length).trim();
+    const entry = allowedCustomOpenApps.get(customPath);
+    if (!entry) return Promise.resolve(false);
+    if (!allowedKinds.some((k) => entry.kinds.has(k))) return Promise.resolve(false);
+    if (!isValidCustomAppPath(entry.path)) return Promise.resolve(false);
+
+    if (process.platform === "darwin" && entry.path.toLowerCase().endsWith(".app")) {
+      return spawnWhitelisted("/usr/bin/open", ["-a", entry.path, safeTargetPath]);
+    }
+    return spawnWhitelisted(entry.path, [safeTargetPath]);
+  };
+
+  const launchWhitelistedApp = async (candidate, safeTargetPath) => {
+    if (!candidate) return false;
 
     if (process.platform === "darwin") {
-      const macMatch = resolveMacAppBundlePath(candidate);
+      const macMatch = await resolveMacAppBundlePath(candidate);
       if (macMatch) {
         return spawnWhitelisted("/usr/bin/open", [
           "-a",
@@ -902,7 +1532,7 @@ if (typeof window !== "undefined" && typeof utools !== "undefined") {
       }
     }
 
-    return Promise.resolve(false);
+    return false;
   };
 
   const openWithApp = (targetPath, appId) => {
@@ -910,6 +1540,11 @@ if (typeof window !== "undefined" && typeof utools !== "undefined") {
     if (!safeTargetPath) return Promise.resolve(false);
 
     const id = typeof appId === "string" ? appId.trim() : "";
+    if (!id) return Promise.resolve(false);
+    if (id.startsWith(CUSTOM_OPEN_APP_PREFIX)) {
+      return launchCustomOpenApp(id, ["file-manager", "editor"], safeTargetPath);
+    }
+
     const candidate = OPEN_APP_BY_ID.get(id);
     if (!candidate || candidate.kind === "terminal") {
       return Promise.resolve(false);
@@ -958,6 +1593,10 @@ if (typeof window !== "undefined" && typeof utools !== "undefined") {
       return linuxTerm
         ? spawnWhitelisted(linuxTerm, [dirPath])
         : Promise.resolve(false);
+    }
+
+    if (id.startsWith(CUSTOM_OPEN_APP_PREFIX)) {
+      return launchCustomOpenApp(id, ["terminal"], dirPath);
     }
 
     const candidate = OPEN_APP_BY_ID.get(id);
@@ -1490,18 +2129,6 @@ if (typeof window !== "undefined" && typeof utools !== "undefined") {
   };
 
   const MAX_AI_CONTEXT_FILE_BYTES = 256 * 1024;
-
-  const getLocalDataDir = () => {
-    try {
-      if (typeof utools?.getPath === "function") {
-        const dir = utools.getPath("userData");
-        if (typeof dir === "string" && dir.trim()) return dir.trim();
-      }
-    } catch {
-      /* noop */
-    }
-    return path.join(os.homedir(), ".goose-note");
-  };
 
   const AI_CONTEXT_ALLOWLIST_PATH = path.join(
     getLocalDataDir(),
@@ -2135,6 +2762,8 @@ if (typeof window !== "undefined" && typeof utools !== "undefined") {
 
     revealItemInFolder,
     listAvailableOpenApps,
+    listCustomOpenApps,
+    selectCustomOpenApp,
 
     openWithApp,
     openTerminalAtPath,
