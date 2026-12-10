@@ -3,24 +3,6 @@ import type { WatermarkConfig } from "../watermark";
 import { getWatermarkHTML, normalizeWatermarkConfig } from "../watermark";
 import { escapeHtml } from "./utils";
 
-function getGoogleFontsUrl(): string {
-  const families = [
-    "Inter:wght@400;500;600;700;800;900",
-    "Noto+Sans+SC:wght@300;400;500;600;700;800;900",
-    "Noto+Serif+SC:wght@400;600;700",
-    "JetBrains+Mono:wght@400;500",
-    "Courier+Prime:wght@400;700",
-    "ZCOOL+XiaoWei",
-    "Ma+Shan+Zheng",
-    // Space Grotesk 最高到 700；更大字重由浏览器合成
-    "Space+Grotesk:wght@400;500;600;700",
-    "Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700",
-    "IBM+Plex+Sans:wght@400;500;600",
-    "IBM+Plex+Mono:wght@400;500",
-  ];
-  return `https://fonts.googleapis.com/css2?family=${families.join("&family=")}&display=swap`;
-}
-
 /** 在深浅两种墨色中选择与背景对比度更高的一种。 */
 function getContrastingInk(color: string): "#0a0a0a" | "#ffffff" {
   const hex = color.trim();
@@ -154,7 +136,6 @@ export function buildStyledHTML(params: {
 <html>
 <head>
 <meta charset="UTF-8">
-<link rel="stylesheet" href="${getGoogleFontsUrl()}">
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 ${params.preview ? "html, body { background: transparent; }" : ""}

@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import * as LucideIcons from "lucide-react";
 import { FeedbackSheet } from "@/components/FeedbackSheet";
-import { checkFeedbackUnread, useFeedbackUnread } from "@/lib/feedback";
+import { useFeedbackUnread } from "@/lib/feedback";
 import {
   Tooltip,
   TooltipContent,
@@ -29,20 +29,6 @@ export function SidebarFooter({
   onOpenSettings,
 }: SidebarFooterProps) {
   const unreadFeedback = useFeedbackUnread();
-  useEffect(() => {
-    const check = () => {
-      void checkFeedbackUnread("notes");
-    };
-    check();
-    const timer = setInterval(check, 60000);
-    window.addEventListener("focus", check);
-    document.addEventListener("visibilitychange", check);
-    return () => {
-      clearInterval(timer);
-      window.removeEventListener("focus", check);
-      document.removeEventListener("visibilitychange", check);
-    };
-  }, []);
   const theme = useSettings((s) => s.theme);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const toggleDarkMode = useSettings((s) => s.toggleDarkMode);

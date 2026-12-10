@@ -360,7 +360,7 @@ export function FeedbackSheet({
             <p className="py-10 text-center text-muted-foreground">
               {loading
                 ? "正在加载…"
-                : "遇到的问题或想要的功能都可以直接留言，我们的回复会显示在这里，随时继续对话。"}
+                : "遇到的问题或想要的功能都可以直接留言，我们的回复会显示在这里。首次发送时才会在本地生成匿名标识，并连接 feedback-api.cooool.top；之后只在打开本窗口时刷新回复，关闭即停止。"}
             </p>
           ) : (
             messages.map((entry) => (

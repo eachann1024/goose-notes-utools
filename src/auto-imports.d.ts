@@ -216,7 +216,6 @@ declare global {
   const cacheSignal: typeof import('react').cacheSignal
   const canonicalizeRecordedShortcut: typeof import('./lib/shortcut-platform').canonicalizeRecordedShortcut
   const celebrate: typeof import('./lib/celebrate').celebrate
-  const checkFeedbackUnread: typeof import('./lib/feedback').checkFeedbackUnread
   const clampQuickNoteZoom: typeof import('./stores/useQuickNote').clampQuickNoteZoom
   const cleanAssetDestination: typeof import('./lib/local-folder-asset-maintenance').cleanAssetDestination
   const clearAllLocalMdSnapshots: typeof import('./lib/local-md-snapshot').clearAllLocalMdSnapshots
@@ -364,6 +363,8 @@ declare global {
   const getStoredAIModelOptions: typeof import('./lib/ai-provider/index').getStoredAIModelOptions
   const getTelemetryConsent: typeof import('./lib/telemetry').getTelemetryConsent
   const gripPaint: typeof import('./components/ui/grip-textarea').gripPaint
+  const hasBlockMarkdownForSoftWrapBreakout: typeof import('./components/editor/utils/softWrapPaste').hasBlockMarkdownForSoftWrapBreakout
+  const hasFeedbackToken: typeof import('./lib/feedback').hasFeedbackToken
   const hasSidebarListEscapeOverlay: typeof import('./lib/sidebarListCollapse').hasSidebarListEscapeOverlay
   const hasStructuredBlocks: typeof import('./components/editor/utils/blocknote-content/index').hasStructuredBlocks
   const hasStyledSoftWrapItems: typeof import('./components/editor/utils/softWrapPaste').hasStyledSoftWrapItems
@@ -372,6 +373,7 @@ declare global {
   const htmlHasNonTextPasteBlocks: typeof import('./components/editor/utils/multilinePaste').htmlHasNonTextPasteBlocks
   const htmlHasPreservableFormatting: typeof import('./components/editor/utils/clipboard').htmlHasPreservableFormatting
   const htmlHasRichPasteContent: typeof import('./components/editor/utils/multilinePaste').htmlHasRichPasteContent
+  const htmlHasSemanticRichPasteContent: typeof import('./components/editor/utils/multilinePaste').htmlHasSemanticRichPasteContent
   const htmlLooksLikeBlockNoteClipboard: typeof import('./components/editor/utils/multilinePaste').htmlLooksLikeBlockNoteClipboard
   const htmlToPlainTextForPaste: typeof import('./components/editor/utils/multilinePaste').htmlToPlainTextForPaste
   const importFile: typeof import('./lib/export/index').importFile
@@ -508,6 +510,7 @@ declare global {
   const pasteClipboardFilesFromClipboard: typeof import('./components/editor/utils/pasteClipboardFilesFromClipboard').pasteClipboardFilesFromClipboard
   const pasteClipboardHtmlAsBlocks: typeof import('./components/editor/hooks/useEditorPaste').pasteClipboardHtmlAsBlocks
   const pasteLinesAsBlocks: typeof import('./components/editor/hooks/useEditorPaste').pasteLinesAsBlocks
+  const pasteMarkdownContent: typeof import('./components/editor/hooks/useEditorPaste').pasteMarkdownContent
   const permanentlyDeletePageWithCleanup: typeof import('./lib/page-delete-actions').permanentlyDeletePageWithCleanup
   const persistQuickNoteSlotNames: typeof import('./stores/useQuickNote').persistQuickNoteSlotNames
   const pickRandomPageIcon: typeof import('./lib/randomPageIcon').pickRandomPageIcon
@@ -672,6 +675,7 @@ declare global {
   const useInsertionEffect: typeof import('react').useInsertionEffect
   const useLayoutEffect: typeof import('react').useLayoutEffect
   const useLocalFolderTargetPicker: typeof import('./stores/useLocalFolderTargetPicker').useLocalFolderTargetPicker
+  const useLocalSourceView: typeof import('./stores/useLocalSourceView').useLocalSourceView
   const useMemo: typeof import('react').useMemo
   const useMinHoldActive: typeof import('./components/ui/ai-motion').useMinHoldActive
   const useNativeContextMenuGuard: typeof import('./hooks/useNativeContextMenuGuard').useNativeContextMenuGuard

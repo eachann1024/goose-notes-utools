@@ -37,8 +37,14 @@ export function useFeedbackUnread() {
     () => unread,
   );
 }
+const tokenKey = "goose:feedback:token";
+/** 只读已有反馈身份；没发过反馈就没有，也不联网。 */
+export function hasFeedbackToken() {
+  return Boolean(getDbStorageItem(tokenKey));
+}
+/** 首次提交反馈时才生成匿名标识。 */
 export function feedbackToken() {
-  const key = "goose:feedback:token";
+  const key = tokenKey;
   const existing = getDbStorageItem(key);
   if (existing) return existing;
   const token = Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) =>
@@ -86,6 +92,11 @@ export async function loadFeedback(
   signal?: AbortSignal,
 ): Promise<FeedbackConversation> {
   const request = ++latestLoad;
+  // 没发过反馈：不生成标识、不请求服务器。
+  if (!hasFeedbackToken()) {
+    setFeedbackUnread(false);
+    return { conversationId: null, messages: [], unreadCount: 0 };
+  }
   const response = await feedbackFetch(
     `/api/conversation?project=${encodeURIComponent(project)}`,
     { signal },
@@ -93,16 +104,4 @@ export async function loadFeedback(
   const data = (await response.json()) as FeedbackConversation;
   if (request === latestLoad) setFeedbackUnread(data.unreadCount > 0);
   return data;
-}
-let checking = false;
-export async function checkFeedbackUnread(project: string) {
-  if (checking || document.visibilityState === "hidden") return;
-  checking = true;
-  try {
-    await loadFeedback(project);
-  } catch {
-    /* Offline retains the last known unread state. */
-  } finally {
-    checking = false;
-  }
 }

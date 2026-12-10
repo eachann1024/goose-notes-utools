@@ -27,6 +27,17 @@ const cleanBuildDirectory = (dir, { removeMaps }) => {
   }
 };
 
+// 开发者向文档不进发行包。
+// 小窗用不到新手指南封面。
+for (const [dir, rels] of [
+  ['dist', ['fonts/README.md', 'legal/upstream/index.json']],
+  ['dist-quicknote', ['fonts/README.md', 'legal/upstream/index.json', 'welcome-cover.webp']],
+]) {
+  for (const rel of rels) fs.rmSync(path.resolve(dir, rel), { force: true });
+  const fontsDir = path.resolve(dir, 'fonts');
+  if (fs.existsSync(fontsDir) && fs.readdirSync(fontsDir).length === 0) fs.rmSync(fontsDir, { recursive: true });
+}
+
 try {
   const preloadSrc = path.join(rootDir, 'preload/preload.cjs');
   if (fs.existsSync(preloadSrc)) {

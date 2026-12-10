@@ -1,6 +1,6 @@
 {
   "pluginName": "鹅的笔记",
-  "description": "本地优先的 Notion 风格笔记。笔记数据只在本地；匿名统计使用人数和报错（需你同意，不含任何账号和内容），发往 feedback-api.cooool.top，可在设置中关闭；AI 等功能只在你配置并使用时才连网。隐私政策：https://goose.cooool.top/privacy/",
+  "description": "本地优先的 Notion 风格笔记。笔记数据只在本地；匿名统计使用人数和报错（需你同意，不含任何账号和内容），发往 feedback-api.cooool.top，可在设置中关闭；AI 等功能只在你配置并使用时才连网；「反馈」只在你主动发送或打开反馈窗口时，携带首次发送时生成的随机匿名标识访问 feedback-api.cooool.top。隐私政策：https://goose.cooool.top/privacy/",
   "author": "Antigravity",
   "homepage": "https://github.com/eachann1024/goose-notes-utools",
   "version": "9.0.4",
