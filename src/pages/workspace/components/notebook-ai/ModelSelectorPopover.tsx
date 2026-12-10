@@ -11,6 +11,12 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { useSettings } from "@/stores/useSettings";
+import { cn } from "@/lib/utils";
+import {
+  AI_MENU_ITEM_CLASS,
+  AI_MENU_ITEM_SELECTED_CLASS,
+  AI_POPOVER_SURFACE_CLASS,
+} from "./clayStyles";
 
 interface ModelSelectorPopoverProps {
   disabled?: boolean;
@@ -58,7 +64,7 @@ export function ModelSelectorPopover({ disabled }: ModelSelectorPopoverProps) {
         <button
           type="button"
           disabled={disabled}
-          className="flex h-7 max-w-[12.5rem] shrink-0 items-center gap-0.5 rounded-[7px] px-1 text-[11px] text-muted-foreground transition-colors hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)] data-[state=open]:bg-[var(--goose-interactive-hover)] data-[state=open]:text-[var(--goose-interactive-selected-fg)] disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex h-7 max-w-[12.5rem] shrink-0 cursor-pointer items-center gap-1 rounded-[8px] px-2 text-[12px] text-muted-foreground transition-none hover:bg-[var(--goose-surface-hover)] hover:text-foreground active:bg-[var(--goose-surface-active)] data-[state=open]:bg-[var(--goose-interactive-selected)] data-[state=open]:text-[var(--goose-interactive-selected-fg)] disabled:cursor-not-allowed disabled:opacity-40"
           aria-label="切换模型"
           title={`当前模型：${effectiveModel?.id ?? effectiveModelId}`}
         >
@@ -75,13 +81,10 @@ export function ModelSelectorPopover({ disabled }: ModelSelectorPopoverProps) {
       <PopoverContent
         side="top"
         align="end"
-        sideOffset={6}
+        sideOffset={8}
         collisionPadding={12}
-        className="w-56 p-1.5"
+        className={cn("w-56 p-1.5", AI_POPOVER_SURFACE_CLASS)}
       >
-        <div className="px-2 pb-1.5 pt-1 text-xs text-muted-foreground">
-          选择模型
-        </div>
         <div className="space-y-0.5">
           {customModelOptions.map((option) => {
             const isActive = option.id === effectiveModelId;
@@ -91,15 +94,25 @@ export function ModelSelectorPopover({ disabled }: ModelSelectorPopoverProps) {
                 key={option.id}
                 type="button"
                 onClick={() => selectModel(option.id)}
-                className="flex w-full items-center gap-2 rounded-[7px] px-2 py-1.5 text-left text-foreground transition-colors hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)]"
+                className={cn(
+                  AI_MENU_ITEM_CLASS,
+                  isActive && AI_MENU_ITEM_SELECTED_CLASS,
+                )}
                 aria-current={isActive ? "true" : undefined}
                 title={option.id}
               >
-                <span className="min-w-0 flex-1 truncate text-sm">
+                <span className="min-w-0 flex-1 truncate text-[13px]">
                   {option.label}
                 </span>
                 {isDefault ? (
-                  <span className="shrink-0 rounded-[4px] bg-[var(--goose-interactive-selected)] px-1 py-px text-[10px] text-[var(--goose-interactive-selected-fg)]">
+                  <span
+                    className={cn(
+                      "shrink-0 rounded-[5px] px-1.5 py-px text-[10px] font-medium",
+                      isActive
+                        ? "border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] text-[var(--goose-interactive-selected-fg)]"
+                        : "border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] text-muted-foreground",
+                    )}
+                  >
                     默认
                   </span>
                 ) : null}

@@ -3,6 +3,8 @@
  * 与编辑器 EChartsBlock 共用 chartTheme / chartPalette，保证视觉一致
  */
 import { useCallback, useEffect, useMemo, useRef, useId, type RefObject } from "react";
+import { BarChart3 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { useSettings } from "@/stores/useSettings";
 import { useResolvedTheme } from "@/hooks/useResolvedTheme";
 import type { EditorRef } from "@/components/editor/core/Editor";
@@ -15,6 +17,11 @@ import {
 import { getPalette } from "@/agent/renderers/echarts/chartPalette";
 import { calculateContentAwarePixelRatio } from "@/lib/imageExport/svgToPng";
 import { ArtifactActions } from "./ArtifactActions";
+import {
+  AI_ARTIFACT_CARD_CLASS,
+  AI_ARTIFACT_HEADER_CLASS,
+  AI_ICON_WELL_SM_CLASS,
+} from "./clayStyles";
 import {
   createImageArtifactBlocks,
   insertArtifactBlocks,
@@ -55,13 +62,28 @@ async function blobToDataUrl(blob: Blob): Promise<string> {
 
 export function ChartIncompleteNotice({ title }: { title?: string }) {
   return (
-    <div className="notebook-ai-canvas-card my-2 overflow-hidden">
+    <div
+      className={cn(
+        "notebook-ai-canvas-card my-2 overflow-hidden",
+        AI_ARTIFACT_CARD_CLASS,
+      )}
+    >
       {title ? (
-        <div className="notebook-ai-canvas-card-header">
-          <div className="notebook-ai-canvas-card-title">{title}</div>
+        <div
+          className={cn(
+            "notebook-ai-canvas-card-header",
+            AI_ARTIFACT_HEADER_CLASS,
+          )}
+        >
+          <div className="flex min-w-0 items-center gap-2">
+            <span className={AI_ICON_WELL_SM_CLASS} aria-hidden="true">
+              <BarChart3 className="h-3.5 w-3.5" strokeWidth={1.75} />
+            </span>
+            <div className="notebook-ai-canvas-card-title">{title}</div>
+          </div>
         </div>
       ) : null}
-      <div className="px-3.5 py-6 text-sm text-muted-foreground">
+      <div className="bg-[hsl(var(--goose-editor-bg))] px-3.5 py-6 text-sm text-muted-foreground">
         图表数据不完整
       </div>
     </div>
@@ -176,9 +198,26 @@ export function ChartCard(props: ChartCardProps) {
   }
 
   return (
-    <div className="notebook-ai-canvas-card my-2 overflow-hidden">
-      <div className="notebook-ai-canvas-card-header">
-        <div className="notebook-ai-canvas-card-title">{props.title?.trim() || "图表"}</div>
+    <div
+      className={cn(
+        "notebook-ai-canvas-card my-2 overflow-hidden",
+        AI_ARTIFACT_CARD_CLASS,
+      )}
+    >
+      <div
+        className={cn(
+          "notebook-ai-canvas-card-header",
+          AI_ARTIFACT_HEADER_CLASS,
+        )}
+      >
+        <div className="flex min-w-0 items-center gap-2">
+          <span className={AI_ICON_WELL_SM_CLASS} aria-hidden="true">
+            <BarChart3 className="h-3.5 w-3.5" strokeWidth={1.75} />
+          </span>
+          <div className="notebook-ai-canvas-card-title">
+            {props.title?.trim() || "图表"}
+          </div>
+        </div>
         <ArtifactActions
           onCopyImage={capturePngDataUrl}
           onDownloadImage={capturePngBlob}
@@ -196,7 +235,7 @@ export function ChartCard(props: ChartCardProps) {
       </div>
       <div
         ref={containerRef}
-        className="notebook-ai-chart-card-canvas"
+        className="notebook-ai-chart-card-canvas bg-[hsl(var(--goose-editor-bg))]"
         style={{ width: "100%", height: props.type === "pie" ? 260 : 240 }}
         role="img"
         aria-label={props.title ?? "图表"}

@@ -1,4 +1,6 @@
 import { useCallback, useMemo, type RefObject } from "react";
+import { Image as ImageIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { EditorRef } from "@/components/editor/core/Editor";
 import { sanitizeSvgMarkup } from "@/lib/notebook-ai/svgSanitizer";
 import { svgMarkupToPngBlob } from "@/lib/imageExport/svgToPng";
@@ -6,6 +8,11 @@ import { useSettings } from "@/stores/useSettings";
 import { useResolvedTheme } from "@/hooks/useResolvedTheme";
 import { ArtifactActions } from "./ArtifactActions";
 import { ArtifactPanZoom } from "./ArtifactPanZoom";
+import {
+  AI_ARTIFACT_CARD_CLASS,
+  AI_ARTIFACT_HEADER_CLASS,
+  AI_ICON_WELL_SM_CLASS,
+} from "./clayStyles";
 import { createSvgArtifactBlocks, insertArtifactBlocks } from "./insertArtifact";
 
 interface SvgArtifactCardProps {
@@ -31,14 +38,31 @@ function canvasFilename(title?: string) {
 export function CanvasLoadingCard({ title }: { title?: string }) {
   return (
     <div
-      className="notebook-ai-canvas-card my-2"
+      className={cn(
+        "notebook-ai-canvas-card my-2 overflow-hidden",
+        AI_ARTIFACT_CARD_CLASS,
+      )}
       aria-busy="true"
       aria-live="polite"
     >
-      <div className="notebook-ai-canvas-card-header">
-        <div className="notebook-ai-canvas-card-title">{title?.trim() || "图片"}</div>
+      <div
+        className={cn(
+          "notebook-ai-canvas-card-header",
+          AI_ARTIFACT_HEADER_CLASS,
+        )}
+      >
+        <div className="flex min-w-0 items-center gap-2">
+          <span className={AI_ICON_WELL_SM_CLASS} aria-hidden="true">
+            <ImageIcon className="h-3.5 w-3.5" strokeWidth={1.75} />
+          </span>
+          <div className="notebook-ai-canvas-card-title">
+            {title?.trim() || "图片"}
+          </div>
+        </div>
       </div>
-      <div className="notebook-ai-canvas-card-loading">正在生成图片</div>
+      <div className="notebook-ai-canvas-card-loading bg-[hsl(var(--goose-editor-bg))]">
+        正在生成图片
+      </div>
     </div>
   );
 }
@@ -59,9 +83,26 @@ export function SvgArtifactCard({ title, svg, editorRef }: SvgArtifactCardProps)
   }, [isDark, sanitizedSvg]);
 
   return (
-    <div className="notebook-ai-canvas-card my-2 overflow-hidden">
-      <div className="notebook-ai-canvas-card-header">
-        <div className="notebook-ai-canvas-card-title">{title?.trim() || "图片"}</div>
+    <div
+      className={cn(
+        "notebook-ai-canvas-card my-2 overflow-hidden",
+        AI_ARTIFACT_CARD_CLASS,
+      )}
+    >
+      <div
+        className={cn(
+          "notebook-ai-canvas-card-header",
+          AI_ARTIFACT_HEADER_CLASS,
+        )}
+      >
+        <div className="flex min-w-0 items-center gap-2">
+          <span className={AI_ICON_WELL_SM_CLASS} aria-hidden="true">
+            <ImageIcon className="h-3.5 w-3.5" strokeWidth={1.75} />
+          </span>
+          <div className="notebook-ai-canvas-card-title">
+            {title?.trim() || "图片"}
+          </div>
+        </div>
         {sanitizedSvg ? (
           <ArtifactActions
             copySource={sanitizedSvg}
@@ -87,7 +128,11 @@ export function SvgArtifactCard({ title, svg, editorRef }: SvgArtifactCardProps)
         ) : null}
       </div>
       {sanitizedSvg ? (
-        <ArtifactPanZoom contentKey={sanitizedSvg} minHeight={280}>
+        <ArtifactPanZoom
+          contentKey={sanitizedSvg}
+          minHeight={280}
+          className="bg-[hsl(var(--goose-editor-bg))]"
+        >
           <div
             role="img"
             aria-label={title?.trim() || "图片"}
@@ -98,7 +143,7 @@ export function SvgArtifactCard({ title, svg, editorRef }: SvgArtifactCardProps)
           />
         </ArtifactPanZoom>
       ) : (
-        <div className="flex min-h-[180px] items-center justify-center px-3 py-4 text-xs text-muted-foreground">
+        <div className="flex min-h-[180px] items-center justify-center bg-[hsl(var(--goose-editor-bg))] px-3 py-4 text-xs text-muted-foreground">
           图片无法显示
         </div>
       )}

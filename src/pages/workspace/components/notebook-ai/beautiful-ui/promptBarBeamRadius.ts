@@ -1,5 +1,5 @@
-/** 与 Composer 外壳 `rounded-[20px]` 对齐 */
-export const PROMPT_BAR_EXPANDED_RADIUS = 20;
+/** 与 Composer 展开态外壳 `rounded-[14px]` 对齐 */
+export const PROMPT_BAR_EXPANDED_RADIUS = 14;
 
 /**
  * SVG `<rect>` 的 rx/ry 会按宽、高各自钳制：两边都写超大值时，

@@ -44,7 +44,7 @@ export function MdTable({
   // 单层 scroll wrapper：外层直接 overflow-x:auto，避免「外 hidden + 内 auto」在旧 Chromium 失效
   return (
     <div
-      className="ai-md-table-scroll"
+      className="ai-md-table-scroll !rounded-[12px] !border !border-[var(--goose-clay-card-border)]"
       data-streamdown="table-wrapper"
       style={{
         position: "relative",

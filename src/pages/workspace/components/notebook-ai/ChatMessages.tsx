@@ -9,9 +9,11 @@ import { createAssistantMessageRenderer } from "./ChatAssistantMessage";
 import { ChatChrome } from "./beautiful-ui/ChatChrome";
 import { AssistantUiThreadViewport } from "./AssistantUiThreadViewport";
 import { cn } from "@/lib/utils";
-import { MessageSquareText, Sparkles, ArrowDown } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import { ThreadPrimitive } from "@assistant-ui/react";
 import { FullscreenPreview } from "@/components/preview/FullscreenPreview";
+import { AiGradientIcon } from "@/components/ui/ai-gradient-icon";
+import { AI_ICON_WELL_LG_CLASS } from "./clayStyles";
 
 /** 消息列表编排：原状态/memo 归属、thread viewport 与预览层保持。 */
 export function ChatMessages({
@@ -77,37 +79,31 @@ export function ChatMessages({
         {messages.length === 0 ? (
           <div
             className={cn(
-              "flex flex-col items-center gap-3 text-center",
-              isFullscreen ? "max-w-[360px]" : "max-w-[260px]",
+              "flex flex-col items-center gap-3 rounded-[14px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] px-6 py-6 text-center",
+              isFullscreen ? "max-w-[340px]" : "max-w-[260px]",
             )}
           >
             <div
               className={cn(
-                "relative flex items-center justify-center rounded-[12px] bg-[var(--goose-interactive-hover)] text-muted-foreground",
-                isFullscreen ? "h-12 w-12" : "h-11 w-11",
+                AI_ICON_WELL_LG_CLASS,
+                "text-foreground",
+                isFullscreen && "h-12 w-12",
               )}
             >
-              <MessageSquareText
+              <AiGradientIcon
                 className={isFullscreen ? "h-6 w-6" : "h-5 w-5"}
-                strokeWidth={1.75}
-              />
-              <Sparkles
-                className="absolute -right-1 -top-1 h-3.5 w-3.5 text-muted-foreground"
-                strokeWidth={1.75}
               />
             </div>
             <p
               className={cn(
-                "font-medium text-foreground",
+                "font-semibold tracking-[-0.01em] text-foreground",
                 isFullscreen ? "text-[15px]" : "text-sm",
               )}
             >
               开始和 AI 对话
             </p>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              {isFullscreen
-                ? "全屏会话模式：整理、搜索、创作笔记，随时可切回侧栏并排。"
-                : "让它帮你整理、搜索、创作笔记。"}
+              整理、搜索或创作你的笔记
             </p>
           </div>
         ) : (
@@ -147,7 +143,7 @@ export function ChatMessages({
             </ThreadPrimitive.Messages>
             <ThreadPrimitive.ViewportFooter className="pointer-events-none sticky bottom-[calc(var(--ai-composer-float-pad,7.5rem)+12px)] z-10 flex h-0 justify-center overflow-visible">
               <ThreadPrimitive.ScrollToBottom
-                className="pointer-events-auto flex h-8 w-8 -translate-y-10 items-center justify-center rounded-full border border-border bg-background text-muted-foreground shadow-sm transition-colors hover:bg-[var(--goose-icon-chip-on-selected)] hover:text-[var(--goose-interactive-selected-fg)] dark:hover:bg-[var(--goose-interactive-hover)] disabled:hidden"
+                className="pointer-events-auto flex h-8 w-8 -translate-y-10 cursor-pointer items-center justify-center rounded-full border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] text-muted-foreground shadow-[var(--goose-clay-card-hover-shadow)] transition-none hover:bg-[var(--goose-surface-hover)] hover:text-foreground active:bg-[var(--goose-surface-active)] disabled:hidden"
                 aria-label="滚动到底部"
                 title="滚动到底部"
               >

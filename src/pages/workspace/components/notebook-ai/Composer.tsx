@@ -446,8 +446,8 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(
             streaming={isStreaming}
             expanded={expanded}
             className={cn(
-              expanded ? "rounded-[20px]" : "rounded-full",
-              "shadow-[0_8px_22px_rgba(15,23,42,0.08)] dark:shadow-[0_8px_22px_rgba(0,0,0,0.32)]",
+              expanded ? "rounded-[14px]" : "rounded-full",
+              "!border !border-[var(--goose-clay-card-border)] !bg-[var(--goose-clay-card-bg)] shadow-[var(--goose-clay-card-hover-shadow)] hover:!border-[var(--goose-clay-card-hover-border)] focus-within:!border-[var(--goose-clay-card-hover-border)]",
             )}
           >
             <div
@@ -455,9 +455,9 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(
               className={cn(
                 "notebook-ai-composer-shell bui-root flex min-h-[44px] gap-2 overflow-hidden",
                 expanded
-                  ? "flex-wrap items-end rounded-[20px]"
+                  ? "flex-wrap items-end rounded-[14px]"
                   : "flex-nowrap items-center rounded-full",
-                "bg-[hsl(var(--goose-editor-bg))] py-1.5 pl-2.5 pr-2",
+                "!bg-transparent py-1.5 pl-2.5 pr-2",
                 dropActive &&
                   "ring-2 ring-[var(--goose-interactive-selected)] ring-offset-1 ring-offset-background",
               )}
@@ -485,9 +485,9 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(
                   onClick={() => fileInputRef.current?.click()}
                   disabled={disabled || isStreaming}
                   className={cn(
-                    "flex h-7 w-7 shrink-0 items-center justify-center rounded-full",
-                    "text-muted-foreground transition-colors duration-150",
-                    "hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)]",
+                    "flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full",
+                    "border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] text-muted-foreground shadow-[var(--goose-icon-well-shadow)] transition-none",
+                    "hover:bg-[var(--goose-surface-hover)] hover:text-foreground active:bg-[var(--goose-surface-active)]",
                     "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2",
                     "disabled:cursor-not-allowed disabled:opacity-40",
                     isStreaming && "invisible pointer-events-none",
@@ -497,7 +497,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(
                   aria-label="上传图片"
                   title="上传图片"
                 >
-                  <Plus className="h-4 w-4" strokeWidth={1.75} />
+                  <Plus className="h-3.5 w-3.5" strokeWidth={1.85} />
                 </button>
               </span>
 
@@ -542,7 +542,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(
               <span ref={sendWrapRef} className="flex shrink-0 items-center">
                 {isStreaming ? (
                   <ComposerPrimitive.Cancel
-                    className="bui-composer-send flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#171717] text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-[#f4f4f5] dark:text-[#171717]"
+                    className="bui-composer-send flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] transition-none hover:bg-[var(--goose-primary-hover-bg)] active:bg-[var(--goose-primary-active-bg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                     aria-label="停止生成"
                     title="停止生成"
                   >
@@ -559,8 +559,10 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(
                     onClick={handleSubmit}
                     disabled={!canClickSend}
                     className={cn(
-                      "bui-composer-send flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#171717] text-white dark:bg-[#f4f4f5] dark:text-[#171717]",
-                      !sendLooksReady && "cursor-not-allowed opacity-35",
+                      "bui-composer-send flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-none",
+                      sendLooksReady
+                        ? "cursor-pointer bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:bg-[var(--goose-primary-hover-bg)] active:bg-[var(--goose-primary-active-bg)]"
+                        : "cursor-not-allowed border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] text-muted-foreground opacity-55",
                     )}
                     aria-label="发送消息"
                     title="发送消息"

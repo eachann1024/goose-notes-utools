@@ -24,6 +24,11 @@ import {
 import { getConversationSummary } from "@/lib/notebook-ai/conversationSummary";
 import { useNotebookAiChats } from "@/stores/useNotebookAiChats";
 import { cn } from "@/lib/utils";
+import {
+  AI_ICON_BTN_CLASS,
+  AI_ICON_WELL_LG_CLASS,
+  AI_POPOVER_SURFACE_CLASS,
+} from "./clayStyles";
 
 export interface ConversationHistoryListProps {
   notebookId: string;
@@ -122,7 +127,7 @@ function PortalHoverTip({
         ? createPortal(
             <div
               role="tooltip"
-              className="pointer-events-none fixed z-[30000] max-w-xs select-none whitespace-normal break-words rounded-[14px] border border-border/80 bg-popover px-2.5 py-1.5 text-[12px] font-medium leading-snug text-popover-foreground shadow-[0_8px_24px_rgba(15,23,42,0.12)] dark:border-white/20"
+              className="pointer-events-none fixed z-[30000] max-w-xs select-none whitespace-normal break-words rounded-[12px] border border-[var(--goose-menu-ring)] bg-popover px-2.5 py-1.5 text-[12px] font-medium leading-snug text-popover-foreground shadow-[0_8px_24px_rgba(15,23,42,0.12)]"
               style={{ top: tip.top, left: tip.left }}
             >
               {content}
@@ -221,17 +226,19 @@ export function ConversationHistoryList({
       <div
         className={
           className ??
-          "flex flex-col items-center justify-center gap-2 px-4 py-8 text-center text-muted-foreground"
+          "flex flex-col items-center justify-center gap-2.5 px-4 py-7 text-center text-muted-foreground"
         }
       >
-        <MessageSquareText className="h-5 w-5" strokeWidth={1.5} />
+        <span className={AI_ICON_WELL_LG_CLASS}>
+          <MessageSquareText className="h-5 w-5" strokeWidth={1.6} />
+        </span>
         <span className="text-xs">暂无历史会话</span>
       </div>
     );
   }
 
   const list = (
-    <div className="min-w-0 max-w-full space-y-0.5 overflow-x-hidden pr-1">
+    <div className="min-w-0 max-w-full space-y-1 overflow-x-hidden pr-0.5">
       {conversations.map((conversation) => {
         const isActive = conversation.id === activeConversationId;
         const summary = getConversationSummary(conversation.messages);
@@ -250,14 +257,31 @@ export function ConversationHistoryList({
                 }}
                 onMouseEnter={onMouseEnter}
                 onMouseLeave={onMouseLeave}
-                className="group flex w-full min-w-0 max-w-full cursor-pointer items-center gap-2 overflow-hidden rounded-[8px] px-2.5 py-2 text-left text-foreground transition-colors hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)]"
+                className={cn(
+                  "group flex w-full min-w-0 max-w-full cursor-pointer items-center gap-2 overflow-hidden rounded-[10px] px-2.5 py-2 text-left transition-none",
+                  isActive
+                    ? "bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)]"
+                    : "text-foreground hover:bg-[var(--goose-surface-hover)] active:bg-[var(--goose-surface-active)]",
+                )}
                 aria-current={isActive ? "true" : undefined}
               >
                 <div className="min-w-0 flex-1 overflow-hidden">
-                  <div className="block w-full truncate text-sm">
+                  <div
+                    className={cn(
+                      "block w-full truncate text-[13px]",
+                      isActive && "font-medium",
+                    )}
+                  >
                     {summary}
                   </div>
-                  <div className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground group-hover:text-[var(--goose-interactive-selected-fg)]">
+                  <div
+                    className={cn(
+                      "mt-0.5 flex items-center gap-1 text-[11px]",
+                      isActive
+                        ? "text-[var(--goose-interactive-selected-fg)] opacity-80"
+                        : "text-muted-foreground",
+                    )}
+                  >
                     <Clock3 className="h-3 w-3 shrink-0" strokeWidth={1.75} />
                     <span className="truncate">
                       {formatConversationTime(conversation.updatedAt)}
@@ -265,10 +289,11 @@ export function ConversationHistoryList({
                   </div>
                 </div>
                 {isActive ? (
-                  <span className="flex shrink-0 items-center gap-0.5 text-[11px] text-foreground group-hover:text-[var(--goose-interactive-selected-fg)]">
-                    <Check className="h-3 w-3" strokeWidth={2} />
-                    当前
-                  </span>
+                  <Check
+                    className="h-3.5 w-3.5 shrink-0 text-[var(--goose-interactive-selected-fg)]"
+                    strokeWidth={2}
+                    aria-label="当前会话"
+                  />
                 ) : null}
                 {onDeleteConversation ? (
                   <button
@@ -278,7 +303,7 @@ export function ConversationHistoryList({
                     onClick={(event) =>
                       confirmDeleteConversation(event, conversation.id, summary)
                     }
-                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] text-muted-foreground opacity-0 outline-none transition-[opacity,color,background-color] hover:bg-[var(--goose-color-danger-subtle-bg)] hover:text-[var(--goose-color-danger-focus)] focus-visible:opacity-100 group-hover:opacity-100"
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] text-muted-foreground opacity-0 outline-none transition-none hover:bg-[var(--goose-color-danger-subtle-bg)] hover:text-[var(--goose-color-danger-focus)] focus-visible:opacity-100 group-hover:opacity-100"
                   >
                     <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
                   </button>
@@ -325,7 +350,7 @@ export function ConversationHistoryPopover({
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="flex h-7 w-7 items-center justify-center rounded-[7px] text-muted-foreground transition-colors hover:bg-[var(--goose-icon-chip-on-selected)] hover:text-[var(--goose-interactive-selected-fg)] dark:hover:bg-[var(--goose-interactive-hover)] disabled:pointer-events-none disabled:opacity-50 data-[state=open]:bg-[var(--goose-icon-chip-on-selected)] dark:data-[state=open]:bg-[var(--goose-interactive-hover)] data-[state=open]:text-[var(--goose-interactive-selected-fg)]"
+          className={AI_ICON_BTN_CLASS}
           aria-label="历史会话"
           title="历史会话"
           disabled={disabled}
@@ -336,7 +361,10 @@ export function ConversationHistoryPopover({
       <PopoverContent
         align="end"
         sideOffset={6}
-        className="w-72 max-w-72 overflow-hidden p-0"
+        className={cn(
+          "w-72 max-w-72 overflow-hidden p-0",
+          AI_POPOVER_SURFACE_CLASS,
+        )}
       >
         <ConversationHistoryList
           notebookId={notebookId}

@@ -17,6 +17,7 @@ import {
   planOperationKindLabel,
 } from "./batchPlanDiff";
 import { PlanMarkdown } from "./PlanMarkdown";
+import { AI_ICON_WELL_SM_CLASS } from "./clayStyles";
 
 type BatchOperation =
   | {
@@ -238,7 +239,7 @@ export function ApprovalPlanCard({
       <Button
         type="button"
         variant="secondary"
-        className="h-[40px] rounded-[14px] bg-[var(--goose-block-subtle-bg)] text-[14px] text-foreground shadow-none hover:bg-[var(--goose-block-subtle-hover)]"
+        className="h-9 rounded-[10px] border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] text-[13px] font-medium text-foreground shadow-[var(--goose-icon-well-shadow)] transition-none hover:bg-[var(--goose-surface-hover)] active:bg-[var(--goose-surface-active)]"
         disabled={submitting}
         onClick={() => void respond(false)}
       >
@@ -246,7 +247,7 @@ export function ApprovalPlanCard({
       </Button>
       <Button
         type="button"
-        className="h-[40px] rounded-[14px] bg-[#1c1c1c] text-[14px] font-semibold text-white shadow-none hover:bg-[#2a2a2a] dark:bg-[#f4f4f5] dark:text-[#171717] dark:hover:bg-[#e4e4e7]"
+        className="h-9 rounded-[10px] bg-[hsl(var(--primary))] text-[13px] font-semibold text-[hsl(var(--primary-foreground))] shadow-none transition-none hover:bg-[var(--goose-primary-hover-bg)] active:bg-[var(--goose-primary-active-bg)]"
         disabled={!canApprove}
         onClick={() => void respond(true)}
       >
@@ -282,7 +283,7 @@ export function ApprovalPlanCard({
       <Button
         type="button"
         variant="secondary"
-        className="h-[40px] w-full rounded-[14px] bg-[var(--goose-block-subtle-bg)] text-[14px] text-foreground shadow-none hover:bg-[var(--goose-block-subtle-hover)]"
+        className="h-9 w-full rounded-[10px] border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] text-[13px] font-medium text-foreground shadow-[var(--goose-icon-well-shadow)] transition-none hover:bg-[var(--goose-surface-hover)] active:bg-[var(--goose-surface-active)]"
         disabled={!output.runId || undoing}
         onClick={() => void handleUndo()}
       >
@@ -371,7 +372,11 @@ function PlanReplaceBody({
 }) {
   const lines = diffTextLines(oldString, newString);
   return (
-    <div className="notebook-ai-plan-diff" role="group" aria-label="替换片段">
+    <div
+      className="notebook-ai-plan-diff !rounded-[10px] !border-[var(--goose-clay-card-border)]"
+      role="group"
+      aria-label="替换片段"
+    >
       {lines.map((line, index) => (
         <div
           key={`${line.kind}-${index}`}
@@ -429,16 +434,18 @@ export function BatchPlanProposal({ part }: { part: ApprovalPlanPart }) {
   }
 
   return (
-    <div className="notebook-ai-work-proposal">
+    <div className="notebook-ai-work-proposal !rounded-[12px] !border !border-[var(--goose-clay-card-border)] !bg-[var(--goose-icon-well-bg)]">
       <h4>{heading}</h4>
       {operations.map((operation) => (
         <section
           key={operation.operationId}
-          className="notebook-ai-plan-file"
+          className="notebook-ai-plan-file !border-t !border-[var(--goose-divider-subtle)]"
           aria-label={`${planOperationKindLabel(operation.type)} ${operationFileTitle(operation)}`}
         >
           <div className="notebook-ai-plan-file-bar">
-            <PlanFileIcon type={operation.type} />
+            <span className={AI_ICON_WELL_SM_CLASS} aria-hidden="true">
+              <PlanFileIcon type={operation.type} />
+            </span>
             <span className="notebook-ai-plan-file-kind">
               {planOperationKindLabel(operation.type)}
             </span>

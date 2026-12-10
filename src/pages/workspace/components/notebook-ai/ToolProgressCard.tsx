@@ -21,6 +21,7 @@ import {
   getWorkCardHeading,
   getWorkCardPhase,
 } from "./workCardHeading";
+import { AI_CLAY_SURFACE_CARD_CLASS } from "./clayStyles";
 
 export {
   getToolProgressStepStatus,
@@ -98,7 +99,7 @@ function WorkCardTraceRow({
     return (
       <button
         type="button"
-        className="notebook-ai-work-toggle"
+        className="notebook-ai-work-toggle !rounded-[9px] !px-2 !py-1.5 transition-none hover:!bg-[var(--goose-surface-hover)] hover:!text-foreground active:!bg-[var(--goose-surface-active)]"
         aria-expanded={open}
         onClick={onToggle}
       >
@@ -150,7 +151,10 @@ export function ToolProgressCard({
 
   return (
     <section
-      className="bui-root bui-approval notebook-ai-work-card"
+      className={cn(
+        "bui-root bui-approval notebook-ai-work-card !px-4 !py-3.5",
+        AI_CLAY_SURFACE_CARD_CLASS,
+      )}
       aria-label="处理进度"
       aria-busy={showRunning || undefined}
     >
@@ -158,14 +162,14 @@ export function ToolProgressCard({
         <>
           <p
             className={cn(
-              "m-0 text-[12px] tracking-[0.08em] text-muted-foreground",
+              "m-0 text-[12px] font-medium text-muted-foreground",
               heading.tone === "danger" &&
                 "text-[var(--goose-color-danger-focus)]",
             )}
           >
             {heading.kicker}
           </p>
-          <h3 className="mt-2 flex min-w-0 items-start gap-2 text-[20px] font-semibold leading-tight tracking-[-0.04em] text-foreground">
+          <h3 className="mt-1 flex min-w-0 items-start gap-2 text-[16px] font-semibold leading-snug tracking-[-0.015em] text-foreground">
             {showRunning && steps.length === 0 ? (
               <span className="bui-think-spinner notebook-ai-work-mark mt-1" aria-hidden />
             ) : null}
@@ -185,7 +189,7 @@ export function ToolProgressCard({
         />
       ) : null}
       {foldable && open ? (
-        <ul className="notebook-ai-work-steps">
+        <ul className="notebook-ai-work-steps !mt-1.5 rounded-[10px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-icon-well-bg)] !px-3 !py-1.5">
           {steps.map((step, index) => (
             <li key={`${step.label}-${index}`} className="notebook-ai-work-step">
               <div className="notebook-ai-work-step-body">

@@ -13,7 +13,7 @@ export function createMessageActionBar() {
       >
         <ActionBarPrimitive.Copy
           copiedDuration={1600}
-          className="flex h-6 w-6 items-center justify-center rounded-[6px] text-muted-foreground transition-colors hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)] disabled:hidden"
+          className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-[7px] text-muted-foreground transition-none hover:!bg-[var(--goose-surface-hover)] hover:!text-foreground active:!bg-[var(--goose-surface-active)] disabled:hidden"
           aria-label="复制消息"
           title="复制"
         >
@@ -25,7 +25,7 @@ export function createMessageActionBar() {
         className="flex items-center gap-0.5 text-[11px] text-muted-foreground"
       >
         <BranchPickerPrimitive.Previous
-          className="flex h-6 w-6 items-center justify-center rounded-[6px] hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)] disabled:opacity-40"
+          className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-[7px] transition-none hover:!bg-[var(--goose-surface-hover)] hover:!text-foreground active:!bg-[var(--goose-surface-active)] disabled:opacity-40"
           aria-label="上一个回答分支"
         >
           <ChevronLeft className="h-3.5 w-3.5" />
@@ -34,7 +34,7 @@ export function createMessageActionBar() {
           <BranchPickerPrimitive.Number /> / <BranchPickerPrimitive.Count />
         </span>
         <BranchPickerPrimitive.Next
-          className="flex h-6 w-6 items-center justify-center rounded-[6px] hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)] disabled:opacity-40"
+          className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-[7px] transition-none hover:!bg-[var(--goose-surface-hover)] hover:!text-foreground active:!bg-[var(--goose-surface-active)] disabled:opacity-40"
           aria-label="下一个回答分支"
         >
           <ChevronRight className="h-3.5 w-3.5" />

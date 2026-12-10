@@ -28,7 +28,7 @@ export function createUserMessageRenderer({ setPreviewContent, onOpenPage, Messa
       // 左侧 pl 留呼吸缝；气泡 min-w-0 可在剩余宽度内换行，不再横向撑破后被左侧裁切。
       <MessagePrimitive.Root className="notebook-ai-message notebook-ai-message-user flex w-full min-w-0 justify-end pl-5">
         <div className="flex min-w-0 max-w-full flex-col items-end gap-1">
-          <div className="notebook-ai-message-text notebook-ai-user-bubble min-w-0 max-w-full space-y-2 rounded-[14px] rounded-tr-[4px] px-3 py-2 text-sm text-foreground leading-relaxed">
+          <div className="notebook-ai-message-text notebook-ai-user-bubble min-w-0 max-w-full space-y-2 !rounded-[14px] !rounded-tr-[5px] !border !border-[var(--goose-clay-card-border)] !bg-[var(--goose-clay-card-bg)] !shadow-none px-3.5 py-2.5 text-sm text-foreground leading-relaxed">
             <MessagePrimitive.Attachments>
               {({ attachment }) => {
                 const imagePart = attachment.content.find(
@@ -40,7 +40,7 @@ export function createUserMessageRenderer({ setPreviewContent, onOpenPage, Messa
                       <img
                         src={imagePart.image}
                         alt={attachment.name}
-                        className="h-20 w-20 cursor-zoom-in rounded-[8px] object-cover"
+                        className="h-20 w-20 cursor-zoom-in rounded-[10px] border border-[var(--goose-clay-card-border)] object-cover"
                         onClick={() =>
                           setPreviewContent({
                             kind: "image",
@@ -62,7 +62,7 @@ export function createUserMessageRenderer({ setPreviewContent, onOpenPage, Messa
                 {persistedImages.map((image) => (
                   <span
                     key={`${image.filename}-${image.mediaType}`}
-                    className="inline-flex max-w-full items-center gap-1 rounded-[6px] bg-background/45 px-1.5 py-1 text-[11px] text-muted-foreground"
+                    className="inline-flex max-w-full items-center gap-1 rounded-[8px] border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] px-2 py-1 text-[11px] text-muted-foreground shadow-[var(--goose-icon-well-shadow)]"
                   >
                     <ImageIcon
                       className="h-3 w-3 shrink-0"

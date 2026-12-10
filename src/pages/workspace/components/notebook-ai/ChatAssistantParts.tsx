@@ -34,7 +34,7 @@ export function AssistantLetterFold({ children }: { children: ReactNode }) {
     <div className="notebook-ai-letter-fold">
       <button
         type="button"
-        className="notebook-ai-letter-fold-toggle"
+        className="notebook-ai-letter-fold-toggle !rounded-[8px] transition-none hover:!bg-[var(--goose-surface-hover)] hover:!text-foreground active:!bg-[var(--goose-surface-active)]"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >

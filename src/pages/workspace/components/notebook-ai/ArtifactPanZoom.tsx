@@ -416,14 +416,14 @@ export function ArtifactPanZoom({
       </div>
 
       <TooltipProvider delayDuration={300}>
-        <div className="notebook-ai-artifact-panzoom-controls pointer-events-none absolute bottom-2 right-2 z-10 flex items-center gap-0.5 rounded-[8px] bg-background/95 p-0.5 shadow-[0_8px_22px_rgba(15,23,42,0.08)]">
+        <div className="notebook-ai-artifact-panzoom-controls pointer-events-none absolute bottom-2.5 right-2.5 z-10 flex items-center gap-0.5 rounded-[10px] border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] p-0.5 shadow-[var(--goose-clay-card-hover-shadow)]">
           <Tooltip>
             <TooltipTrigger asChild>
               <IconButton
                 type="button"
                 tone="muted"
                 size="sm"
-                className="pointer-events-auto cursor-pointer hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)]"
+                className="pointer-events-auto cursor-pointer rounded-[7px] transition-none hover:bg-[var(--goose-surface-hover)] hover:text-foreground active:bg-[var(--goose-surface-active)]"
                 aria-label="缩小"
                 disabled={atMinZoom}
                 onClick={() => zoomByStep(-1)}
@@ -444,7 +444,7 @@ export function ArtifactPanZoom({
                 type="button"
                 tone="muted"
                 size="sm"
-                className="pointer-events-auto cursor-pointer hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)]"
+                className="pointer-events-auto cursor-pointer rounded-[7px] transition-none hover:bg-[var(--goose-surface-hover)] hover:text-foreground active:bg-[var(--goose-surface-active)]"
                 aria-label="放大"
                 disabled={atMaxZoom}
                 onClick={() => zoomByStep(1)}
@@ -461,7 +461,7 @@ export function ArtifactPanZoom({
                 type="button"
                 tone="muted"
                 size="sm"
-                className="pointer-events-auto cursor-pointer hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)]"
+                className="pointer-events-auto cursor-pointer rounded-[7px] transition-none hover:bg-[var(--goose-surface-hover)] hover:text-foreground active:bg-[var(--goose-surface-active)]"
                 aria-label="适配窗口"
                 disabled={atFitZoom}
                 onClick={() => fitToViewport()}

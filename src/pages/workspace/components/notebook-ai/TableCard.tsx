@@ -2,8 +2,15 @@
  * showTable 工具的输出渲染卡片
  */
 import type { RefObject } from "react";
+import { Table2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { EditorRef } from "@/components/editor/core/Editor";
 import { ArtifactActions } from "./ArtifactActions";
+import {
+  AI_ARTIFACT_CARD_CLASS,
+  AI_ARTIFACT_HEADER_CLASS,
+  AI_ICON_WELL_SM_CLASS,
+} from "./clayStyles";
 import {
   createTableArtifactBlocks,
   insertArtifactBlocks,
@@ -50,9 +57,26 @@ export function TableCard({ title, columns, rows, editorRef }: TableCardProps) {
   const markdown = tableToMarkdown(columns, rows);
 
   return (
-    <div className="notebook-ai-canvas-card notebook-ai-canvas-card--scroll my-2 min-w-0 max-w-full">
-      <div className="notebook-ai-canvas-card-header">
-        <div className="notebook-ai-canvas-card-title">{title?.trim() || "表格"}</div>
+    <div
+      className={cn(
+        "notebook-ai-canvas-card notebook-ai-canvas-card--scroll my-2 min-w-0 max-w-full",
+        AI_ARTIFACT_CARD_CLASS,
+      )}
+    >
+      <div
+        className={cn(
+          "notebook-ai-canvas-card-header",
+          AI_ARTIFACT_HEADER_CLASS,
+        )}
+      >
+        <div className="flex min-w-0 items-center gap-2">
+          <span className={AI_ICON_WELL_SM_CLASS} aria-hidden="true">
+            <Table2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+          </span>
+          <div className="notebook-ai-canvas-card-title">
+            {title?.trim() || "表格"}
+          </div>
+        </div>
         {markdown ? (
           <ArtifactActions
             copySource={markdown}
@@ -74,7 +98,7 @@ export function TableCard({ title, columns, rows, editorRef }: TableCardProps) {
         ) : null}
       </div>
       {/* 单层横向滚动：wrapper 直接 overflow-x:auto（无外 hidden + 内 auto） */}
-      <div className="notebook-ai-canvas-card-scroll">
+      <div className="notebook-ai-canvas-card-scroll !rounded-b-[13px] bg-[hsl(var(--goose-editor-bg))]">
         <table>
           <thead>
             <tr>

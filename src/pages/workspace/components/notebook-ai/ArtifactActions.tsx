@@ -19,6 +19,7 @@ import {
 import { getEditorPlatform } from "@/components/editor/platform/context";
 import { shell } from "@/lib/utools/shell";
 import type { ArtifactInsertResult } from "./insertArtifact";
+import { AI_ICON_BTN_CLASS } from "./clayStyles";
 
 interface ArtifactActionsProps {
   /** 复制源码（Mermaid DSL / SVG 文本等） */
@@ -80,8 +81,7 @@ async function copyImagePayload(payload: string | Blob) {
   toast.success("已复制到剪贴板");
 }
 
-const iconBtnClass =
-  "h-7 w-7 cursor-pointer rounded-[7px] text-muted-foreground hover:bg-[var(--goose-icon-chip-on-selected)] hover:text-[var(--goose-interactive-selected-fg)] dark:hover:bg-[var(--goose-interactive-hover)]";
+const iconBtnClass = AI_ICON_BTN_CLASS;
 
 export function ArtifactActions({
   copySource,
@@ -273,7 +273,7 @@ export function ArtifactActions({
             type="button"
             variant="ghost"
             size="sm"
-            className="notebook-ai-canvas-card-download h-7 gap-1 rounded-[7px] px-2 text-xs text-muted-foreground hover:bg-[var(--goose-icon-chip-on-selected)] hover:text-[var(--goose-interactive-selected-fg)]"
+            className="notebook-ai-canvas-card-download h-7 gap-1 rounded-[8px] px-2 text-xs text-muted-foreground transition-none hover:bg-[var(--goose-surface-hover)] hover:text-foreground active:bg-[var(--goose-surface-active)]"
             aria-label="下载图片"
             disabled={downloadingImage}
             onClick={() => {
@@ -306,7 +306,7 @@ export function ArtifactActions({
             type="button"
             variant="ghost"
             size="sm"
-            className="notebook-ai-canvas-card-download h-7 gap-1 rounded-[7px] px-2 text-xs text-muted-foreground hover:bg-[var(--goose-icon-chip-on-selected)] hover:text-[var(--goose-interactive-selected-fg)]"
+            className="notebook-ai-canvas-card-download h-7 gap-1 rounded-[8px] px-2 text-xs text-muted-foreground transition-none hover:bg-[var(--goose-surface-hover)] hover:text-foreground active:bg-[var(--goose-surface-active)]"
             aria-label="下载"
             onClick={() =>
               void downloadText(downloadSource!, filename, mimeType)

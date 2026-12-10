@@ -1,10 +1,17 @@
 import { useCallback, useEffect, useState, type RefObject } from "react";
+import { GitBranch } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { EditorRef } from "@/components/editor/core/Editor";
 import { renderMermaidSvgForExport } from "@/lib/imageExport/mermaid";
 import { sanitizeRenderedSvg } from "@/lib/notebook-ai/svgSanitizer";
 import { svgMarkupToPngBlob } from "@/lib/imageExport/svgToPng";
 import { ArtifactActions } from "./ArtifactActions";
 import { ArtifactPanZoom } from "./ArtifactPanZoom";
+import {
+  AI_ARTIFACT_CARD_CLASS,
+  AI_ARTIFACT_HEADER_CLASS,
+  AI_ICON_WELL_SM_CLASS,
+} from "./clayStyles";
 import { createMermaidArtifactBlocks, insertArtifactBlocks } from "./insertArtifact";
 import { useSettings } from "@/stores/useSettings";
 import { useResolvedTheme } from "@/hooks/useResolvedTheme";
@@ -52,9 +59,26 @@ export function DiagramCard({ title, source, editorRef }: DiagramCardProps) {
   }, [resolvedTheme, source, svg]);
 
   return (
-    <div className="notebook-ai-canvas-card my-2 overflow-hidden">
-      <div className="notebook-ai-canvas-card-header">
-        <div className="notebook-ai-canvas-card-title">{title?.trim() || "图形"}</div>
+    <div
+      className={cn(
+        "notebook-ai-canvas-card my-2 overflow-hidden",
+        AI_ARTIFACT_CARD_CLASS,
+      )}
+    >
+      <div
+        className={cn(
+          "notebook-ai-canvas-card-header",
+          AI_ARTIFACT_HEADER_CLASS,
+        )}
+      >
+        <div className="flex min-w-0 items-center gap-2">
+          <span className={AI_ICON_WELL_SM_CLASS} aria-hidden="true">
+            <GitBranch className="h-3.5 w-3.5" strokeWidth={1.75} />
+          </span>
+          <div className="notebook-ai-canvas-card-title">
+            {title?.trim() || "图形"}
+          </div>
+        </div>
         <ArtifactActions
           copySource={source}
           onCopyImage={async () => capturePng()}
@@ -81,7 +105,11 @@ export function DiagramCard({ title, source, editorRef }: DiagramCardProps) {
         />
       </div>
       {svg ? (
-        <ArtifactPanZoom contentKey={`${resolvedTheme}:${source}`} minHeight={280}>
+        <ArtifactPanZoom
+          contentKey={`${resolvedTheme}:${source}`}
+          minHeight={280}
+          className="bg-[hsl(var(--goose-editor-bg))]"
+        >
           <div
             aria-hidden="true"
             className="notebook-ai-artifact-svg"
@@ -91,11 +119,11 @@ export function DiagramCard({ title, source, editorRef }: DiagramCardProps) {
           />
         </ArtifactPanZoom>
       ) : failed ? (
-        <div className="flex min-h-[180px] items-center justify-center px-3 py-4 text-xs text-muted-foreground">
+        <div className="flex min-h-[180px] items-center justify-center bg-[hsl(var(--goose-editor-bg))] px-3 py-4 text-xs text-muted-foreground">
           图形生成失败
         </div>
       ) : (
-        <div className="flex min-h-[180px] items-center justify-center px-3 py-4 text-xs text-muted-foreground">
+        <div className="flex min-h-[180px] items-center justify-center bg-[hsl(var(--goose-editor-bg))] px-3 py-4 text-xs text-muted-foreground">
           正在生成图形
         </div>
       )}

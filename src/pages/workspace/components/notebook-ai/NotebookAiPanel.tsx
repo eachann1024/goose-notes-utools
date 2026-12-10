@@ -83,6 +83,15 @@ import {
   dismissAiFloatingLayers,
   setAiPanelSurface,
 } from "./aiPanelSurface";
+import { AiGradientIcon } from "@/components/ui/ai-gradient-icon";
+import {
+  AI_ICON_BTN_CLASS,
+  AI_ICON_WELL_LG_CLASS,
+  AI_ICON_WELL_MD_CLASS,
+  AI_MENU_ITEM_CLASS,
+  AI_MENU_ITEM_SELECTED_CLASS,
+  AI_POPOVER_SURFACE_CLASS,
+} from "./clayStyles";
 
 interface NotebookAiPanelProps {
   notebookId: string;
@@ -389,8 +398,7 @@ function NotebookAiPanelContent({
 
   // 会话标题只在历史列表展示；全屏时工具栏上移到 PageHeader 右上角（顶替 PageMenu）
   const headerToolbar = useMemo(() => {
-    const iconBtn =
-      "flex h-7 w-7 items-center justify-center rounded-[7px] text-muted-foreground transition-colors hover:bg-[var(--goose-icon-chip-on-selected)] hover:text-[var(--goose-interactive-selected-fg)] dark:hover:bg-[var(--goose-interactive-hover)] disabled:pointer-events-none disabled:opacity-50 data-[state=open]:bg-[var(--goose-icon-chip-on-selected)] dark:data-[state=open]:bg-[var(--goose-interactive-hover)] data-[state=open]:text-[var(--goose-interactive-selected-fg)]";
+    const iconBtn = AI_ICON_BTN_CLASS;
     return (
       <div
         className="flex items-center gap-0.5"
@@ -419,21 +427,31 @@ function NotebookAiPanelContent({
               <MoreHorizontal className="h-4 w-4" strokeWidth={1.75} />
             </button>
           </PopoverTrigger>
-          <PopoverContent align="end" sideOffset={6} className="w-56">
+          <PopoverContent
+            align="end"
+            sideOffset={6}
+            className={cn("w-52 p-1.5", AI_POPOVER_SURFACE_CLASS)}
+          >
             <Popover>
               <PopoverTrigger asChild>
                 <button
                   type="button"
-                  className="flex w-full items-center gap-2 rounded-[10px] px-2 py-1.5 text-sm hover:bg-[var(--goose-interactive-selected)]"
+                  className={cn(
+                    AI_MENU_ITEM_CLASS,
+                    "data-[state=open]:bg-[var(--goose-interactive-selected)] data-[state=open]:text-[var(--goose-interactive-selected-fg)]",
+                  )}
                 >
-                  <HistoryIcon className="h-4 w-4" strokeWidth={1.75} />
+                  <HistoryIcon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
                   <span>历史会话</span>
                 </button>
               </PopoverTrigger>
               <PopoverContent
                 side="right"
                 align="start"
-                className="w-72 max-w-72 overflow-hidden p-0"
+                className={cn(
+                  "w-72 max-w-72 overflow-hidden p-0",
+                  AI_POPOVER_SURFACE_CLASS,
+                )}
               >
                 <ConversationHistoryList
                   notebookId={notebookId}
@@ -445,30 +463,38 @@ function NotebookAiPanelContent({
 
             {onLayoutModeChange ? (
               <>
-                <div role="separator" className="my-1 h-px bg-border" />
-                <div className="px-2 py-1.5 text-xs text-muted-foreground">
-                  打开方式
+                <div
+                  role="separator"
+                  className="my-1.5 h-px bg-[var(--goose-divider-subtle)]"
+                />
+                <div className="space-y-0.5">
+                  <PopoverAction
+                    onSelect={() => onLayoutModeChange("side-panel")}
+                    className={cn(
+                      "gap-2",
+                      !layoutIsFullscreen && AI_MENU_ITEM_SELECTED_CLASS,
+                    )}
+                  >
+                    <PanelRight className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                    <span className="flex-1">侧栏并排</span>
+                    {!layoutIsFullscreen ? (
+                      <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+                    ) : null}
+                  </PopoverAction>
+                  <PopoverAction
+                    onSelect={() => onLayoutModeChange("fullscreen")}
+                    className={cn(
+                      "gap-2",
+                      layoutIsFullscreen && AI_MENU_ITEM_SELECTED_CLASS,
+                    )}
+                  >
+                    <AppWindow className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                    <span className="flex-1">全屏</span>
+                    {layoutIsFullscreen ? (
+                      <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+                    ) : null}
+                  </PopoverAction>
                 </div>
-                <PopoverAction
-                  onSelect={() => onLayoutModeChange("side-panel")}
-                  className="gap-2"
-                >
-                  <PanelRight className="h-4 w-4" strokeWidth={1.75} />
-                  <span className="flex-1">侧栏并排</span>
-                  {!layoutIsFullscreen ? (
-                    <Check className="h-3.5 w-3.5" strokeWidth={2} />
-                  ) : null}
-                </PopoverAction>
-                <PopoverAction
-                  onSelect={() => onLayoutModeChange("fullscreen")}
-                  className="gap-2"
-                >
-                  <AppWindow className="h-4 w-4" strokeWidth={1.75} />
-                  <span className="flex-1">全屏</span>
-                  {layoutIsFullscreen ? (
-                    <Check className="h-3.5 w-3.5" strokeWidth={2} />
-                  ) : null}
-                </PopoverAction>
               </>
             ) : null}
           </PopoverContent>
@@ -543,7 +569,21 @@ function NotebookAiPanelContent({
         )}
       >
         {!isFullscreen ? (
-          <header className="notebook-ai-panel-header flex h-12 shrink-0 items-center gap-2 rounded-[12px] bg-[hsl(var(--goose-editor-bg))] px-2.5">
+          <header className="notebook-ai-panel-header flex h-12 shrink-0 items-center gap-2 rounded-[14px] border border-[var(--goose-clay-card-border)] bg-[hsl(var(--goose-editor-bg))] px-2.5">
+            <span
+              className={cn(
+                AI_ICON_WELL_MD_CLASS,
+                isBusy
+                  ? "border-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)]"
+                  : "text-foreground",
+              )}
+              aria-hidden="true"
+            >
+              <AiGradientIcon
+                className="h-3.5 w-3.5"
+                state={isBusy ? "running" : "idle"}
+              />
+            </span>
             <ConversationTitle
               summary={conversationSummary}
               muted={isEmptyConversationSummary(conversationSummary)}
@@ -554,18 +594,18 @@ function NotebookAiPanelContent({
 
         <div
           className={cn(
-            "notebook-ai-zoom-slot rounded-[12px] bg-[hsl(var(--goose-editor-bg))]",
+            "notebook-ai-zoom-slot rounded-[14px] border border-[var(--goose-clay-card-border)] bg-[hsl(var(--goose-editor-bg))]",
             isFullscreen && "min-h-0 flex-1",
           )}
         >
           <div className="notebook-ai-zoom-surface">
             {!bodyReady ? null : unavailableReason ? (
               <div className="flex flex-1 items-center justify-center px-6 pb-[var(--ai-composer-float-pad,7.5rem)]">
-                <div className="flex max-w-[260px] flex-col items-center gap-3 text-center">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[var(--goose-interactive-hover)] text-muted-foreground">
+                <div className="flex max-w-[280px] flex-col items-center gap-3 rounded-[14px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] px-6 py-6 text-center">
+                  <div className={AI_ICON_WELL_LG_CLASS}>
                     <CircleAlert className="h-5 w-5" strokeWidth={1.75} />
                   </div>
-                  <p className="text-sm font-medium text-foreground">
+                  <p className="text-sm font-semibold text-foreground">
                     AI 暂不可用
                   </p>
                   <p className="text-xs leading-relaxed text-muted-foreground">
@@ -596,7 +636,7 @@ function NotebookAiPanelContent({
             >
               <div
                 className={cn(
-                  "flex items-start gap-2 rounded-[10px] border border-[var(--goose-color-danger-focus)] bg-[var(--goose-color-danger-subtle-bg)] px-3 py-2.5 text-xs",
+                  "flex items-start gap-2.5 rounded-[12px] border border-[var(--goose-color-danger-focus)] bg-[var(--goose-color-danger-subtle-bg)] px-3.5 py-2.5 text-xs",
                   isFullscreen && "mx-auto max-w-[720px]",
                 )}
                 role="alert"
@@ -616,7 +656,7 @@ function NotebookAiPanelContent({
                 <button
                   type="button"
                   onClick={() => clearError()}
-                  className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] text-[var(--goose-color-danger-focus)] outline-none transition-colors hover:bg-[var(--goose-color-danger-subtle-bg)]"
+                  className="mt-0.5 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[7px] text-[var(--goose-color-danger-focus)] outline-none transition-none hover:bg-[var(--goose-surface-hover)]"
                   aria-label="关闭错误提示"
                 >
                   <X className="h-3.5 w-3.5" strokeWidth={1.75} />

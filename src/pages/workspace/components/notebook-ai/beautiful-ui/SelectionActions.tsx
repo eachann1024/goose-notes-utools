@@ -12,7 +12,10 @@ export function SelectionActions({
 }) {
   return (
     <div
-      className={cn("bui-select-actions", className)}
+      className={cn(
+        "bui-select-actions !border !border-[var(--goose-menu-ring)] !bg-[var(--goose-icon-well-bg)] !shadow-[var(--goose-clay-card-hover-shadow)]",
+        className,
+      )}
       data-busy={busy ? "true" : undefined}
     >
       {children}
