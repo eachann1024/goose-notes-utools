@@ -19,15 +19,7 @@ body,
   min-height: 100%;
   width: 100vw;
   overflow: hidden;
-  box-shadow:
-    inset 0 0 0 1px var(--goose-menu-ring),
-    inset 0 1px 0 rgba(255, 255, 255, 0.72);
-}
-
-.dark .quicknote-root {
-  box-shadow:
-    inset 0 0 0 1px var(--goose-menu-ring),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px var(--goose-menu-ring);
 }
 
 /* 固定标题栏：占布局高度，常驻可见；空白区拖窗，正文不再被把手/覆层误拖。 */
@@ -36,7 +28,7 @@ body,
   z-index: 20;
   flex: 0 0 auto;
   width: 100%;
-  height: 32px;
+  height: 38px;
 }
 
 /* 当前便签名常驻左侧，同时作为改名入口。 */
@@ -44,21 +36,31 @@ body,
   display: flex;
   align-items: center;
   flex: 0 1 auto;
-  max-width: min(92px, calc(50vw - 68px));
-  height: 22px;
+  gap: 6px;
+  max-width: min(96px, calc(50vw - 78px));
+  height: 24px;
   margin: 0;
-  padding: 0 7px;
+  padding: 0 8px;
   overflow: hidden;
-  border: 1px solid transparent;
-  border-radius: 6px;
+  border: 0;
+  border-radius: 7px;
   background: transparent;
-  color: hsl(var(--foreground));
+  color: hsl(var(--muted-foreground));
   font-size: 12px;
   font-weight: 500;
   line-height: 1;
   text-overflow: ellipsis;
   white-space: nowrap;
   transition: none;
+}
+
+.quicknote-slot-name-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--goose-interactive-selected-fg);
+  opacity: 0.85;
+  flex: 0 0 auto;
 }
 
 .quicknote-slot-name-display:hover {
@@ -68,15 +70,18 @@ body,
 
 .quicknote-slot-name-display:active {
   background: var(--goose-surface-active);
+  color: hsl(var(--foreground));
 }
 
 .quicknote-slot-name-display:focus-visible {
   outline: none;
+  color: hsl(var(--foreground));
   box-shadow: 0 0 0 2px var(--goose-accent-focus);
 }
 
 .quicknote-slot-name-text {
   display: block;
+  min-width: 0;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -87,20 +92,20 @@ body,
   position: absolute;
   z-index: 22;
   box-sizing: border-box;
-  top: 4px;
-  left: 6px;
-  width: calc(100% - 12px);
-  height: 24px;
+  top: 6px;
+  left: 10px;
+  width: calc(100% - 20px);
+  height: 26px;
   margin: 0;
-  padding: 0 8px;
+  padding: 0 10px;
   border: 1px solid var(--goose-accent-focus);
-  border-radius: 7px;
+  border-radius: 8px;
   outline: none;
-  background: var(--goose-icon-well-bg);
+  background: var(--goose-clay-card-bg);
   color: hsl(var(--foreground));
   font-size: 12px;
   font-weight: 500;
-  line-height: 22px;
+  line-height: 24px;
   box-shadow: var(--goose-icon-well-shadow);
   pointer-events: auto;
   -webkit-app-region: no-drag;
@@ -112,13 +117,13 @@ body,
   display: flex;
   align-items: center;
   height: 100%;
-  padding: 0 8px;
+  padding: 0 12px;
   -webkit-user-select: none;
   user-select: none;
   -webkit-app-region: drag;
   app-region: drag;
   background: hsl(var(--goose-editor-bg));
-  border-bottom: 1px solid var(--goose-divider-subtle);
+  border-bottom: 0;
 }
 
 .quicknote-titlebar :is(button, input, textarea, select, a, [role="button"]) {
@@ -153,12 +158,12 @@ body,
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   margin: 0;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 7px;
   background: transparent;
   color: hsl(var(--muted-foreground));
   transition: none;
@@ -205,7 +210,8 @@ body,
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 112px;
+  width: auto;
+  min-width: 118px;
   height: 24px;
   transform: translate(-50%, -50%);
   pointer-events: none;
@@ -230,6 +236,7 @@ body,
 
 /* 标题栏已占布局高度；正文从剩余区域顶部开始。 */
 .quicknote-editor-surface {
+  --goose-active-line-bg: transparent;
   box-sizing: border-box;
   height: 100%;
   min-height: 100%;
@@ -259,7 +266,8 @@ body,
    (该 56px 是主窗为 side menu 预留的 gutter)——小窗内层仍带 workspace-editor-surface
    全宽容器，故选择器要叠到同级或更高特异度才生效。 */
 .quicknote-editor-surface .workspace-editor-surface.max-w-none .bn-editor {
-  padding-inline: 8px;
+  padding-inline: 16px;
+  padding-top: 4px;
 }
 
 .quicknote-toaster[data-sonner-toaster] {
@@ -330,34 +338,27 @@ body,
   background: rgba(212, 212, 212, 0.38);
 }
 
-/* 说明层受 Radix 计算出的可用高度约束。标题和改名入口固定，正文在矮窗中滚动。 */
+/* 说明层受 Radix 计算出的可用高度约束；紧凑速查卡片，在矮窗中自动纵向滚动。 */
 .quicknote-help-popover {
   display: flex;
   max-height: var(--goose-popover-available-height);
   flex-direction: column;
-  gap: 10px;
-  overflow: hidden;
+  gap: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border-color: var(--goose-menu-ring);
-  line-height: 1.55;
+  line-height: 1.45;
   -webkit-app-region: no-drag;
   app-region: no-drag;
 }
 
-.quicknote-help-heading {
-  flex: 0 0 auto;
-}
-
-.quicknote-help-heading p {
-  margin: 2px 0 0;
-  color: hsl(var(--muted-foreground));
-}
-
 .quicknote-help-rename {
   flex: 0 0 auto;
-  padding: 8px 10px;
+  padding: 6px 8px;
   border: 1px solid var(--goose-clay-card-border);
   border-radius: 10px;
   background: var(--goose-clay-card-bg);
+  cursor: pointer;
   transition: none;
 }
 
@@ -380,10 +381,10 @@ body,
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border: 1px solid var(--goose-icon-well-border);
-  border-radius: 6px;
+  border-radius: 7px;
   background: var(--goose-icon-well-bg);
   color: hsl(var(--muted-foreground));
   box-shadow: var(--goose-icon-well-shadow);
@@ -393,39 +394,41 @@ body,
   color: hsl(var(--foreground));
 }
 
-.quicknote-help-list {
-  min-height: 0;
-  margin: 0;
-  padding: 0 4px 0 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  list-style: none;
+.quicknote-help-shortcuts {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 5px;
+  padding: 2px 2px;
 }
 
-.quicknote-help-list li + li {
-  margin-top: 7px;
+.quicknote-help-shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 22px;
+  color: hsl(var(--muted-foreground));
+  font-size: 12px;
+  line-height: 1.3;
 }
 
-.quicknote-help-list::-webkit-scrollbar {
-  width: 6px;
-}
-
-.quicknote-help-list::-webkit-scrollbar-thumb {
-  border-radius: 3px;
-  background: rgba(115, 115, 115, 0.28);
-}
-
-.quicknote-help-list::-webkit-scrollbar-thumb:hover {
-  background: rgba(82, 82, 82, 0.45);
-}
-
-.dark .quicknote-help-list::-webkit-scrollbar-thumb {
-  background: rgba(212, 212, 212, 0.22);
-}
-
-.dark .quicknote-help-list::-webkit-scrollbar-thumb:hover {
-  background: rgba(212, 212, 212, 0.38);
+.quicknote-help-kbd {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--goose-clay-card-border);
+  border-radius: 6px;
+  background: var(--goose-clay-card-bg);
+  color: hsl(var(--foreground));
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .quicknote-help-store {
@@ -433,22 +436,48 @@ body,
   margin: 0;
   padding-top: 8px;
   border-top: 1px solid var(--goose-divider-subtle);
-  color: hsl(var(--muted-foreground));
 }
 
-.quicknote-help-store-link {
-  color: var(--goose-accent-link);
-  font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  background: none;
+.quicknote-help-store-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  padding: 0 6px;
   border: 0;
-  padding: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--goose-interactive-selected-fg);
+  font-size: 12px;
   cursor: pointer;
+  transition: none;
 }
 
-.quicknote-help-store-link:hover {
-  color: var(--goose-accent-link-hover);
+.quicknote-help-store-btn:hover {
+  background: var(--goose-surface-hover);
+}
+
+.quicknote-help-store-btn:active {
+  background: var(--goose-surface-active);
+}
+
+.quicknote-help-store-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--goose-accent-focus);
+}
+
+.quicknote-help-store-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--goose-interactive-selected);
+  color: var(--goose-interactive-selected-fg);
 }
 
 /* 选中文字后的格式栏属于速记小窗：横向铺满并吸附窗口底边，不做悬浮胶囊。 */
@@ -539,20 +568,19 @@ body,
 }
 
 /* ── 1–5 便签切换器 ─────────────────────────────────────────────
- * 顶栏显示时绝对居中；软陶胶囊底座，当前槽位跟随强调色高亮，悬停暖灰即时反馈。
+ * 顶栏显示时绝对居中；无框微刻度排布，当前槽位跟随强调色高亮，悬停暖灰即时反馈。
  */
 .quicknote-slot-switcher {
   position: relative;
   display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1px;
-  width: 110px;
+  justify-content: center;
+  gap: 2px;
+  width: auto;
   height: 24px;
-  padding: 2px;
-  border: 1px solid var(--goose-clay-card-border);
-  border-radius: 999px;
-  background: var(--goose-clay-card-bg);
+  padding: 0;
+  border: 0;
+  background: transparent;
   box-shadow: none;
   -webkit-app-region: no-drag;
   app-region: no-drag;
@@ -564,16 +592,16 @@ body,
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  width: 20px;
-  height: 18px;
+  width: 22px;
+  height: 24px;
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: 7px;
   background: transparent;
   color: hsl(var(--muted-foreground));
-  font-size: 10px;
-  font-weight: 500;
+  font-size: 11.5px;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
   line-height: 1;
@@ -605,8 +633,28 @@ html.quicknote-slot-scrubbing * {
   text-align: center;
 }
 
+.quicknote-slot-dot {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--goose-interactive-selected-fg);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.quicknote-slot-btn:not([data-active="true"]):not([data-occupied="true"]) {
+  color: hsl(var(--muted-foreground));
+  opacity: 0.6;
+  font-weight: 400;
+}
+
 .quicknote-slot-btn[data-occupied="true"]:not([data-active="true"]) {
   color: hsl(var(--foreground));
+  font-weight: 500;
 }
 
 /* 当前项：跟随 8 种强调色与明暗模式。 */
@@ -614,20 +662,24 @@ html.quicknote-slot-scrubbing * {
   color: var(--goose-interactive-selected-fg);
   background: var(--goose-interactive-selected);
   font-weight: 600;
-  box-shadow: inset 0 0 0 1px var(--goose-interactive-selected-border);
+  box-shadow: none;
 }
 
 .quicknote-slot-btn:not([data-active="true"]):hover {
   color: hsl(var(--foreground));
   background: var(--goose-surface-hover);
+  opacity: 1;
 }
 
 .quicknote-slot-btn:not([data-active="true"]):active {
+  color: hsl(var(--foreground));
   background: var(--goose-surface-active);
+  opacity: 1;
 }
 
 .quicknote-slot-btn:focus-visible {
   outline: none;
+  opacity: 1;
   color: var(--goose-interactive-selected-fg);
   box-shadow:
     0 0 0 2px hsl(var(--goose-editor-bg)),

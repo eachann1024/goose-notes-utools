@@ -7,7 +7,14 @@ import {
   type CSSProperties,
 } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { CircleAlert, Save, X, Pencil } from "lucide-react";
+import {
+  ArrowDownToLine,
+  ArrowUpRight,
+  CircleHelp,
+  Pencil,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 import {
   useQuickNote,
@@ -163,12 +170,8 @@ export function QuickNoteApp() {
       switchSlots: formatShortcut("Mod+1–5", platform),
       alternateSwitchSlots:
         platform === "windows" ? formatShortcut("Alt+1–5", platform) : null,
-      zoomIn: formatShortcut("Mod+Plus", platform),
-      zoomOut: formatShortcut("Mod+-", platform),
-      zoomReset: formatShortcut("Mod+0", platform),
-      undo: formatShortcut("Mod+Z", platform),
-      redo: formatShortcut("Mod+Shift+Z", platform),
-      alternateRedo: formatShortcut("Mod+Y", platform),
+      zoom: `${formatShortcut("Mod+Plus", platform)} / -`,
+      close: formatShortcut("Esc", platform),
       saveToNotes: formatShortcut("Mod+S", platform),
     };
   }, []);
@@ -683,6 +686,7 @@ export function QuickNoteApp() {
             style={{ WebkitAppRegion: "no-drag" } as CSSProperties}
             onClick={() => startRename(activeSlot)}
           >
+            <span className="quicknote-slot-name-dot" aria-hidden="true" />
             <span
               key={`${displaySlot}-${displaySlotName}`}
               className="quicknote-slot-name-text"
@@ -721,7 +725,10 @@ export function QuickNoteApp() {
                     aria-busy={savingToNotes}
                     onClick={handleSaveToNotes}
                   >
-                    <Save className="h-3 w-3" />
+                    <ArrowDownToLine
+                      className="h-[13px] w-[13px]"
+                      strokeWidth={1.8}
+                    />
                   </button>
                 </TooltipTrigger>
                 <TooltipContent side="bottom">
@@ -739,7 +746,10 @@ export function QuickNoteApp() {
                       className="quicknote-titlebar-btn quicknote-titlebar-action-btn quicknote-help-trigger"
                       style={{ WebkitAppRegion: "no-drag" } as CSSProperties}
                     >
-                      <CircleAlert className="h-3 w-3" />
+                      <CircleHelp
+                        className="h-[13px] w-[13px]"
+                        strokeWidth={1.8}
+                      />
                     </button>
                   </PopoverTrigger>
                 </TooltipTrigger>
@@ -749,15 +759,9 @@ export function QuickNoteApp() {
                 align="end"
                 side="bottom"
                 collisionPadding={8}
-                className="quicknote-help-popover w-72 rounded-[14px] border-[var(--goose-menu-ring)] p-3 text-xs"
+                className="quicknote-help-popover w-[248px] rounded-[14px] border-[var(--goose-menu-ring)] p-2.5 text-xs"
                 onCloseAutoFocus={(event) => event.preventDefault()}
               >
-                <div className="quicknote-help-heading">
-                  <div className="text-[13px] font-semibold text-foreground">
-                    速记便签
-                  </div>
-                  <p>独立草稿便签，不会自动进入笔记本。</p>
-                </div>
                 <button
                   type="button"
                   className="quicknote-help-rename flex w-full items-center gap-2 text-left text-xs text-foreground"
@@ -767,55 +771,70 @@ export function QuickNoteApp() {
                     <Pencil className="h-3 w-3 shrink-0" />
                   </span>
                   <span className="min-w-0 flex-1 truncate font-medium">
-                    重命名当前便签
+                    重命名便签
                   </span>
-                  <span className="max-w-24 truncate text-muted-foreground">
+                  <span className="max-w-20 truncate text-[11px] text-muted-foreground">
                     {getQuickNoteSlotName(activeSlot, slotNames)}
                   </span>
                 </button>
-                <ul className="quicknote-help-list text-xs text-muted-foreground">
+                <div className="quicknote-help-shortcuts">
+                  <div
+                    className="quicknote-help-shortcut-row"
+                    title={
+                      helpShortcuts.alternateSwitchSlots
+                        ? `也可按 ${helpShortcuts.alternateSwitchSlots}`
+                        : undefined
+                    }
+                  >
+                    <span>切换 / 拖动便签</span>
+                    <kbd className="quicknote-help-kbd">
+                      {helpShortcuts.switchSlots}
+                    </kbd>
+                  </div>
                   {canSaveToNotes ? (
-                    <li>
-                      <b className="font-medium text-foreground">存到笔记</b>
-                      ：点右上角或按 {helpShortcuts.saveToNotes}
-                      ，写入鹅的笔记后清空当前便签。
-                    </li>
+                    <div className="quicknote-help-shortcut-row">
+                      <span>存入主笔记</span>
+                      <kbd className="quicknote-help-kbd">
+                        {helpShortcuts.saveToNotes}
+                      </kbd>
+                    </div>
                   ) : null}
-                  <li>
-                    <b className="font-medium text-foreground">切换</b>
-                    ：顶部 1–5 是五个独立便签，点击或拖动切换；也可按{" "}
-                    {helpShortcuts.switchSlots}
-                    {helpShortcuts.alternateSwitchSlots
-                      ? ` 或 ${helpShortcuts.alternateSwitchSlots}`
-                      : ""}
-                    。
-                  </li>
-                  <li>
-                    <b className="font-medium text-foreground">编辑</b>：
-                    {helpShortcuts.zoomIn} / {helpShortcuts.zoomOut} 缩放，
-                    {helpShortcuts.zoomReset} 复位；{helpShortcuts.undo} 撤销，
-                    {helpShortcuts.redo} 或 {helpShortcuts.alternateRedo} 重做。
-                  </li>
-                  <li>
-                    <b className="font-medium text-foreground">收起</b>
-                    ：小窗始终置顶；按{" "}
-                    {formatShortcut("Esc", getPlatformKind())} 或点右上角
-                    <X className="mx-0.5 inline h-3 w-3 align-text-bottom" />
-                    收起，草稿与窗口位置会自动保留。
-                  </li>
-                </ul>
+                  <div className="quicknote-help-shortcut-row">
+                    <span>缩放字号</span>
+                    <kbd className="quicknote-help-kbd">{helpShortcuts.zoom}</kbd>
+                  </div>
+                  <div className="quicknote-help-shortcut-row">
+                    <span>收起并保留草稿</span>
+                    <kbd className="quicknote-help-kbd">
+                      {helpShortcuts.close}
+                    </kbd>
+                  </div>
+                </div>
                 {showStoreHint ? (
-                  <p className="quicknote-help-store">
-                    本应用为鹅的笔记编外插件，感兴趣可以移步「
+                  <div className="quicknote-help-store">
                     <button
                       type="button"
-                      className="quicknote-help-store-link"
+                      className="quicknote-help-store-btn"
                       onClick={() => openExternalUrl(GOOSE_NOTE_STORE_URL)}
                     >
-                      鹅的笔记 完整版
+                      <span
+                        className="quicknote-help-store-badge"
+                        aria-hidden="true"
+                      >
+                        <Sparkles
+                          className="h-[11px] w-[11px]"
+                          strokeWidth={2}
+                        />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-left font-medium">
+                        鹅的笔记 完整版
+                      </span>
+                      <ArrowUpRight
+                        className="h-[13px] w-[13px] shrink-0"
+                        strokeWidth={1.8}
+                      />
                     </button>
-                    」
-                  </p>
+                  </div>
                 ) : null}
               </PopoverContent>
             </Popover>
@@ -828,7 +847,7 @@ export function QuickNoteApp() {
                   style={{ WebkitAppRegion: "no-drag" } as CSSProperties}
                   onClick={() => persistPlacementThenClose()}
                 >
-                  <X className="h-3 w-3" />
+                  <X className="h-[13px] w-[13px]" strokeWidth={1.8} />
                 </button>
               </TooltipTrigger>
               <TooltipContent side="bottom">收起小窗</TooltipContent>
