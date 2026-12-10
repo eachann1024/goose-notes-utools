@@ -356,7 +356,7 @@ export function SettingsAppearance({
                     variant="ghost"
                     aria-label="跟随系统"
                     className={cn(
-                      "h-7 w-7 rounded-full transition-all duration-200",
+                    "h-7 w-7 rounded-full transition-colors duration-100",
                       theme === "system" &&
                         "bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)] shadow-sm",
                     )}
@@ -374,7 +374,7 @@ export function SettingsAppearance({
                     variant="ghost"
                     aria-label="浅色模式"
                     className={cn(
-                      "h-7 w-7 rounded-full transition-all duration-200",
+                    "h-7 w-7 rounded-full transition-colors duration-100",
                       theme === "light" &&
                         "bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)] shadow-sm",
                     )}
@@ -392,7 +392,7 @@ export function SettingsAppearance({
                     variant="ghost"
                     aria-label="深色模式"
                     className={cn(
-                      "h-7 w-7 rounded-full transition-all duration-200",
+                    "h-7 w-7 rounded-full transition-colors duration-100",
                       theme === "dark" &&
                         "bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)] shadow-sm",
                     )}
@@ -541,7 +541,7 @@ export function SettingsAppearance({
               size="sm"
               variant="ghost"
               className={cn(
-                "h-7 rounded-full px-3 text-xs transition-all duration-200",
+                "h-7 rounded-full px-3 text-xs transition-colors duration-100",
                 uiFontSize === "small" &&
                   "bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)] shadow-sm",
               )}
@@ -553,7 +553,7 @@ export function SettingsAppearance({
               size="sm"
               variant="ghost"
               className={cn(
-                "h-7 rounded-full px-3 text-xs transition-all duration-200",
+                "h-7 rounded-full px-3 text-xs transition-colors duration-100",
                 uiFontSize === "normal" &&
                   "bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)] shadow-sm",
               )}
@@ -638,7 +638,7 @@ export function SettingsAppearance({
               selected={displayedCodeStyle === t.value}
               onClick={() => setCodeStyle(t.value)}
               className={cn(
-                "flex items-center gap-3 rounded-[12px] border px-3 py-3 transition-all duration-200",
+                "flex items-center gap-3 rounded-[12px] border px-3 py-3 transition-colors duration-100",
                 displayedCodeStyle === t.value
                   ? "border-transparent bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)]"
                   : "border-transparent bg-[hsl(var(--goose-selected-bg)/0.48)] hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)] dark:bg-[hsl(var(--foreground)/0.08)]",

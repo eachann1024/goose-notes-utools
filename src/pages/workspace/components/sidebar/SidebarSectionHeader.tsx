@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 interface SidebarSectionHeaderProps {
   title: string;
   onSearch: () => void;
@@ -9,7 +11,7 @@ interface SidebarSectionHeaderProps {
   onSwitchToOutline: () => void;
 }
 
-export function SidebarSectionHeader({
+export const SidebarSectionHeader = memo(function SidebarSectionHeader({
   title,
   onSearch,
   onCreate,
@@ -31,7 +33,7 @@ export function SidebarSectionHeader({
           type="button"
           onClick={onSwitchToPages}
           className={cn(
-            "group/page-tab relative inline-flex h-6 min-w-[42px] items-center justify-center overflow-hidden rounded-md px-2 py-1 transition-colors duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]",
+            "group/page-tab relative inline-flex h-6 min-w-[42px] items-center justify-center overflow-hidden rounded-md px-2 py-1 transition-colors duration-100 ease-[cubic-bezier(0.16,1,0.3,1)]",
             view === "pages"
               ? "bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)]"
               : "text-muted-foreground hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)]",
@@ -41,7 +43,7 @@ export function SidebarSectionHeader({
         >
           <span
             className={cn(
-              "transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]",
+              "transition-[opacity,transform] duration-100 ease-[cubic-bezier(0.16,1,0.3,1)]",
               view === "pages" &&
                 "group-hover/page-tab:-translate-y-1 group-hover/page-tab:opacity-0 group-focus-visible/page-tab:-translate-y-1 group-focus-visible/page-tab:opacity-0",
             )}
@@ -51,7 +53,7 @@ export function SidebarSectionHeader({
           {view === "pages" && (
             <LucideIcons.ListCollapse
               aria-hidden="true"
-              className="absolute h-3.5 w-3.5 translate-y-1 opacity-0 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/page-tab:translate-y-0 group-hover/page-tab:opacity-100 group-focus-visible/page-tab:translate-y-0 group-focus-visible/page-tab:opacity-100"
+              className="absolute h-3.5 w-3.5 translate-y-1 opacity-0 transition-[opacity,transform] duration-100 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/page-tab:translate-y-0 group-hover/page-tab:opacity-100 group-focus-visible/page-tab:translate-y-0 group-focus-visible/page-tab:opacity-100"
             />
           )}
         </button>
@@ -132,4 +134,4 @@ export function SidebarSectionHeader({
       </TooltipProvider>
     </div>
   );
-}
+});

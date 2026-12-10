@@ -258,6 +258,7 @@ declare global {
   const currentLocalNotebookRoot: typeof import('./lib/currentLocalPagePath').currentLocalNotebookRoot
   const currentLocalPagePath: typeof import('./lib/currentLocalPagePath').currentLocalPagePath
   const decodeUnsupportedMarkdownForDisk: typeof import('./lib/markdown-raw-guard').decodeUnsupportedMarkdownForDisk
+  const deferredUToolsStorage: typeof import('./lib/storage').deferredUToolsStorage
   const deleteLocalMdSnapshot: typeof import('./lib/local-md-snapshot').deleteLocalMdSnapshot
   const deletePageWithUndo: typeof import('./lib/page-delete-actions').deletePageWithUndo
   const deleteWebdavBackup: typeof import('./lib/webdavSync').deleteWebdavBackup

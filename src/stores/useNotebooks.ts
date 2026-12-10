@@ -1,6 +1,6 @@
 import { createSelectorStore } from "@/stores/shared/createSelectorStore";
 import { persist, createJSONStorage } from "zustand/middleware";
-import { uToolsStorage } from "@/lib/storage";
+import { deferredUToolsStorage } from "@/lib/storage";
 import { removeLocalPageMetaByWorkspaceId } from "@/lib/storage/pageRepository";
 import { fs } from "@/lib/utools/fs";
 import { persistPageSnapshots } from "./pages/persistence";
@@ -490,7 +490,7 @@ export const useNotebooks = createSelectorStore<NotebooksState>()(
     {
       name: "goose-note-notebooks",
       version: 4,
-      storage: createJSONStorage(() => uToolsStorage),
+      storage: createJSONStorage(() => deferredUToolsStorage),
       partialize: (state) => ({
         notebooks: state.notebooks,
         activeNotebookId: state.activeNotebookId,

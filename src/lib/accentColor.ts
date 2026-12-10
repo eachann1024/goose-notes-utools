@@ -211,7 +211,7 @@ function writeAccentRuntimeTokens(
   const bg = tokens["--goose-inline-code-bg"];
   const fg = tokens["--goose-inline-code-fg"];
   const border = tokens["--goose-inline-code-border-hover"];
-  styleEl.textContent = `
+  const nextCss = `
 :root {
   --goose-inline-code-bg: ${bg} !important;
   --goose-inline-code-fg: ${fg} !important;
@@ -234,6 +234,9 @@ function writeAccentRuntimeTokens(
   color: ${fg} !important;
 }
 `.trim();
+  if (styleEl.textContent !== nextCss) {
+    styleEl.textContent = nextCss;
+  }
 }
 
 /**

@@ -1,4 +1,5 @@
 export {
+  deferredUToolsStorage,
   flushUToolsStorageWrites,
   getDbStorageItem,
   readDbStorageJSON,

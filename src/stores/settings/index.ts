@@ -1,6 +1,6 @@
 import { createSelectorStore } from "@/stores/shared/createSelectorStore";
 import { persist, createJSONStorage } from "zustand/middleware";
-import { uToolsStorage } from "@/lib/storage";
+import { deferredUToolsStorage } from "@/lib/storage";
 import { applyAccentColor, syncAccentColorCssVars } from "@/lib/accentColor";
 import { normalizeCardThemeId } from "@/lib/imageExport/themes";
 
@@ -92,9 +92,7 @@ function applyTheme(theme: Theme) {
   if (state) {
     applyCodeStyle(state.codeStyle);
     // 明暗切换后重刷 accent 运行时 token（含行内代码色）。
-    // apply 可重复调用；sync 则按当前 data-goose-accent 重写，两者等价于兜底。
     applyAccentColor(state.accentColor);
-    syncAccentColorCssVars();
   }
 }
 
@@ -149,7 +147,7 @@ export const useSettings = createSelectorStore<SettingsState>()(
       version: 3,
       migrate: (persistedState) =>
         migrateSettingsPersistedState(persistedState),
-      storage: createJSONStorage(() => uToolsStorage),
+      storage: createJSONStorage(() => deferredUToolsStorage),
       skipHydration: true,
       partialize: (state) => {
         const {

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { Toaster as Sonner, toast as sonnerToast } from "sonner";
 import type { ExternalToast } from "sonner";
 import { X } from "lucide-react";
@@ -21,13 +22,13 @@ const defaultToastClassNames = {
   title: "!text-foreground !opacity-100 !font-semibold",
   description: "!text-muted-foreground",
   actionButton:
-    "!bg-primary !text-primary-foreground hover:!brightness-95 !rounded-md !px-2.5 !h-7 !text-xs !font-semibold !border !border-[rgba(15,23,42,0.12)] transition-all duration-150",
+    "!bg-primary !text-primary-foreground hover:!brightness-95 !rounded-md !px-2.5 !h-7 !text-xs !font-semibold !border !border-[rgba(15,23,42,0.12)] transition-[background-color,filter,opacity] duration-100",
   cancelButton:
-    "!bg-muted !text-muted-foreground hover:!brightness-95 !rounded-md !px-2.5 !h-7 !text-xs !font-medium",
+    "!bg-muted !text-muted-foreground hover:!brightness-95 !rounded-md !px-2.5 !h-7 !text-xs !font-medium transition-[background-color,filter,opacity] duration-100",
   // 轻量关闭：无粗边框，默认细 X，hover 才淡底高亮
-  // hover 背景必须用 rgba，禁止 foreground/8 —— 旧内核会退化成实心黑圆
+  // 不加 !bg-transparent（@layer utilities !important 会压过 goose-toast.css 的 :hover 背景）
   closeButton:
-    "goose-toast-close !absolute !left-auto !right-1.5 !top-2 !transform-none !translate-x-0 !translate-y-0 !h-[22px] !w-[22px] !rounded-full !border-0 !bg-transparent !opacity-55 hover:!opacity-100 !text-muted-foreground hover:!text-foreground !transition-all !duration-150 !cursor-pointer !shadow-none",
+    "goose-toast-close !absolute !left-auto !right-1.5 !top-2 !transform-none !translate-x-0 !translate-y-0 !h-[22px] !w-[22px] !rounded-full !border-0 !opacity-55 hover:!opacity-100 !text-muted-foreground hover:!text-foreground !transition-[background-color,color,opacity] !duration-100 !cursor-pointer !shadow-none",
   error:
     "goose-toast-error !border-[rgba(200,25,46,0.18)] dark:!border-[rgba(255,109,125,0.18)]",
   success: "goose-toast-success",
@@ -68,78 +69,92 @@ const Toaster = ({
 }: ToasterProps) => {
   useEffect(() => {
     const handler = (e: PointerEvent) => {
+      if (e.button !== 0) return;
       const target = e.target as HTMLElement | null;
       const closeBtn = target?.closest?.(
         "[data-sonner-toast] [data-close-button]",
       ) as HTMLElement | null;
-      if (closeBtn) {
-        e.preventDefault();
-        closeBtn.click();
-      }
+      if (!closeBtn || closeBtn.dataset.gooseDismissed === "1") return;
+      closeBtn.dataset.gooseDismissed = "1";
+      e.preventDefault();
+      e.stopPropagation();
+      closeBtn.click();
     };
     document.addEventListener("pointerdown", handler, true);
     return () => document.removeEventListener("pointerdown", handler, true);
   }, []);
 
-  return (
-    <Sonner
-      theme="system"
-      position="top-right"
-      offset={22}
-      mobileOffset={22}
-      closeButton
-      swipeDirections={["left", "right", "top"]}
-      className={cn("toaster group goose-toaster z-[22000]", className)}
-      // 关闭 sonner 默认 richColors，错误视觉完全由全局 goose-toast-error 接管
-      richColors={false}
-      icons={{
-        ...icons,
-        close: <CloseToastIcon />,
-        error: <ErrorToastIcon />,
-      }}
-      toastOptions={{
-        duration: 2600,
-        ...toastOptions,
-        classNames: {
-          ...toastOptions?.classNames,
-          toast: cn(
-            defaultToastClassNames.toast,
-            toastOptions?.classNames?.toast,
-          ),
-          title: cn(
-            defaultToastClassNames.title,
-            toastOptions?.classNames?.title,
-          ),
-          description: cn(
-            defaultToastClassNames.description,
-            toastOptions?.classNames?.description,
-          ),
-          actionButton: cn(
-            defaultToastClassNames.actionButton,
-            toastOptions?.classNames?.actionButton,
-          ),
-          cancelButton: cn(
-            defaultToastClassNames.cancelButton,
-            toastOptions?.classNames?.cancelButton,
-          ),
-          closeButton: cn(
-            defaultToastClassNames.closeButton,
-            toastOptions?.classNames?.closeButton,
-          ),
-          error: cn(
-            defaultToastClassNames.error,
-            toastOptions?.classNames?.error,
-          ),
-          success: cn(
-            defaultToastClassNames.success,
-            toastOptions?.classNames?.success,
-          ),
-          icon: cn(defaultToastClassNames.icon, toastOptions?.classNames?.icon),
-        },
-      }}
-      {...props}
-    />
+  const toasterNode = (
+    // 挂在 body 顶层并标 data-react-aria-top-layer：Dialog/Modal 打开时 React Aria
+    // 会给 #root 设 inert，若 Toaster 留在 #root 内，toast 关闭/操作按钮会被整树锁死。
+    <div
+      data-react-aria-top-layer=""
+      className="fixed left-0 top-0 z-[22000] h-0 w-0 overflow-visible"
+    >
+      <Sonner
+        theme="system"
+        position="top-right"
+        offset={22}
+        mobileOffset={22}
+        closeButton
+        swipeDirections={["left", "right", "top"]}
+        className={cn("toaster group goose-toaster z-[22000]", className)}
+        // 关闭 sonner 默认 richColors，错误视觉完全由全局 goose-toast-error 接管
+        richColors={false}
+        icons={{
+          ...icons,
+          close: <CloseToastIcon />,
+          error: <ErrorToastIcon />,
+        }}
+        toastOptions={{
+          duration: 2600,
+          ...toastOptions,
+          classNames: {
+            ...toastOptions?.classNames,
+            toast: cn(
+              defaultToastClassNames.toast,
+              toastOptions?.classNames?.toast,
+            ),
+            title: cn(
+              defaultToastClassNames.title,
+              toastOptions?.classNames?.title,
+            ),
+            description: cn(
+              defaultToastClassNames.description,
+              toastOptions?.classNames?.description,
+            ),
+            actionButton: cn(
+              defaultToastClassNames.actionButton,
+              toastOptions?.classNames?.actionButton,
+            ),
+            cancelButton: cn(
+              defaultToastClassNames.cancelButton,
+              toastOptions?.classNames?.cancelButton,
+            ),
+            closeButton: cn(
+              defaultToastClassNames.closeButton,
+              toastOptions?.classNames?.closeButton,
+            ),
+            error: cn(
+              defaultToastClassNames.error,
+              toastOptions?.classNames?.error,
+            ),
+            success: cn(
+              defaultToastClassNames.success,
+              toastOptions?.classNames?.success,
+            ),
+            icon: cn(defaultToastClassNames.icon, toastOptions?.classNames?.icon),
+          },
+        }}
+        {...props}
+      />
+    </div>
   );
+
+  if (typeof document !== "undefined") {
+    return createPortal(toasterNode, document.body);
+  }
+  return toasterNode;
 };
 
 /**

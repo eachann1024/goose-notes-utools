@@ -25,7 +25,7 @@ export function renderResetConfirmation({
       onOpenChange={setResetDialogOpen}
       layout="fullscreen"
       contentClassName="bg-[hsl(var(--goose-shell-bg))]"
-      bodyClassName="relative h-full overflow-y-auto p-6 animate-in fade-in duration-200"
+      bodyClassName="relative h-full overflow-y-auto p-6 animate-in fade-in duration-100"
     >
       <div className="relative mx-auto w-full max-w-md py-6">
         <div className="text-center mb-8">

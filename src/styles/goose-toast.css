@@ -15,11 +15,16 @@
      toast 会落在内容区中间。主窗始终钉在右上。 */
  left: auto !important;
  right: var(--offset-right, 22px) !important;
- /* Electron 用 --goose-toast-offset-top 避开标题栏，对齐正文首行工具栏。 */
- top: var(--goose-toast-offset-top, var(--offset-top, 22px)) !important;
+ /* Electron 用 --goose-toast-offset-top 避开标题栏，uTools 叠加 --goose-top-safe-area。 */
+ top: calc(
+   var(--goose-toast-offset-top, var(--offset-top, 22px)) +
+     var(--goose-top-safe-area, 0px)
+ ) !important;
  bottom: auto !important;
  width: min(var(--width), calc(100vw - 32px)) !important;
  transform: none !important;
+ -webkit-app-region: no-drag;
+ app-region: no-drag;
 }
 
 .goose-toaster[data-sonner-toaster] [data-sonner-toast],
@@ -28,6 +33,22 @@
  left: auto !important;
  right: 0 !important;
  position: absolute !important;
+ -webkit-app-region: no-drag;
+ app-region: no-drag;
+ pointer-events: auto;
+ transition: transform 140ms ease-out, opacity 140ms ease-out, height 140ms ease-out, box-shadow 120ms ease-out !important;
+}
+
+.goose-toaster [data-sonner-toast] > *,
+[data-sonner-toaster].goose-toaster [data-sonner-toast] > * {
+ transition: opacity 140ms ease-out !important;
+}
+
+.goose-toaster [data-sonner-toast] :is(button, a, [data-close-button], [data-button]),
+[data-sonner-toaster] [data-sonner-toast] :is(button, a, [data-close-button], [data-button]) {
+ -webkit-app-region: no-drag;
+ app-region: no-drag;
+ pointer-events: auto;
 }
 
 .goose-toaster [data-sonner-toast][data-styled="true"],
@@ -160,6 +181,8 @@
 .goose-toaster [data-sonner-toast] .goose-toast-close,
 [data-sonner-toaster] [data-sonner-toast] .goose-toast-close {
  background: transparent !important;
+ z-index: 2;
+ transition: background-color 100ms ease, color 100ms ease, opacity 100ms ease !important;
 }
 
 .goose-toaster [data-sonner-toast] [data-close-button]:hover,

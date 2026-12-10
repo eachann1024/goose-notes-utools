@@ -47,44 +47,175 @@ interface SettingsDialogProps {
   initialTab?: SettingsTab;
 }
 
-export function SettingsDialog({
-  open,
-  onOpenChange,
-  initialTab,
-}: SettingsDialogProps) {
-  useEffect(() => {
-    document.body.toggleAttribute("data-goose-settings-open", open);
-
-    return () => {
-      document.body.removeAttribute("data-goose-settings-open");
-    };
-  }, [open]);
-
+function GeneralTabPanel({
+  telemetryEnabled,
+  onOpenTelemetryPreview,
+}: {
+  telemetryEnabled: boolean;
+  onOpenTelemetryPreview: () => void;
+}) {
   const {
-    theme,
-    setTheme,
-    accentColor,
-    setAccentColor,
-    codeStyle,
-    setCodeStyle,
     searchProviders,
     toggleSearchProvider,
     reorderSearchProviders,
     addCustomSearchProvider,
     updateCustomSearchProvider,
     removeCustomSearchProvider,
-    ai,
-    setAIEnabled,
-    setAIReadGlobalPrompt,
-    setAIReadLocalSkills,
-    setAISelectedModelId,
-    saveAICustomConfig,
-    privacy,
+    autoOpenLastNote,
     setAutoOpenLastNote,
     singleTabMode,
     setSingleTabMode,
     showRecentInSearch,
     setShowRecentInSearch,
+    customActions,
+    addCustomAction,
+    updateCustomAction,
+    removeCustomAction,
+    notebookDropdownHoverExpand,
+    setNotebookDropdownHoverExpand,
+  } = useSettings(
+    useShallow((s) => ({
+      searchProviders: s.searchProviders,
+      toggleSearchProvider: s.toggleSearchProvider,
+      reorderSearchProviders: s.reorderSearchProviders,
+      addCustomSearchProvider: s.addCustomSearchProvider,
+      updateCustomSearchProvider: s.updateCustomSearchProvider,
+      removeCustomSearchProvider: s.removeCustomSearchProvider,
+      autoOpenLastNote: s.privacy.autoOpenLastNote,
+      setAutoOpenLastNote: s.setAutoOpenLastNote,
+      singleTabMode: s.singleTabMode,
+      setSingleTabMode: s.setSingleTabMode,
+      showRecentInSearch: s.showRecentInSearch,
+      setShowRecentInSearch: s.setShowRecentInSearch,
+      customActions: s.customActions,
+      addCustomAction: s.addCustomAction,
+      updateCustomAction: s.updateCustomAction,
+      removeCustomAction: s.removeCustomAction,
+      notebookDropdownHoverExpand: s.notebookDropdownHoverExpand,
+      setNotebookDropdownHoverExpand: s.setNotebookDropdownHoverExpand,
+    })),
+  );
+
+  return (
+    <div className="space-y-4">
+      <SettingsGeneral
+        searchProviders={searchProviders}
+        toggleSearchProvider={toggleSearchProvider}
+        reorderSearchProviders={reorderSearchProviders}
+        addCustomSearchProvider={addCustomSearchProvider}
+        updateCustomSearchProvider={updateCustomSearchProvider}
+        removeCustomSearchProvider={removeCustomSearchProvider}
+        autoOpenLastNote={autoOpenLastNote}
+        setAutoOpenLastNote={setAutoOpenLastNote}
+        singleTabMode={effectiveSingleTabMode(singleTabMode)}
+        setSingleTabMode={(enabled) => {
+          if (isElectronHost) return;
+          setSingleTabMode(enabled);
+          if (enabled) {
+            useTabs.getState().collapseToActiveTab();
+            toast.success("已开启极简工作区");
+          }
+        }}
+        showRecentInSearch={showRecentInSearch}
+        setShowRecentInSearch={setShowRecentInSearch}
+        notebookDropdownHoverExpand={notebookDropdownHoverExpand}
+        setNotebookDropdownHoverExpand={setNotebookDropdownHoverExpand}
+        customActions={customActions}
+        addCustomAction={addCustomAction}
+        updateCustomAction={updateCustomAction}
+        removeCustomAction={removeCustomAction}
+      />
+
+      <SettingsSectionCard
+        title="隐私与统计"
+        actions={
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="rounded-[10px]"
+            onClick={onOpenTelemetryPreview}
+          >
+            查看上报内容
+          </Button>
+        }
+      >
+        <div className="flex items-center justify-between gap-4 rounded-[12px] bg-[hsl(var(--goose-selected-bg)/0.58)] p-4 dark:bg-[hsl(var(--foreground)/0.08)]">
+          <div>
+            <div className="flex items-center gap-3">
+              <LucideIcons.BarChart2
+                className="h-4 w-4 shrink-0 text-muted-foreground"
+                strokeWidth={1.75}
+              />
+              <Label htmlFor="telemetry-enabled" className="cursor-pointer">
+                发送匿名使用统计
+              </Label>
+            </div>
+            <p className="mt-1 pl-7 text-xs text-muted-foreground">
+              {TELEMETRY_DISCLOSURE.summary}
+            </p>
+          </div>
+          <Switch
+            id="telemetry-enabled"
+            checked={telemetryEnabled}
+            onCheckedChange={(checked) => {
+              setTelemetryEnabled(checked);
+            }}
+            className="data-[state=unchecked]:bg-[hsl(var(--foreground)/0.12)]"
+          />
+        </div>
+        <details className="mt-3 rounded-[12px] border border-border/60 bg-muted/30 p-3 text-xs leading-relaxed text-muted-foreground">
+          <summary className="cursor-pointer select-none font-medium text-foreground">
+            发送的内容
+          </summary>
+          <div className="mt-2 space-y-2">
+            <p>
+              <span className="font-medium text-foreground">上报域名：</span>
+              {TELEMETRY_DISCLOSURE.host}
+            </p>
+            <p>
+              <span className="font-medium text-foreground">用途：</span>
+              {TELEMETRY_DISCLOSURE.purpose}
+            </p>
+            <div>
+              <span className="font-medium text-foreground">发送字段：</span>
+              <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                {TELEMETRY_DISCLOSURE.fields.map((field) => (
+                  <li key={field}>{field}</li>
+                ))}
+              </ul>
+            </div>
+            <p>
+              <span className="font-medium text-foreground">绝不发送：</span>
+              {TELEMETRY_DISCLOSURE.never}
+            </p>
+            <p>
+              <span className="font-medium text-foreground">隐私政策：</span>
+              <button
+                type="button"
+                onClick={() => {
+                  HostAdapter.openUrl("https://goose.cooool.top/privacy/", false);
+                }}
+                className="text-primary underline underline-offset-2 hover:opacity-80"
+              >
+                https://goose.cooool.top/privacy/
+              </button>
+            </p>
+          </div>
+        </details>
+        <p className="mt-2 px-1 text-xs leading-relaxed text-muted-foreground">
+          联网说明：默认离线运行，不主动连接外部服务器。仅在你主动使用 AI
+          对话/联网搜索（访问所选模型服务商或自定义域名）、WebDAV
+          备份（访问你配置的服务器域名）、笔记外链图片（访问图片所在域名）、同意开启匿名统计/错误上报，或主动使用「反馈」（首次发送时在本地生成随机匿名标识，仅在发送或打开反馈窗口时携带该标识访问
+          feedback-api.cooool.top 拉取回复，关闭窗口即停止）时产生网络请求。
+        </p>
+      </SettingsSectionCard>
+    </div>
+  );
+}
+
+function ShortcutsTabPanel() {
+  const {
     closeTabShortcut,
     setCloseTabShortcut,
     searchPanelCloseShortcut,
@@ -92,6 +223,79 @@ export function SettingsDialog({
     appShortcuts,
     setAppShortcut,
     resetAppShortcuts,
+    singleTabMode,
+  } = useSettings(
+    useShallow((s) => ({
+      closeTabShortcut: s.closeTabShortcut,
+      setCloseTabShortcut: s.setCloseTabShortcut,
+      searchPanelCloseShortcut: s.searchPanelCloseShortcut,
+      setSearchPanelCloseShortcut: s.setSearchPanelCloseShortcut,
+      appShortcuts: s.appShortcuts,
+      setAppShortcut: s.setAppShortcut,
+      resetAppShortcuts: s.resetAppShortcuts,
+      singleTabMode: s.singleTabMode,
+    })),
+  );
+
+  return (
+    <SettingsShortcuts
+      closeTabShortcut={closeTabShortcut}
+      setCloseTabShortcut={setCloseTabShortcut}
+      searchPanelCloseShortcut={searchPanelCloseShortcut}
+      setSearchPanelCloseShortcut={setSearchPanelCloseShortcut}
+      appShortcuts={appShortcuts}
+      setAppShortcut={setAppShortcut}
+      resetAppShortcuts={resetAppShortcuts}
+      singleTabMode={effectiveSingleTabMode(singleTabMode)}
+    />
+  );
+}
+
+function LocalFolderTabPanel() {
+  const {
+    localFolderFileManager,
+    setLocalFolderFileManager,
+    localFolderExternalEditor,
+    setLocalFolderExternalEditor,
+    localFolderTerminal,
+    setLocalFolderTerminal,
+    localFolderHiddenFolders,
+    setLocalFolderHiddenFolders,
+  } = useSettings(
+    useShallow((s) => ({
+      localFolderFileManager: s.localFolderFileManager,
+      setLocalFolderFileManager: s.setLocalFolderFileManager,
+      localFolderExternalEditor: s.localFolderExternalEditor,
+      setLocalFolderExternalEditor: s.setLocalFolderExternalEditor,
+      localFolderTerminal: s.localFolderTerminal,
+      setLocalFolderTerminal: s.setLocalFolderTerminal,
+      localFolderHiddenFolders: s.localFolderHiddenFolders,
+      setLocalFolderHiddenFolders: s.setLocalFolderHiddenFolders,
+    })),
+  );
+
+  return (
+    <SettingsLocalFolder
+      localFolderFileManager={localFolderFileManager}
+      setLocalFolderFileManager={setLocalFolderFileManager}
+      localFolderExternalEditor={localFolderExternalEditor}
+      setLocalFolderExternalEditor={setLocalFolderExternalEditor}
+      localFolderTerminal={localFolderTerminal}
+      setLocalFolderTerminal={setLocalFolderTerminal}
+      localFolderHiddenFolders={localFolderHiddenFolders}
+      setLocalFolderHiddenFolders={setLocalFolderHiddenFolders}
+    />
+  );
+}
+
+function AppearanceTabPanel() {
+  const {
+    theme,
+    setTheme,
+    accentColor,
+    setAccentColor,
+    codeStyle,
+    setCodeStyle,
     customFonts,
     setCustomLabel,
     setCustomFont,
@@ -107,21 +311,6 @@ export function SettingsDialog({
     setHideExpandArrows,
     randomIconOnCreate,
     setRandomIconOnCreate,
-
-    customActions,
-    addCustomAction,
-    updateCustomAction,
-    removeCustomAction,
-    notebookDropdownHoverExpand,
-    setNotebookDropdownHoverExpand,
-    localFolderFileManager,
-    setLocalFolderFileManager,
-    localFolderExternalEditor,
-    setLocalFolderExternalEditor,
-    localFolderTerminal,
-    setLocalFolderTerminal,
-    localFolderHiddenFolders,
-    setLocalFolderHiddenFolders,
   } = useSettings(
     useShallow((s) => ({
       theme: s.theme,
@@ -130,31 +319,6 @@ export function SettingsDialog({
       setAccentColor: s.setAccentColor,
       codeStyle: s.codeStyle,
       setCodeStyle: s.setCodeStyle,
-      searchProviders: s.searchProviders,
-      toggleSearchProvider: s.toggleSearchProvider,
-      reorderSearchProviders: s.reorderSearchProviders,
-      addCustomSearchProvider: s.addCustomSearchProvider,
-      updateCustomSearchProvider: s.updateCustomSearchProvider,
-      removeCustomSearchProvider: s.removeCustomSearchProvider,
-      ai: s.ai,
-      setAIEnabled: s.setAIEnabled,
-      setAIReadGlobalPrompt: s.setAIReadGlobalPrompt,
-      setAIReadLocalSkills: s.setAIReadLocalSkills,
-      setAISelectedModelId: s.setAISelectedModelId,
-      saveAICustomConfig: s.saveAICustomConfig,
-      privacy: s.privacy,
-      setAutoOpenLastNote: s.setAutoOpenLastNote,
-      singleTabMode: s.singleTabMode,
-      setSingleTabMode: s.setSingleTabMode,
-      showRecentInSearch: s.showRecentInSearch,
-      setShowRecentInSearch: s.setShowRecentInSearch,
-      closeTabShortcut: s.closeTabShortcut,
-      setCloseTabShortcut: s.setCloseTabShortcut,
-      searchPanelCloseShortcut: s.searchPanelCloseShortcut,
-      setSearchPanelCloseShortcut: s.setSearchPanelCloseShortcut,
-      appShortcuts: s.appShortcuts,
-      setAppShortcut: s.setAppShortcut,
-      resetAppShortcuts: s.resetAppShortcuts,
       customFonts: s.customFonts,
       setCustomLabel: s.setCustomLabel,
       setCustomFont: s.setCustomFont,
@@ -170,26 +334,84 @@ export function SettingsDialog({
       setHideExpandArrows: s.setHideExpandArrows,
       randomIconOnCreate: s.randomIconOnCreate,
       setRandomIconOnCreate: s.setRandomIconOnCreate,
-
-      customActions: s.customActions,
-      addCustomAction: s.addCustomAction,
-      updateCustomAction: s.updateCustomAction,
-      removeCustomAction: s.removeCustomAction,
-      notebookDropdownHoverExpand: s.notebookDropdownHoverExpand,
-      setNotebookDropdownHoverExpand: s.setNotebookDropdownHoverExpand,
-      localFolderFileManager: s.localFolderFileManager,
-      setLocalFolderFileManager: s.setLocalFolderFileManager,
-      localFolderExternalEditor: s.localFolderExternalEditor,
-      setLocalFolderExternalEditor: s.setLocalFolderExternalEditor,
-      localFolderTerminal: s.localFolderTerminal,
-      setLocalFolderTerminal: s.setLocalFolderTerminal,
-      localFolderHiddenFolders: s.localFolderHiddenFolders,
-      setLocalFolderHiddenFolders: s.setLocalFolderHiddenFolders,
     })),
   );
-  const { notebooks } = useNotebooks(
-    useShallow((s) => ({ notebooks: s.notebooks })),
+
+  return (
+    <SettingsAppearance
+      theme={theme}
+      setTheme={setTheme}
+      accentColor={accentColor}
+      setAccentColor={setAccentColor}
+      codeStyle={codeStyle}
+      setCodeStyle={setCodeStyle}
+      customFonts={customFonts}
+      setCustomLabel={setCustomLabel}
+      setCustomFont={setCustomFont}
+      uiFontSize={uiFontSize}
+      setUIFontSize={setUIFontSize}
+      sidebarFontSize={sidebarFontSize}
+      increaseSidebarFontSize={increaseSidebarFontSize}
+      decreaseSidebarFontSize={decreaseSidebarFontSize}
+      editorFontSize={editorFontSize}
+      increaseEditorFontSize={increaseEditorFontSize}
+      decreaseEditorFontSize={decreaseEditorFontSize}
+      hideExpandArrows={hideExpandArrows}
+      setHideExpandArrows={setHideExpandArrows}
+      randomIconOnCreate={randomIconOnCreate}
+      setRandomIconOnCreate={setRandomIconOnCreate}
+    />
   );
+}
+
+function AITabPanel() {
+  const {
+    ai,
+    setAIEnabled,
+    setAIReadGlobalPrompt,
+    setAIReadLocalSkills,
+    setAISelectedModelId,
+    saveAICustomConfig,
+  } = useSettings(
+    useShallow((s) => ({
+      ai: s.ai,
+      setAIEnabled: s.setAIEnabled,
+      setAIReadGlobalPrompt: s.setAIReadGlobalPrompt,
+      setAIReadLocalSkills: s.setAIReadLocalSkills,
+      setAISelectedModelId: s.setAISelectedModelId,
+      saveAICustomConfig: s.saveAICustomConfig,
+    })),
+  );
+
+  return (
+    <SettingsAI
+      ai={ai}
+      enabled={ai.enabled}
+      setEnabled={setAIEnabled}
+      setReadGlobalPrompt={setAIReadGlobalPrompt}
+      setReadLocalSkills={setAIReadLocalSkills}
+      selectedModelId={ai.selectedModelId}
+      setSelectedModelId={setAISelectedModelId}
+      saveCustomConfig={saveAICustomConfig}
+    />
+  );
+}
+
+export function SettingsDialog({
+  open,
+  onOpenChange,
+  initialTab,
+}: SettingsDialogProps) {
+  useEffect(() => {
+    document.body.toggleAttribute("data-goose-settings-open", open);
+
+    return () => {
+      document.body.removeAttribute("data-goose-settings-open");
+    };
+  }, [open]);
+
+  const notebooks = useNotebooks((s) => s.notebooks);
+  const createNotebook = useNotebooks((s) => s.createNotebook);
   const [activeTab, setActiveTab] = useState<SettingsTab>(
     initialTab ?? "general",
   );
@@ -223,29 +445,34 @@ export function SettingsDialog({
     isTelemetryEnabled(),
   );
   const [telemetryPreviewOpen, setTelemetryPreviewOpen] = useState(false);
-  const [telemetrySnapshot, setTelemetrySnapshot] = useState(() =>
-    telemetryPreview(),
-  );
+  const [telemetrySnapshot, setTelemetrySnapshot] = useState<
+    ReturnType<typeof telemetryPreview> | null
+  >(null);
 
   useEffect(() => {
+    if (!open) return;
     const syncTelemetry = () => {
       setTelemetryEnabledState(isTelemetryEnabled());
-      setTelemetrySnapshot(telemetryPreview());
+      if (telemetryPreviewOpen) {
+        setTelemetrySnapshot(telemetryPreview());
+      }
     };
     syncTelemetry();
     return subscribeTelemetry(syncTelemetry);
   }, [open, telemetryPreviewOpen]);
+
   const {
     visible: appsBannerVisible,
     dismiss: dismissAppsBanner,
     reset: resetAppsBanner,
   } = usePersistentDismissState(SETTINGS_APPS_BANNER_ID);
 
-  const notebookList = sortNotebooksByOrder(notebooks).filter(
-    (n) => n.source !== "local-folder",
-  );
-  const { createNotebook } = useNotebooks(
-    useShallow((s) => ({ createNotebook: s.createNotebook })),
+  const notebookList = useMemo(
+    () =>
+      sortNotebooksByOrder(notebooks).filter(
+        (n) => n.source !== "local-folder",
+      ),
+    [notebooks],
   );
   const resetPhrase = "我已知晓风险";
   const canReset = resetInput.trim() === resetPhrase;
@@ -324,7 +551,7 @@ export function SettingsDialog({
         hideClose
         overlayClassName="bg-transparent backdrop-blur-none"
         contentClassName="border-0 bg-[hsl(var(--goose-shell-bg))]"
-        bodyClassName="min-w-0 h-full animate-in fade-in duration-200"
+        bodyClassName="min-w-0 h-full animate-in fade-in duration-100"
       >
         <SettingsScaffold
           activeTab={activeTab}
@@ -338,197 +565,22 @@ export function SettingsDialog({
           })}
         >
           {activeTab === "general" && (
-            <div className="space-y-4">
-              <SettingsGeneral
-                searchProviders={searchProviders}
-                toggleSearchProvider={toggleSearchProvider}
-                reorderSearchProviders={reorderSearchProviders}
-                addCustomSearchProvider={addCustomSearchProvider}
-                updateCustomSearchProvider={updateCustomSearchProvider}
-                removeCustomSearchProvider={removeCustomSearchProvider}
-                autoOpenLastNote={privacy.autoOpenLastNote}
-                setAutoOpenLastNote={setAutoOpenLastNote}
-                singleTabMode={effectiveSingleTabMode(singleTabMode)}
-                setSingleTabMode={(enabled) => {
-                  if (isElectronHost) return;
-                  setSingleTabMode(enabled);
-                  if (enabled) {
-                    useTabs.getState().collapseToActiveTab();
-                    toast.success("已开启极简工作区");
-                  }
-                }}
-                showRecentInSearch={showRecentInSearch}
-                setShowRecentInSearch={setShowRecentInSearch}
-                notebookDropdownHoverExpand={notebookDropdownHoverExpand}
-                setNotebookDropdownHoverExpand={setNotebookDropdownHoverExpand}
-                customActions={customActions}
-                addCustomAction={addCustomAction}
-                updateCustomAction={updateCustomAction}
-                removeCustomAction={removeCustomAction}
-              />
-
-              <SettingsSectionCard
-                title="隐私与统计"
-                actions={
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="rounded-[10px]"
-                    onClick={() => {
-                      setTelemetrySnapshot(telemetryPreview());
-                      setTelemetryPreviewOpen(true);
-                    }}
-                  >
-                    查看上报内容
-                  </Button>
-                }
-              >
-                <div className="flex items-center justify-between gap-4 rounded-[12px] bg-[hsl(var(--goose-selected-bg)/0.58)] p-4 dark:bg-[hsl(var(--foreground)/0.08)]">
-                  <div>
-                    <div className="flex items-center gap-3">
-                      <LucideIcons.BarChart2
-                        className="h-4 w-4 shrink-0 text-muted-foreground"
-                        strokeWidth={1.75}
-                      />
-                      <Label
-                        htmlFor="telemetry-enabled"
-                        className="cursor-pointer"
-                      >
-                        发送匿名使用统计
-                      </Label>
-                    </div>
-                    <p className="mt-1 pl-7 text-xs text-muted-foreground">
-                      {TELEMETRY_DISCLOSURE.summary}
-                    </p>
-                  </div>
-                  <Switch
-                    id="telemetry-enabled"
-                    checked={telemetryEnabled}
-                    onCheckedChange={(checked) => {
-                      setTelemetryEnabled(checked);
-                    }}
-                    className="data-[state=unchecked]:bg-[hsl(var(--foreground)/0.12)]"
-                  />
-                </div>
-                <details className="mt-3 rounded-[12px] border border-border/60 bg-muted/30 p-3 text-xs leading-relaxed text-muted-foreground">
-                  <summary className="cursor-pointer select-none font-medium text-foreground">
-                    发送的内容
-                  </summary>
-                  <div className="mt-2 space-y-2">
-                    <p>
-                      <span className="font-medium text-foreground">上报域名：</span>
-                      {TELEMETRY_DISCLOSURE.host}
-                    </p>
-                    <p>
-                      <span className="font-medium text-foreground">用途：</span>
-                      {TELEMETRY_DISCLOSURE.purpose}
-                    </p>
-                    <div>
-                      <span className="font-medium text-foreground">发送字段：</span>
-                      <ul className="mt-1 list-disc space-y-0.5 pl-4">
-                        {TELEMETRY_DISCLOSURE.fields.map((field) => (
-                          <li key={field}>{field}</li>
-                        ))}
-                      </ul>
-                    </div>
-                    <p>
-                      <span className="font-medium text-foreground">绝不发送：</span>
-                      {TELEMETRY_DISCLOSURE.never}
-                    </p>
-                    <p>
-                      <span className="font-medium text-foreground">隐私政策：</span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          HostAdapter.openUrl("https://goose.cooool.top/privacy/", false);
-                        }}
-                        className="text-primary underline underline-offset-2 hover:opacity-80"
-                      >
-                        https://goose.cooool.top/privacy/
-                      </button>
-                    </p>
-                  </div>
-                </details>
-                <p className="mt-2 px-1 text-xs leading-relaxed text-muted-foreground">
-                  联网说明：默认离线运行，不主动连接外部服务器。仅在你主动使用 AI 对话/联网搜索（访问所选模型服务商或自定义域名）、WebDAV 备份（访问你配置的服务器域名）、笔记外链图片（访问图片所在域名）、同意开启匿名统计/错误上报，或主动使用「反馈」（首次发送时在本地生成随机匿名标识，仅在发送或打开反馈窗口时携带该标识访问 feedback-api.cooool.top 拉取回复，关闭窗口即停止）时产生网络请求。
-                </p>
-              </SettingsSectionCard>
-            </div>
+            <GeneralTabPanel
+              telemetryEnabled={telemetryEnabled}
+              onOpenTelemetryPreview={() => {
+                setTelemetrySnapshot(telemetryPreview());
+                setTelemetryPreviewOpen(true);
+              }}
+            />
           )}
 
-          {activeTab === "shortcuts" && (
-            <div>
-              <SettingsShortcuts
-                closeTabShortcut={closeTabShortcut}
-                setCloseTabShortcut={setCloseTabShortcut}
-                searchPanelCloseShortcut={searchPanelCloseShortcut}
-                setSearchPanelCloseShortcut={setSearchPanelCloseShortcut}
-                appShortcuts={appShortcuts}
-                setAppShortcut={setAppShortcut}
-                resetAppShortcuts={resetAppShortcuts}
-                singleTabMode={effectiveSingleTabMode(singleTabMode)}
-              />
-            </div>
-          )}
+          {activeTab === "shortcuts" && <ShortcutsTabPanel />}
 
-          {activeTab === "local-folder" && (
-            <div>
-              <SettingsLocalFolder
-                localFolderFileManager={localFolderFileManager}
-                setLocalFolderFileManager={setLocalFolderFileManager}
-                localFolderExternalEditor={localFolderExternalEditor}
-                setLocalFolderExternalEditor={setLocalFolderExternalEditor}
-                localFolderTerminal={localFolderTerminal}
-                setLocalFolderTerminal={setLocalFolderTerminal}
-                localFolderHiddenFolders={localFolderHiddenFolders}
-                setLocalFolderHiddenFolders={setLocalFolderHiddenFolders}
-              />
-            </div>
-          )}
+          {activeTab === "local-folder" && <LocalFolderTabPanel />}
 
-          {activeTab === "appearance" && (
-            <div>
-              <SettingsAppearance
-                theme={theme}
-                setTheme={setTheme}
-                accentColor={accentColor}
-                setAccentColor={setAccentColor}
-                codeStyle={codeStyle}
-                setCodeStyle={setCodeStyle}
-                customFonts={customFonts}
-                setCustomLabel={setCustomLabel}
-                setCustomFont={setCustomFont}
-                uiFontSize={uiFontSize}
-                setUIFontSize={setUIFontSize}
-                sidebarFontSize={sidebarFontSize}
-                increaseSidebarFontSize={increaseSidebarFontSize}
-                decreaseSidebarFontSize={decreaseSidebarFontSize}
-                editorFontSize={editorFontSize}
-                increaseEditorFontSize={increaseEditorFontSize}
-                decreaseEditorFontSize={decreaseEditorFontSize}
-                hideExpandArrows={hideExpandArrows}
-                setHideExpandArrows={setHideExpandArrows}
-                randomIconOnCreate={randomIconOnCreate}
-                setRandomIconOnCreate={setRandomIconOnCreate}
-              />
-            </div>
-          )}
+          {activeTab === "appearance" && <AppearanceTabPanel />}
 
-          {activeTab === "ai" && (
-            <div>
-              <SettingsAI
-                ai={ai}
-                enabled={ai.enabled}
-                setEnabled={setAIEnabled}
-                setReadGlobalPrompt={setAIReadGlobalPrompt}
-                setReadLocalSkills={setAIReadLocalSkills}
-                selectedModelId={ai.selectedModelId}
-                setSelectedModelId={setAISelectedModelId}
-                saveCustomConfig={saveAICustomConfig}
-              />
-            </div>
-          )}
+          {activeTab === "ai" && <AITabPanel />}
 
           {activeTab === "data" && (
             <SettingsDataPanel
@@ -570,7 +622,7 @@ export function SettingsDialog({
             data-testid="telemetry-preview-json"
             className="max-h-[60vh] overflow-auto rounded-[12px] border border-border/70 bg-[hsl(var(--goose-selected-bg)/0.45)] p-3 font-mono text-xs leading-relaxed text-foreground/90 select-text dark:bg-[hsl(var(--foreground)/0.06)]"
           >
-            {JSON.stringify(telemetrySnapshot, null, 2)}
+            {telemetrySnapshot ? JSON.stringify(telemetrySnapshot, null, 2) : ""}
           </pre>
           <div className="flex justify-end">
             <Button

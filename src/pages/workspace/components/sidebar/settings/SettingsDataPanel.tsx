@@ -9,7 +9,6 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useSettings } from "@/stores/settings";
 import { useNotebooks } from "@/stores/useNotebooks";
 import { usePages } from "@/stores/usePages";
-import { generateExportZip } from "@/lib/export";
 import {
   testWebdavConnection,
   listWebdavBackups,
@@ -240,6 +239,7 @@ export function SettingsDataPanel({
         setUploading(false);
         return;
       }
+      const { generateExportZip } = await import("@/lib/export");
       const zipBlob = await generateExportZip(
         { format: "md", notebookIds },
         useNotebooks.getState().notebooks,
@@ -440,7 +440,7 @@ export function SettingsDataPanel({
                       type="button"
                       onClick={() => onToggleNotebook(notebook.id)}
                       className={cn(
-                        "flex items-center gap-2 rounded-[12px] border px-3 py-2.5 text-left transition-all duration-200",
+                        "flex items-center gap-2 rounded-[12px] border px-3 py-2.5 text-left transition-colors duration-100",
                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                         isSelected
                           ? "border-transparent bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)]"
@@ -464,7 +464,7 @@ export function SettingsDataPanel({
                   selected={format === "md"}
                   onClick={() => onFormatChange("md")}
                   className={cn(
-                    "flex h-16 items-center gap-3 rounded-[12px] border px-3 py-2 transition-all duration-200",
+                    "flex h-16 items-center gap-3 rounded-[12px] border px-3 py-2 transition-colors duration-100",
                     format === "md"
                       ? "border-transparent bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)]"
                       : DATA_UNSELECTED_CARD_CLASS,
@@ -480,7 +480,7 @@ export function SettingsDataPanel({
                   selected={format === "html"}
                   onClick={() => onFormatChange("html")}
                   className={cn(
-                    "flex h-16 items-center gap-3 rounded-[12px] border px-3 py-2 transition-all duration-200",
+                    "flex h-16 items-center gap-3 rounded-[12px] border px-3 py-2 transition-colors duration-100",
                     format === "html"
                       ? "border-transparent bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)]"
                       : DATA_UNSELECTED_CARD_CLASS,
@@ -676,7 +676,7 @@ export function SettingsDataPanel({
               >
                 <ChevronRight
                   className={cn(
-                    "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200",
+                    "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-100",
                     isRemoteListOpen && "rotate-90"
                   )}
                 />

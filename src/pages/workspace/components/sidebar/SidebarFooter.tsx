@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import * as LucideIcons from "lucide-react";
 import { FeedbackSheet } from "@/components/FeedbackSheet";
 import { useFeedbackUnread } from "@/lib/feedback";
@@ -19,14 +19,16 @@ export interface SidebarFooterProps {
   hideTrash?: boolean;
   onSwitchToTrash: () => void;
   onOpenSettings: () => void;
+  onPrefetchSettings?: () => void;
 }
 
-export function SidebarFooter({
+export const SidebarFooter = memo(function SidebarFooter({
   currentView,
   isSettingsOpen,
   hideTrash = false,
   onSwitchToTrash,
   onOpenSettings,
+  onPrefetchSettings,
 }: SidebarFooterProps) {
   const unreadFeedback = useFeedbackUnread();
   const theme = useSettings((s) => s.theme);
@@ -178,6 +180,8 @@ export function SidebarFooter({
                 aria-label="设置"
                 aria-pressed={isSettingsOpen}
                 data-active={isSettingsOpen ? "true" : "false"}
+                onPointerEnter={onPrefetchSettings}
+                onFocus={onPrefetchSettings}
                 onClick={onOpenSettings}
               >
                 <LucideIcons.Settings className="h-4 w-4" />
@@ -212,4 +216,4 @@ export function SidebarFooter({
       ) : null}
     </div>
   );
-}
+});
