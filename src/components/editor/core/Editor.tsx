@@ -24,7 +24,7 @@ import { useEditorComposition } from "./useEditorComposition";
 import { useEditorContentCommit } from "./useEditorContentCommit";
 import { useEditorHostEvents } from "./useEditorHostEvents";
 import { useEditorSelection } from "./useEditorSelection";
-import { useEditorTheme } from "./useEditorTheme";
+import { resolveEffectiveTheme, useEditorTheme } from "./useEditorTheme";
 import type { EditorRef, EditorProps } from "./editorTypes";
 export type { EditorRef } from "./editorTypes";
 import { createEditorOptions } from "./createEditorOptions";
@@ -272,7 +272,9 @@ export const Editor = forwardRef<EditorRef, EditorProps>(function Editor(
     onOpenPageRef,
   });
 
-  const [effectiveTheme, setEffectiveTheme] = useState<"light" | "dark">("light");
+  const [effectiveTheme, setEffectiveTheme] = useState<"light" | "dark">(() =>
+    resolveEffectiveTheme(theme),
+  );
   useEditorTheme({
     theme,
     setEffectiveTheme,

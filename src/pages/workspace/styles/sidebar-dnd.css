@@ -34,10 +34,10 @@
   z-index: 21;
 }
 
-/* 在既有虚拟行高内留出背景间隙，保持拖拽定位与点击区域不变。 */
+/* 在既有虚拟行高内留出与主树一致的 2px 背景间隙，保持拖拽定位与点击区域不变。 */
 .sidebar-tree-row {
   box-sizing: border-box;
-  border-block: 2px solid transparent;
+  border-block: 1px solid transparent;
 }
 
 .sidebar-tree-row.sidebar-tree-row {

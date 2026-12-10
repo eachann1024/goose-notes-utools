@@ -65,7 +65,7 @@ export function Sidebar({
   const sidebarCollapsed = useEffectiveSidebarCollapsed();
 
   const itemHeight = useSidebarItemHeight();
-  const rowHeight = itemHeight + 1;
+  const rowHeight = itemHeight;
   const trashItemHeight = Math.max(itemHeight + 20, 48);
 
   const { width, isResizing, handleResizeMouseDown, handleResizePointerDown } =

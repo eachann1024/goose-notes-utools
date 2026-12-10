@@ -61,12 +61,15 @@ export const FavoritesSection = memo(function FavoritesSection({
   const virtual = favoriteRootIds.length > FLAT_VIRTUAL_THRESHOLD;
 
   return (
-    <div className="pb-1.5">
+    <div className={favoritesCollapsed ? "pb-1.5" : "pb-3"}>
       <div
-        className="sidebar-section-label sidebar-favorites-label group flex h-8 cursor-pointer items-center justify-between rounded-[10px] pr-2 text-xs font-medium text-[hsl(var(--goose-nav-title))] transition-none hover:bg-[var(--goose-interactive-hover)] hover:text-foreground"
+        className={cn(
+          "sidebar-section-label sidebar-favorites-label group flex h-7 cursor-pointer items-center justify-between rounded-[10px] pr-2 text-xs font-medium text-[hsl(var(--goose-nav-title))] transition-none hover:bg-[var(--goose-interactive-hover)] hover:text-foreground",
+          !favoritesCollapsed && "mb-1.5",
+        )}
         onClick={() => setFavoritesCollapsed(!favoritesCollapsed)}
       >
-        <span className="inline-flex h-8 items-center leading-none">收藏</span>
+        <span className="inline-flex h-7 items-center leading-none">收藏</span>
         <span className="inline-flex h-4 w-4 items-center justify-center opacity-0 transition-opacity group-hover:opacity-100">
           {favoritesCollapsed ? (
             <LucideIcons.ChevronRight className="h-3 w-3" />

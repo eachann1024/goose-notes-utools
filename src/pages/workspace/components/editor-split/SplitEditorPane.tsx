@@ -94,7 +94,6 @@ export function SplitEditorPane({
           >
             <div className="flex min-h-full flex-col px-14 pt-1">
               <ErrorBoundary
-                key={leaf.id}
                 resetKey={leaf.id}
                 fallback={(_, reset) => (
                   <div className="flex min-h-[260px] flex-col items-center justify-center gap-3 text-center text-sm text-muted-foreground">

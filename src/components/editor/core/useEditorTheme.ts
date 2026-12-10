@@ -1,6 +1,21 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import type { EditorSettings } from "@/components/editor/platform/hostContext";
+
+export function resolveEffectiveTheme(
+  theme: EditorSettings["theme"],
+): "light" | "dark" {
+  if (theme === "dark") return "dark";
+  if (theme === "system") {
+    if (typeof window !== "undefined") {
+      return window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+    }
+    return "light";
+  }
+  return "light";
+}
 
 export function useEditorTheme({
   theme,
@@ -9,17 +24,9 @@ export function useEditorTheme({
   theme: EditorSettings["theme"];
   setEffectiveTheme: Dispatch<SetStateAction<"light" | "dark">>;
 }) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const resolve = () => {
-      if (theme === "dark") {
-        setEffectiveTheme("dark");
-        return;
-      }
-      if (theme === "system") {
-        setEffectiveTheme(window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-        return;
-      }
-      setEffectiveTheme("light");
+      setEffectiveTheme(resolveEffectiveTheme(theme));
     };
     resolve();
     if (theme === "system") {
@@ -28,5 +35,5 @@ export function useEditorTheme({
       mq.addEventListener("change", handler);
       return () => mq.removeEventListener("change", handler);
     }
-  }, [theme]);
+  }, [theme, setEffectiveTheme]);
 }

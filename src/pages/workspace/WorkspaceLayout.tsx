@@ -505,6 +505,7 @@ function NotebookEditorSplitColumn({
 
   useLayoutEffect(() => {
     if (!activeTabId || !activePageId) return;
+    if (useEditorSplit.getState().getStateForTab(activeTabId)) return;
     useEditorSplit.getState().ensureTab(activeTabId, activePageId);
   }, [activeTabId, activePageId]);
 

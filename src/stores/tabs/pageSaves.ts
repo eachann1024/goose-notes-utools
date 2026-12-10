@@ -48,9 +48,8 @@ export function createPageSaveHelpers(
   state: TabsPageSaveState,
 ): Pick<TabsActionHelpers, "scheduleSetActivePage"> {
   const scheduleSetActivePage = (pageId: string | null) => {
-    state.setActivePageChain = state.setActivePageChain
-      .catch(() => {})
-      .then(() => usePages.getState().setActivePage(pageId));
+    usePages.getState().setActivePage(pageId);
+    state.setActivePageChain = Promise.resolve();
     return state.setActivePageChain;
   };
   return { scheduleSetActivePage };
