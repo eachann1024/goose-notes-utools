@@ -40,6 +40,8 @@ import { effectiveSingleTabMode } from "@/lib/tabMode";
 import { useTabs } from "@/stores/useTabs";
 import { usePersistentDismissState } from "@/hooks/usePersistentDismissState";
 import type { ExportOptions } from "@/lib/export";
+import { FeedbackPanel } from "@/components/FeedbackSheet";
+import { useFeedbackUnread } from "@/lib/feedback";
 import * as LucideIcons from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 
@@ -211,7 +213,7 @@ function GeneralTabPanel({
         <p className="mt-2 px-1 text-xs leading-relaxed text-muted-foreground">
           联网说明：默认离线运行，不主动连接外部服务器。仅在你主动使用 AI
           对话/联网搜索（访问所选模型服务商或自定义域名）、WebDAV
-          备份（访问你配置的服务器域名）、笔记外链图片（访问图片所在域名）、同意开启匿名统计/错误上报，或主动使用「反馈」（首次发送时在本地生成随机匿名标识，仅在发送或打开反馈窗口时携带该标识访问
+          备份（访问你配置的服务器域名）、笔记外链图片（访问图片所在域名）、同意开启匿名统计/错误上报，或主动使用「反馈」（首次发送时在本地生成随机匿名标识，仅在发送或打开反馈页时携带该标识访问
           feedback-api.cooool.top 拉取回复，关闭窗口即停止）时产生网络请求。
         </p>
       </SettingsSectionCard>
@@ -415,6 +417,7 @@ export function SettingsDialog({
     };
   }, [open]);
 
+  const unreadFeedback = useFeedbackUnread();
   const notebooks = useNotebooks((s) => s.notebooks);
   const createNotebook = useNotebooks((s) => s.createNotebook);
   const [activeTab, setActiveTab] = useState<SettingsTab>(
@@ -563,6 +566,8 @@ export function SettingsDialog({
           onTabChange={setActiveTab}
           onClose={() => onOpenChange(false)}
           tabs={SETTINGS_TABS}
+          badgeTabIds={{ feedback: unreadFeedback }}
+          contentLayout={activeTab === "feedback" ? "fill" : "scroll"}
           feedbackBanner={null}
           appsBanner={renderRecommendedAppsBanner({
             appsBannerVisible,
@@ -602,6 +607,10 @@ export function SettingsDialog({
               onOpenResetDialog={() => setResetDialogOpen(true)}
               onResetAndImport={handleReset}
             />
+          )}
+
+          {open && activeTab === "feedback" && (
+            <FeedbackPanel project="notes" />
           )}
         </SettingsScaffold>
       </DialogShell>

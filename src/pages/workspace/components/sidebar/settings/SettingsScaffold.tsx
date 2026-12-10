@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { Fragment, useLayoutEffect, useRef, type ReactNode } from "react";
 import { Settings as SettingsIcon, X } from "lucide-react";
 import type { SettingsTab, SettingsTabConfig } from "./types";
 
@@ -10,6 +10,8 @@ interface SettingsScaffoldProps {
   children: ReactNode;
   feedbackBanner?: ReactNode;
   appsBanner?: ReactNode;
+  badgeTabIds?: Partial<Record<SettingsTab, boolean>>;
+  contentLayout?: "scroll" | "fill";
 }
 
 export function SettingsScaffold({
@@ -20,21 +22,38 @@ export function SettingsScaffold({
   children,
   feedbackBanner,
   appsBanner,
+  badgeTabIds,
+  contentLayout = "scroll",
 }: SettingsScaffoldProps) {
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const scrollPositionsRef = useRef<Partial<Record<SettingsTab, number>>>({});
   const previousActiveTabRef = useRef<SettingsTab>(activeTab);
+  const previousLayoutRef = useRef<"scroll" | "fill">(contentLayout);
 
   useLayoutEffect(() => {
     const scrollContainer = scrollContainerRef.current;
     const previousActiveTab = previousActiveTabRef.current;
+    const previousLayout = previousLayoutRef.current;
 
-    if (!scrollContainer || previousActiveTab === activeTab) return;
+    if (previousActiveTab === activeTab && previousLayout === contentLayout) {
+      return;
+    }
 
-    scrollPositionsRef.current[previousActiveTab] = scrollContainer.scrollTop;
-    scrollContainer.scrollTop = scrollPositionsRef.current[activeTab] ?? 0;
+    if (
+      previousLayout === "scroll" &&
+      contentLayout === "scroll" &&
+      scrollContainer
+    ) {
+      scrollPositionsRef.current[previousActiveTab] = scrollContainer.scrollTop;
+    }
+
+    if (contentLayout === "scroll" && scrollContainer) {
+      scrollContainer.scrollTop = scrollPositionsRef.current[activeTab] ?? 0;
+    }
+
     previousActiveTabRef.current = activeTab;
-  }, [activeTab]);
+    previousLayoutRef.current = contentLayout;
+  }, [activeTab, contentLayout]);
 
   const handleTabChange = (tab: SettingsTab) => {
     const scrollContainer = scrollContainerRef.current;
@@ -54,18 +73,18 @@ export function SettingsScaffold({
 
   return (
     <div className="workspace-shell flex h-full flex-col bg-[hsl(var(--goose-shell-bg))] text-foreground">
-      <div className="flex h-[52px] w-full shrink-0 items-center justify-between gap-8 border-b border-[var(--goose-divider-subtle)] bg-[var(--goose-settings-header-bg)] px-5">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[var(--goose-surface-hover)] text-foreground">
-            <SettingsIcon className="h-4 w-4" strokeWidth={1.75} />
+      <div className="flex h-[44px] w-full shrink-0 items-center justify-between gap-8 border-b border-[var(--goose-divider-subtle)] bg-[var(--goose-settings-header-bg)] px-4">
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] bg-[var(--goose-surface-hover)] text-foreground">
+            <SettingsIcon className="h-3.5 w-3.5" strokeWidth={1.75} />
           </div>
-          <h1 className="truncate text-[15px] font-semibold leading-none tracking-[-0.01em] text-foreground">
+          <h1 className="truncate text-[14px] font-semibold leading-none tracking-[-0.01em] text-foreground">
             设置
           </h1>
         </div>
         <button
           type="button"
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-muted-foreground transition-none hover:bg-[var(--goose-interactive-hover)] hover:text-foreground"
+          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] text-muted-foreground transition-none hover:bg-[var(--goose-interactive-hover)] hover:text-foreground"
           aria-label="关闭"
           onClick={onClose}
         >
@@ -82,24 +101,35 @@ export function SettingsScaffold({
             {tabs.map((tab) => {
               const Icon = tab.icon;
               const isSelected = activeTab === tab.id;
+              const hasBadge = Boolean(badgeTabIds?.[tab.id]);
               return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => handleTabChange(tab.id)}
-                  className={cn(
-                    "flex h-auto w-auto shrink-0 cursor-pointer items-center justify-start gap-2.5 rounded-[10px] px-3 py-2.5 text-[14px] transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:w-full",
-                    isSelected
-                      ? "bg-[var(--goose-interactive-selected)] font-medium text-[var(--goose-interactive-selected-fg)]"
-                      : "font-normal text-muted-foreground hover:bg-[var(--goose-interactive-hover)] hover:text-foreground",
-                  )}
-                >
-                  <Icon
-                    className="h-4 w-4 shrink-0"
-                    strokeWidth={isSelected ? 1.85 : 1.75}
-                  />
-                  <span>{tab.label}</span>
-                </button>
+                <Fragment key={tab.id}>
+                  {tab.dividerBefore ? (
+                    <div className="my-2 hidden border-t border-[var(--goose-divider-subtle)] md:block" />
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => handleTabChange(tab.id)}
+                    className={cn(
+                      "flex h-auto w-auto shrink-0 cursor-pointer items-center justify-start gap-2.5 whitespace-nowrap rounded-[10px] px-3 py-2.5 text-[14px] transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:w-full",
+                      isSelected
+                        ? "bg-[var(--goose-interactive-selected)] font-medium text-[var(--goose-interactive-selected-fg)]"
+                        : "font-normal text-muted-foreground hover:bg-[var(--goose-interactive-hover)] hover:text-foreground",
+                    )}
+                  >
+                    <Icon
+                      className="h-4 w-4 shrink-0"
+                      strokeWidth={isSelected ? 1.85 : 1.75}
+                    />
+                    <span>{tab.label}</span>
+                    {hasBadge ? (
+                      <span
+                        className="ml-auto h-2 w-2 shrink-0 rounded-full bg-destructive"
+                        aria-hidden
+                      />
+                    ) : null}
+                  </button>
+                </Fragment>
               );
             })}
           </nav>
@@ -113,13 +143,19 @@ export function SettingsScaffold({
         </aside>
 
         <div className="min-h-0 min-w-0 flex-1 overflow-hidden rounded-[16px] bg-[hsl(var(--goose-editor-bg))] shadow-[var(--goose-main-sheet-shadow)]">
-          <div
-            ref={scrollContainerRef}
-            onScroll={handleScroll}
-            className="h-full overflow-y-auto px-5 pt-5 pb-8 md:px-9 md:pt-6"
-          >
-            <div className="mx-auto w-full max-w-[740px]">{children}</div>
-          </div>
+          {contentLayout === "fill" ? (
+            <div className="flex h-full min-h-0 flex-col overflow-hidden">
+              {children}
+            </div>
+          ) : (
+            <div
+              ref={scrollContainerRef}
+              onScroll={handleScroll}
+              className="h-full overflow-y-auto px-5 pt-5 pb-8 md:px-9 md:pt-6"
+            >
+              <div className="mx-auto w-full max-w-[740px]">{children}</div>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -6,12 +6,13 @@ import {
 } from "@/lib/sidebarListCollapse";
 import { usePages } from "@/stores/usePages";
 import { useSidebarView } from "@/stores/useSidebarView";
+import type { SettingsTab } from "../settings/types";
 
 interface UseSidebarEffectsOptions {
   activePageId?: string | null | undefined;
   activeNotebookId?: string | null | undefined;
   currentView: string;
-  onOpenSettings: (tab?: "general" | "appearance" | "ai" | "data") => void;
+  onOpenSettings: (tab?: SettingsTab) => void;
 }
 
 export function useSidebarEffects({
@@ -97,7 +98,7 @@ export function useSidebarEffects({
 
   useEffect(() => {
     const handleOpenSettings = (event: Event) => {
-      const customEvent = event as CustomEvent<{ tab?: "general" | "appearance" | "ai" | "data" }>;
+      const customEvent = event as CustomEvent<{ tab?: SettingsTab }>;
       onOpenSettings(customEvent.detail?.tab);
       if (customEvent.detail?.tab) {
         window.dispatchEvent(

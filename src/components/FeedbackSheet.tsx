@@ -4,18 +4,13 @@ import {
   useRef,
   useState,
   type FormEvent,
+  type ReactNode,
 } from "react";
-import { X, ImagePlus, Video } from "lucide-react";
+import { ImagePlus, MessageSquare, Shield, Video, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { GripTextarea, gripPaint } from "@/components/ui/grip-textarea";
-import { textareaClass } from "@/components/ui/textarea";
+import { isImeKeyboardEvent } from "@/hooks/useImeInput";
 import { hostRuntime } from "@/lib/host";
 import {
   feedbackFetch,
@@ -34,6 +29,7 @@ const drafts = new Map<
     requestId: string;
   }
 >();
+
 function Attachment({
   messageId,
   file,
@@ -75,12 +71,15 @@ function Attachment({
         type="button"
         variant="ghost"
         size="sm"
+        className="h-7 px-2 text-[12px] transition-none"
         onClick={() => setAttempt((value) => value + 1)}
       >
         附件加载失败，重试
       </Button>
     ) : (
-      <span className="block text-sm text-muted-foreground">正在加载附件…</span>
+      <span className="block text-[12px] text-muted-foreground">
+        正在加载附件…
+      </span>
     );
   return file.kind === "video" ? (
     <video
@@ -100,12 +99,12 @@ function Attachment({
   );
 }
 
-export function FeedbackSheet({
+export function FeedbackPanel({
   project,
-  onClose,
+  headerExtra,
 }: {
   project: string;
-  onClose: () => void;
+  headerExtra?: ReactNode;
 }) {
   const saved = drafts.get(project);
   const [message, setMessage] = useState(saved?.message || "");
@@ -124,6 +123,7 @@ export function FeedbackSheet({
   const viewport = useRef<HTMLDivElement>(null);
   const followLatest = useRef(false);
   const revealSent = useRef(false);
+
   useLayoutEffect(() => {
     const root = viewport.current;
     if (root && (revealSent.current || followLatest.current)) {
@@ -132,6 +132,7 @@ export function FeedbackSheet({
       followLatest.current = true;
     }
   }, [messages]);
+
   const messageNodes = useRef(new Map<string, HTMLDivElement>());
   const seen = useRef(new Set<string>());
   const marking = useRef(false);
@@ -150,9 +151,11 @@ export function FeedbackSheet({
     video,
     requestId: requestId.current,
   };
+
   function changed() {
     requestId.current = crypto.randomUUID();
   }
+
   useEffect(
     () => () => {
       drafts.set(project, draft.current);
@@ -160,6 +163,7 @@ export function FeedbackSheet({
     },
     [project],
   );
+
   useEffect(() => {
     let active = true;
     const abort = new AbortController();
@@ -194,6 +198,7 @@ export function FeedbackSheet({
       document.removeEventListener("visibilitychange", refresh);
     };
   }, [project]);
+
   useEffect(() => {
     const root = viewport.current;
     if (!root) return;
@@ -263,8 +268,8 @@ export function FeedbackSheet({
       document.removeEventListener("visibilitychange", focused);
     };
   }, [messages, project, readRetry]);
-  async function submit(event: FormEvent) {
-    event.preventDefault();
+
+  async function sendFeedback() {
     if (sendingRef.current) return;
     if (!message.trim()) {
       setStatus("请输入消息");
@@ -333,37 +338,62 @@ export function FeedbackSheet({
       setSending(false);
     }
   }
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    void sendFeedback();
+  }
+
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-    >
-      <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
-        <DialogHeader className="border-b border-[var(--goose-divider-subtle)] bg-[var(--goose-settings-header-bg)] px-5 py-4">
-          <DialogTitle>反馈</DialogTitle>
-        </DialogHeader>
-        <div
-          ref={viewport}
-          onScroll={(event) => {
-            const root = event.currentTarget;
-            followLatest.current =
-              root.scrollHeight - root.scrollTop - root.clientHeight < 40;
-          }}
-          className="min-h-48 flex-1 space-y-4 overflow-y-auto bg-[var(--goose-clay-card-bg)] p-5"
-          style={{ maxHeight: "45vh" }}
-          aria-label="反馈聊天记录"
-          role="log"
-        >
-          {!messages.length ? (
-            <p className="py-10 text-center text-sm leading-relaxed text-muted-foreground">
-              {loading
-                ? "正在加载…"
-                : "遇到的问题或想要的功能都可以直接留言，我们的回复会显示在这里。首次发送时才会在本地生成匿名标识，并连接 feedback-api.cooool.top；之后只在打开本窗口时刷新回复，关闭即停止。"}
-            </p>
-          ) : (
-            messages.map((entry) => (
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex h-[40px] shrink-0 items-center justify-between gap-3 border-b border-[var(--goose-divider-subtle)] px-5 select-none">
+        <h2 className="truncate text-[13.5px] font-semibold text-foreground">
+          问题反馈
+        </h2>
+        <div className="flex shrink-0 items-center gap-2">
+          <span
+            className="inline-flex items-center gap-1 text-[11.5px] text-muted-foreground"
+            title="首次发送时仅在本地生成匿名标识，关闭窗口即停止刷新"
+          >
+            <Shield className="h-3 w-3 shrink-0" />
+            <span>匿名对话 · 仅打开时刷新</span>
+          </span>
+          {headerExtra}
+        </div>
+      </div>
+
+      <div
+        ref={viewport}
+        onScroll={(event) => {
+          const root = event.currentTarget;
+          followLatest.current =
+            root.scrollHeight - root.scrollTop - root.clientHeight < 40;
+        }}
+        className="flex-1 min-h-0 overflow-y-auto px-5 py-4"
+        aria-label="反馈聊天记录"
+        role="log"
+      >
+        {!messages.length ? (
+          <div className="flex h-full min-h-[180px] flex-col items-center justify-center gap-2 text-center">
+            <div className="flex h-9 w-9 items-center justify-center rounded-[11px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] text-muted-foreground shadow-[var(--goose-icon-well-shadow)]">
+              <MessageSquare className="h-4 w-4" />
+            </div>
+            {loading ? (
+              <p className="text-[13px] text-muted-foreground">正在加载对话…</p>
+            ) : (
+              <div className="space-y-1">
+                <p className="text-[13.5px] font-medium text-foreground">
+                  遇到问题或有新想法，直接说就行
+                </p>
+                <p className="text-[12px] text-muted-foreground">
+                  我们的回复会直接显示在这里，可随时继续聊
+                </p>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-3.5">
+            {messages.map((entry) => (
               <div
                 key={entry.id}
                 data-message-id={entry.id}
@@ -374,11 +404,19 @@ export function FeedbackSheet({
                 className={`flex ${entry.role === "user" ? "justify-end" : "justify-start"}`}
               >
                 <div
-                  className={`max-w-[85%] space-y-2 rounded-[14px] px-4 py-3 ${entry.role === "user" ? "rounded-tr-[4px] bg-primary text-primary-foreground shadow-[0_4px_12px_rgba(15,23,42,0.1)]" : "rounded-tl-[4px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-icon-well-bg)] text-foreground shadow-[var(--goose-icon-well-shadow)]"}`}
+                  className={`max-w-[82%] space-y-1.5 rounded-[12px] px-3.5 py-2.5 text-[13px] leading-[1.6] ${
+                    entry.role === "user"
+                      ? "rounded-tr-[4px] bg-primary text-primary-foreground shadow-[0_2px_8px_rgba(15,23,42,0.08)]"
+                      : "rounded-tl-[4px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] text-foreground"
+                  }`}
                 >
                   <time
                     dateTime={entry.at}
-                    className={`block text-xs ${entry.role === "user" ? "text-primary-foreground opacity-80" : "text-muted-foreground"}`}
+                    className={`block text-[11px] ${
+                      entry.role === "user"
+                        ? "text-primary-foreground opacity-80"
+                        : "text-muted-foreground"
+                    }`}
                   >
                     {new Date(entry.at).toLocaleString("zh-CN", {
                       month: "numeric",
@@ -387,7 +425,7 @@ export function FeedbackSheet({
                       minute: "2-digit",
                     })}
                   </time>
-                  <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">
+                  <p className="whitespace-pre-wrap break-words">
                     {entry.message}
                   </p>
                   {entry.files.map((file) => (
@@ -399,17 +437,20 @@ export function FeedbackSheet({
                   ))}
                 </div>
               </div>
-            ))
-          )}
-        </div>
-        <form className="grid gap-3 border-t border-[var(--goose-divider-subtle)] bg-[hsl(var(--goose-editor-bg))] p-4" onSubmit={submit}>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <form className="shrink-0 px-4 pb-4 pt-2" onSubmit={submit}>
+        <div className="rounded-[12px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] p-2.5 focus-within:border-[var(--goose-clay-card-hover-border)]">
           <GripTextarea
-            className={`${textareaClass} min-h-16`}
+            className="block w-full border-0 bg-transparent px-1 py-0.5 text-[13px] leading-[1.6] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-50"
             paint={gripPaint.goose}
             gripLabel="反馈内容"
-            minHeight={64}
+            minHeight={56}
             aria-label="反馈内容"
-            placeholder="聊聊遇到的问题或新想法，我们的回复会直接显示在这里，可随时继续对话…"
+            placeholder="说说遇到的问题，或想要的新功能…"
             value={message}
             maxLength={4000}
             disabled={sending}
@@ -417,109 +458,166 @@ export function FeedbackSheet({
               changed();
               setMessage(event.target.value);
             }}
-          />
-          <Input
-            aria-label="邮箱，选填"
-            placeholder="邮箱，选填"
-            type="email"
-            value={contact}
-            disabled={sending}
-            onChange={(event) => {
-              changed();
-              setContact(event.target.value);
+            onKeyDown={(event) => {
+              if (
+                isImeKeyboardEvent(event.nativeEvent) ||
+                isImeKeyboardEvent(event)
+              ) {
+                return;
+              }
+              if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+                event.preventDefault();
+                void sendFeedback();
+              }
             }}
           />
+
           {images.length > 0 || video ? (
-            <div className="flex flex-wrap gap-2">
+            <div className="mt-2 flex flex-wrap gap-1.5 px-1">
               {images.map((file, index) => (
-                <Button
+                <button
                   key={`${file.name}-${index}`}
                   type="button"
-                  variant="secondary"
-                  size="sm"
                   disabled={sending}
                   onClick={() => {
                     changed();
                     setImages(images.filter((_, i) => i !== index));
                   }}
+                  className="inline-flex max-w-[200px] items-center gap-1 rounded-[7px] border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] px-2 py-0.5 text-[11.5px] text-foreground transition-none hover:bg-[var(--goose-surface-hover)] active:bg-[var(--goose-surface-active)] disabled:pointer-events-none disabled:opacity-50"
                 >
-                  {file.name}
-                  <X className="h-3 w-3" />
-                </Button>
+                  <span className="truncate">{file.name}</span>
+                  <X className="h-3 w-3 shrink-0 text-muted-foreground" />
+                </button>
               ))}
               {video ? (
-                <Button
+                <button
                   type="button"
-                  variant="secondary"
-                  size="sm"
                   disabled={sending}
                   onClick={() => {
                     changed();
                     setVideo(null);
                   }}
+                  className="inline-flex max-w-[200px] items-center gap-1 rounded-[7px] border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] px-2 py-0.5 text-[11.5px] text-foreground transition-none hover:bg-[var(--goose-surface-hover)] active:bg-[var(--goose-surface-active)] disabled:pointer-events-none disabled:opacity-50"
                 >
-                  {video.name}
-                  <X className="h-3 w-3" />
-                </Button>
+                  <span className="truncate">{video.name}</span>
+                  <X className="h-3 w-3 shrink-0 text-muted-foreground" />
+                </button>
               ) : null}
             </div>
           ) : null}
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              disabled={sending}
-              onClick={() => imageRef.current?.click()}
-            >
-              <ImagePlus className="h-4 w-4" />
-              图片
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              disabled={sending}
-              onClick={() => videoRef.current?.click()}
-            >
-              <Video className="h-4 w-4" />
-              视频
-            </Button>
-            <Button className="ml-auto" type="submit" disabled={sending}>
-              {sending ? "发送中…" : "发送"}
-            </Button>
-          </div>
-          <Input
-            ref={imageRef}
-            className="sr-only"
-            type="file"
-            accept="image/jpeg,image/png,image/gif,image/webp"
-            multiple
-            aria-label="图片，最多 4 张，每张 20MB"
-            onChange={(event) => {
-              changed();
-              setImages(Array.from(event.target.files || []).slice(0, 4));
-              event.target.value = "";
-            }}
-          />
-          <Input
-            ref={videoRef}
-            className="sr-only"
-            type="file"
-            accept="video/mp4,video/webm,video/quicktime"
-            aria-label="视频，1 个，最大 95MB"
-            onChange={(event) => {
-              changed();
-              setVideo(event.target.files?.[0] || null);
-              event.target.value = "";
-            }}
-          />
+
           {status ? (
-            <p role="status" className="text-sm text-[var(--goose-color-danger)]">
+            <p
+              role="status"
+              className="mt-1.5 px-1 text-[12px] text-[var(--goose-color-danger)]"
+            >
               {status}
             </p>
           ) : null}
-        </form>
+
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 border-t border-[var(--goose-divider-subtle)] pt-2">
+            <button
+              type="button"
+              disabled={sending}
+              onClick={() => imageRef.current?.click()}
+              className="inline-flex h-7 items-center gap-1.5 rounded-[7px] px-2 text-[12px] font-medium text-muted-foreground transition-none hover:bg-[var(--goose-interactive-hover)] hover:text-foreground active:bg-[var(--goose-surface-active)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+            >
+              <ImagePlus className="h-3.5 w-3.5 shrink-0" />
+              <span>{images.length > 0 ? `图片 (${images.length})` : "图片"}</span>
+            </button>
+            <button
+              type="button"
+              disabled={sending}
+              onClick={() => videoRef.current?.click()}
+              className="inline-flex h-7 items-center gap-1.5 rounded-[7px] px-2 text-[12px] font-medium text-muted-foreground transition-none hover:bg-[var(--goose-interactive-hover)] hover:text-foreground active:bg-[var(--goose-surface-active)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+            >
+              <Video className="h-3.5 w-3.5 shrink-0" />
+              <span>{video ? "视频 (1)" : "视频"}</span>
+            </button>
+            <input
+              aria-label="邮箱（选填）"
+              placeholder="邮箱（选填）"
+              type="email"
+              value={contact}
+              disabled={sending}
+              onChange={(event) => {
+                changed();
+                setContact(event.target.value);
+              }}
+              className="h-7 w-[148px] rounded-[7px] border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] px-2 text-[12px] text-foreground placeholder:text-muted-foreground transition-none focus:border-[var(--goose-accent-focus)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 sm:w-[172px]"
+            />
+            <Button
+              className="ml-auto h-7 rounded-[8px] px-3.5 text-[12px] transition-none"
+              type="submit"
+              disabled={sending}
+            >
+              {sending ? "发送中…" : "发送"}
+            </Button>
+          </div>
+        </div>
+
+        <input
+          ref={imageRef}
+          className="sr-only"
+          type="file"
+          accept="image/jpeg,image/png,image/gif,image/webp"
+          multiple
+          aria-label="图片，最多 4 张，每张 20MB"
+          onChange={(event) => {
+            changed();
+            setImages(Array.from(event.target.files || []).slice(0, 4));
+            event.target.value = "";
+          }}
+        />
+        <input
+          ref={videoRef}
+          className="sr-only"
+          type="file"
+          accept="video/mp4,video/webm,video/quicktime"
+          aria-label="视频，1 个，最大 95MB"
+          onChange={(event) => {
+            changed();
+            setVideo(event.target.files?.[0] || null);
+            event.target.value = "";
+          }}
+        />
+      </form>
+    </div>
+  );
+}
+
+export function FeedbackSheet({
+  project,
+  onClose,
+}: {
+  project: string;
+  onClose: () => void;
+}) {
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <DialogContent
+        hideClose
+        className="flex h-[min(640px,85vh)] max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl"
+      >
+        <DialogTitle className="sr-only">问题反馈</DialogTitle>
+        <FeedbackPanel
+          project={project}
+          headerExtra={
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="关闭"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] text-muted-foreground transition-none hover:bg-[var(--goose-interactive-hover)] hover:text-foreground active:bg-[var(--goose-surface-active)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          }
+        />
       </DialogContent>
     </Dialog>
   );

@@ -6,10 +6,12 @@ export type SettingsTab =
   | "local-folder"
   | "appearance"
   | "ai"
-  | "data";
+  | "data"
+  | "feedback";
 
 export interface SettingsTabConfig {
   id: SettingsTab;
   label: string;
   icon: LucideIcon;
+  dividerBefore?: boolean;
 }

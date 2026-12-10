@@ -1,6 +1,5 @@
-import { memo, useState } from "react";
+import { memo } from "react";
 import * as LucideIcons from "lucide-react";
-import { FeedbackSheet } from "@/components/FeedbackSheet";
 import { useFeedbackUnread } from "@/lib/feedback";
 import {
   Tooltip,
@@ -30,7 +29,6 @@ export const SidebarFooter = memo(function SidebarFooter({
 }: SidebarFooterProps) {
   const unreadFeedback = useFeedbackUnread();
   const theme = useSettings((s) => s.theme);
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const toggleDarkMode = useSettings((s) => s.toggleDarkMode);
   const toggleSidebarShortcut = useSettings(
     (s) => s.appShortcuts.toggleSidebar,
@@ -122,12 +120,15 @@ export const SidebarFooter = memo(function SidebarFooter({
             <TooltipTrigger asChild>
               <button
                 type="button"
-                className={cn(btnClass, "relative")}
-                aria-label={unreadFeedback ? "反馈，有新回复" : "反馈"}
-                data-feedback-entry
-                onClick={() => setFeedbackOpen(true)}
+                className={cn(btnClass, "relative", isSettingsOpen && activeClass)}
+                aria-label={unreadFeedback ? "设置，有新反馈回复" : "设置"}
+                aria-pressed={isSettingsOpen}
+                data-active={isSettingsOpen ? "true" : "false"}
+                onPointerEnter={onPrefetchSettings}
+                onFocus={onPrefetchSettings}
+                onClick={onOpenSettings}
               >
-                <LucideIcons.MessageSquare className="h-4 w-4" />
+                <LucideIcons.Settings className="h-4 w-4" />
                 {unreadFeedback ? (
                   <span
                     className="absolute right-1 top-1 h-2 w-2 rounded-full bg-destructive"
@@ -137,28 +138,7 @@ export const SidebarFooter = memo(function SidebarFooter({
               </button>
             </TooltipTrigger>
             <TooltipContent side="top">
-              <span>{unreadFeedback ? "反馈（有新回复）" : "反馈"}</span>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-        <TooltipProvider delayDuration={600}>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                className={cn(btnClass, isSettingsOpen && activeClass)}
-                aria-label="设置"
-                aria-pressed={isSettingsOpen}
-                data-active={isSettingsOpen ? "true" : "false"}
-                onPointerEnter={onPrefetchSettings}
-                onFocus={onPrefetchSettings}
-                onClick={onOpenSettings}
-              >
-                <LucideIcons.Settings className="h-4 w-4" />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="top">
-              <span>设置</span>
+              <span>{unreadFeedback ? "设置（有新回复）" : "设置"}</span>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
@@ -181,9 +161,6 @@ export const SidebarFooter = memo(function SidebarFooter({
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
-      {feedbackOpen ? (
-        <FeedbackSheet project="notes" onClose={() => setFeedbackOpen(false)} />
-      ) : null}
     </div>
   );
 });

@@ -8,6 +8,12 @@ export const SETTINGS_TABS: SettingsTabConfig[] = [
   { id: "appearance", label: "外观主题", icon: LucideIcons.Laptop },
   { id: "ai", label: "AI 助手", icon: LucideIcons.Sparkles },
   { id: "data", label: "数据管理", icon: LucideIcons.Database },
+  {
+    id: "feedback",
+    label: "问题反馈",
+    icon: LucideIcons.MessageSquare,
+    dividerBefore: true,
+  },
 ];
 
 export const BLOCK_APP = {
