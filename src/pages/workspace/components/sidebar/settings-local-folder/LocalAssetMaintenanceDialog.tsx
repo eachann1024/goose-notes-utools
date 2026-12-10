@@ -13,6 +13,7 @@ import {
   LocalAssetKindIcon,
   assetDirectoryLabel,
 } from "./assetPresentation";
+import { useResetAfterClose } from "@/components/ui/useResetAfterClose";
 
 export interface LocalAssetMaintenanceDialogProps {
   open: boolean;
@@ -34,15 +35,16 @@ export function LocalAssetMaintenanceDialog({
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    if (!open) {
-      setSelectedPaths([]);
-      setConfirming(false);
-      setDeleting(false);
-      return;
-    }
+    if (!open) return;
     setSelectedPaths([]);
     setConfirming(false);
   }, [open]);
+
+  useResetAfterClose(open, () => {
+    setSelectedPaths([]);
+    setConfirming(false);
+    setDeleting(false);
+  });
 
   useEffect(() => {
     if (!open) return;

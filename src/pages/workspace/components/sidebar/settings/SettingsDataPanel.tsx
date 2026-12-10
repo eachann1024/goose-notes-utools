@@ -134,6 +134,9 @@ export function SettingsDataPanel({
     onConfirm: () => void | Promise<void>;
     onCancel?: () => void;
   } | null>(null);
+  // 只收起不清空：淡出期间标题 / 描述仍在，对话框不会先变空再消失。
+  const closeConfirm = () =>
+    setConfirmConfig((current) => (current ? { ...current, open: false } : current));
 
   useEffect(() => {
     setTempUrl(webdavUrl);
@@ -791,7 +794,7 @@ export function SettingsDataPanel({
         onOpenChange={(open) => {
           if (!open) {
             confirmConfig?.onCancel?.();
-            setConfirmConfig(null);
+            closeConfirm();
           }
         }}
         title={confirmConfig?.title}
@@ -806,7 +809,7 @@ export function SettingsDataPanel({
               className="rounded-[10px]"
               onClick={() => {
                 confirmConfig?.onCancel?.();
-                setConfirmConfig(null);
+                closeConfirm();
               }}
             >
               取消
@@ -816,7 +819,7 @@ export function SettingsDataPanel({
               className="rounded-[10px]"
               onClick={async () => {
                 const onConfirm = confirmConfig?.onConfirm;
-                setConfirmConfig(null);
+                closeConfirm();
                 if (onConfirm) {
                   await onConfirm();
                 }

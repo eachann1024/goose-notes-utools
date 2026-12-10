@@ -2,6 +2,7 @@ import { renderNotebookIcon } from "./notebookUtils";
 import { IconSelector } from "@/pages/workspace/components/shared/IconSelector";
 import { AlertTriangle, Save } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
+import { useResetAfterClose } from "@/components/ui/useResetAfterClose";
 
 interface NotebookEditDialogProps {
   open: boolean;
@@ -40,12 +41,10 @@ export function NotebookEditDialog({
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleteConfirmInput, setDeleteConfirmInput] = useState("");
 
-  useEffect(() => {
-    if (!open) {
-      setShowDeleteConfirm(false);
-      setDeleteConfirmInput("");
-    }
-  }, [open]);
+  useResetAfterClose(open, () => {
+    setShowDeleteConfirm(false);
+    setDeleteConfirmInput("");
+  });
 
   useEffect(() => {
     if (open) {

@@ -22,6 +22,7 @@ import { useLocalFolderTargetPicker } from "@/stores/useLocalFolderTargetPicker"
 import { usePages } from "@/stores/usePages";
 import { useSidebarView } from "@/stores/useSidebarView";
 import { useTabs } from "@/stores/useTabs";
+import { useResetAfterClose } from "@/components/ui/useResetAfterClose";
 
 export function LocalFolderTargetPicker() {
   const {
@@ -49,11 +50,10 @@ export function LocalFolderTargetPicker() {
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
+  useResetAfterClose(open, () => setQuery(""));
+
   useEffect(() => {
-    if (!open) {
-      setQuery("");
-      return;
-    }
+    if (!open) return;
     const timer = window.setTimeout(() => inputRef.current?.focus(), 0);
     return () => window.clearTimeout(timer);
   }, [open]);

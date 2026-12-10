@@ -410,6 +410,7 @@ declare global {
   const isHiddenFolderMatcher: typeof import('./lib/local-folder-hidden-rules').isHiddenFolderMatcher
   const isImageUploadFile: typeof import('./components/editor/utils/pasteClipboardImage').isImageUploadFile
   const isImeKeyboardEvent: typeof import('./hooks/useImeInput').isImeKeyboardEvent
+  const isInlineOnlyEdit: typeof import('./components/editor/utils/inlineOnlyEdit').isInlineOnlyEdit
   const isInsideToggle: typeof import('./components/editor/utils/toggleNesting').isInsideToggle
   const isInteractiveEditorTarget: typeof import('./components/editor/utils/selection').isInteractiveEditorTarget
   const isInternalAssetRef: typeof import('./lib/internalAssetRef').isInternalAssetRef
@@ -695,6 +696,7 @@ declare global {
   const useQuickNote: typeof import('./stores/useQuickNote').useQuickNote
   const useReducer: typeof import('react').useReducer
   const useRef: typeof import('react').useRef
+  const useResetAfterClose: typeof import('./components/ui/useResetAfterClose').useResetAfterClose
   const useResolvedTheme: typeof import('./hooks/useResolvedTheme').useResolvedTheme
   const useSettings: typeof import('./stores/settings/index').useSettings
   const useSidebarView: typeof import('./stores/useSidebarView').useSidebarView

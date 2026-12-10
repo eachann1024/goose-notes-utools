@@ -59,7 +59,17 @@ export function CommandPalette() {
   const [commandValue, setCommandValue] = useState("");
   const openPreviewTab = useTabs((s) => s.openPreviewTab);
   const openPermanentTab = useTabs((s) => s.openPermanentTab);
-  const pages = usePages((s) => (open ? s.pages : IDLE_PAGES));
+  // 关闭后继续保留结果到退场动画播完，否则列表先被清空、面板缩成一条再淡出（闪一下）。
+  const [exitHold, setExitHold] = useState(false);
+  useEffect(() => {
+    if (open) {
+      setExitHold(true);
+      return;
+    }
+    const timer = window.setTimeout(() => setExitHold(false), 240);
+    return () => window.clearTimeout(timer);
+  }, [open]);
+  const pages = usePages((s) => (open || exitHold ? s.pages : IDLE_PAGES));
   const setExpandPageId = usePages((s) => s.setExpandPageId);
   const setSearchHighlightQuery = usePages((s) => s.setSearchHighlightQuery);
   const setSearchHighlightPageId = usePages((s) => s.setSearchHighlightPageId);

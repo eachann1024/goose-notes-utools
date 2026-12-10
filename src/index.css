@@ -539,6 +539,12 @@
     animation-duration: 110ms !important;
   }
   .modal__backdrop[data-exiting="true"] {
+  /* 退场动画默认 fill-mode: none：动画播完到 React Aria 真正卸载之间会有 1~2 帧
+     弹回完全不透明（关设置页时整页闪回一下）。统一停在终点帧。 */
+  [data-exiting="true"] {
+    animation-fill-mode: forwards !important;
+  }
+
     animation-duration: 80ms !important;
   }
   .modal__container[data-entering="true"] {
