@@ -5,6 +5,28 @@
  */
 .quicknote-toaster[data-sonner-toaster] {
   --width: min(280px, calc(100vw - 48px));
+  pointer-events: none !important;
+}
+
+.quicknote-toaster[data-sonner-toaster] [data-sonner-toast] {
+  border-color: var(--goose-menu-ring) !important;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+.quicknote-toaster[data-sonner-toaster]
+  [data-sonner-toast]
+  :is(button, a, [data-close-button], [data-button]) {
+  transition: none !important;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+.quicknote-toaster[data-sonner-toaster]
+  [data-sonner-toast].goose-toast-error,
+.quicknote-toaster[data-sonner-toaster]
+  [data-sonner-toast][data-type="error"] {
+  border-color: var(--goose-color-danger) !important;
 }
 
 .quicknote-root .page-scroll-container {

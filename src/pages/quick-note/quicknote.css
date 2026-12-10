@@ -16,19 +16,18 @@ body,
 .quicknote-root {
   box-sizing: border-box;
   height: 100vh;
-  height: 100vh;
   min-height: 100%;
   width: 100vw;
   overflow: hidden;
   box-shadow:
-    inset 0 0 0 1px rgba(15, 23, 42, 0.14),
+    inset 0 0 0 1px var(--goose-menu-ring),
     inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
 .dark .quicknote-root {
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    inset 0 0 0 1px var(--goose-menu-ring),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 /* 固定标题栏：占布局高度，常驻可见；空白区拖窗，正文不再被把手/覆层误拖。 */
@@ -37,7 +36,7 @@ body,
   z-index: 20;
   flex: 0 0 auto;
   width: 100%;
-  height: 30px;
+  height: 32px;
 }
 
 /* 当前便签名常驻左侧，同时作为改名入口。 */
@@ -45,12 +44,12 @@ body,
   display: flex;
   align-items: center;
   flex: 0 1 auto;
-  max-width: min(88px, calc(50vw - 72px));
+  max-width: min(92px, calc(50vw - 68px));
   height: 22px;
   margin: 0;
-  padding: 0;
+  padding: 0 7px;
   overflow: hidden;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 6px;
   background: transparent;
   color: hsl(var(--foreground));
@@ -59,10 +58,21 @@ body,
   line-height: 1;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: none;
 }
 
 .quicknote-slot-name-display:hover {
+  background: var(--goose-surface-hover);
   color: hsl(var(--foreground));
+}
+
+.quicknote-slot-name-display:active {
+  background: var(--goose-surface-active);
+}
+
+.quicknote-slot-name-display:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--goose-accent-focus);
 }
 
 .quicknote-slot-name-text {
@@ -77,22 +87,24 @@ body,
   position: absolute;
   z-index: 22;
   box-sizing: border-box;
-  top: 3px;
+  top: 4px;
   left: 6px;
   width: calc(100% - 12px);
   height: 24px;
   margin: 0;
   padding: 0 8px;
-  border: 0;
-  border-radius: 5px;
+  border: 1px solid var(--goose-accent-focus);
+  border-radius: 7px;
   outline: none;
-  background: hsl(var(--goose-selected-bg));
+  background: var(--goose-icon-well-bg);
   color: hsl(var(--foreground));
   font-size: 12px;
   font-weight: 500;
-  line-height: 24px;
-  box-shadow: none;
+  line-height: 22px;
+  box-shadow: var(--goose-icon-well-shadow);
   pointer-events: auto;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
 }
 
 .quicknote-titlebar {
@@ -100,11 +112,13 @@ body,
   display: flex;
   align-items: center;
   height: 100%;
-  padding: 0 8px 0 10px;
+  padding: 0 8px;
   -webkit-user-select: none;
   user-select: none;
+  -webkit-app-region: drag;
+  app-region: drag;
   background: hsl(var(--goose-editor-bg));
-  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  border-bottom: 1px solid var(--goose-divider-subtle);
 }
 
 .quicknote-titlebar :is(button, input, textarea, select, a, [role="button"]) {
@@ -112,27 +126,29 @@ body,
   app-region: no-drag;
 }
 
-.dark .quicknote-titlebar {
-  border-bottom-color: rgba(255, 255, 255, 0.08);
-}
-
-/* 改名时顶部只保留全宽输入框：隐藏标题栏控件。 */
+/* 改名时顶部只保留全宽输入框：隐藏标题栏控件并停用拖窗，避免抢占输入选区。 */
 .quicknote-titlebar-reveal-zone[data-renaming="true"] .quicknote-titlebar {
   visibility: hidden;
   pointer-events: none;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
 }
 
 .quicknote-titlebar-btn {
-  cursor: default;
+  cursor: pointer;
 }
 
 .quicknote-titlebar-left {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   min-width: 0;
 }
 
-.quicknote-help-trigger {
+.quicknote-titlebar-action-btn,
+.quicknote-help-trigger,
+.quicknote-close-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -141,66 +157,75 @@ body,
   height: 22px;
   margin: 0;
   padding: 0;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 6px;
   background: transparent;
   color: hsl(var(--muted-foreground));
-  transition:
-    background 150ms ease,
-    color 150ms ease;
+  transition: none;
 }
 
-.quicknote-help-trigger:hover,
-.quicknote-help-trigger[data-state="open"] {
-  background: hsl(var(--goose-selected-bg));
+.quicknote-titlebar-action-btn:hover:not(:disabled),
+.quicknote-help-trigger:hover:not(:disabled),
+.quicknote-close-btn:hover:not(:disabled) {
+  background: var(--goose-surface-hover);
   color: hsl(var(--foreground));
 }
 
+.quicknote-titlebar-action-btn:active:not(:disabled),
+.quicknote-help-trigger:active:not(:disabled),
+.quicknote-close-btn:active:not(:disabled) {
+  background: var(--goose-surface-active);
+}
+
+.quicknote-titlebar-action-btn[data-state="open"],
+.quicknote-titlebar-action-btn[data-saving="true"],
+.quicknote-help-trigger[data-state="open"] {
+  background: var(--goose-interactive-selected);
+  color: var(--goose-interactive-selected-fg);
+}
+
+.quicknote-titlebar-action-btn:focus-visible,
+.quicknote-help-trigger:focus-visible,
+.quicknote-close-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--goose-accent-focus);
+}
+
+.quicknote-titlebar-action-btn:disabled,
 .quicknote-help-trigger:disabled {
   opacity: 0.45;
+  cursor: default;
 }
 
 .quicknote-slot-switcher-positioner {
   position: absolute;
+  z-index: 3;
   top: 50%;
   left: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 104px;
-  height: 22px;
+  width: 112px;
+  height: 24px;
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
 
 .quicknote-slot-switcher-interactive {
   pointer-events: auto;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
 }
 
 .quicknote-titlebar-actions {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
-  gap: 0;
+  gap: 2px;
   margin-left: auto;
-}
-
-.quicknote-close-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: hsl(var(--muted-foreground));
-}
-
-.quicknote-close-btn:hover {
-  background: hsl(var(--goose-selected-bg));
-  color: hsl(var(--foreground));
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
 }
 
 /* 标题栏已占布局高度；正文从剩余区域顶部开始。 */
@@ -242,6 +267,7 @@ body,
   right: 0 !important;
   width: 100vw !important;
   transform: none !important;
+  pointer-events: none !important;
 }
 
 /* toast 在窗口正中弹出（不贴底）：定位到视口垂直 / 水平居中，宽度按内容自适应
@@ -256,6 +282,14 @@ body,
   max-width: min(280px, calc(100vw - 48px)) !important;
   margin-inline: 0 !important;
   transform: translate(-50%, -50%) !important;
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+.quicknote-toaster[data-sonner-toaster] [data-sonner-toast][data-visible="false"],
+.quicknote-toaster[data-sonner-toaster] [data-sonner-toast][data-removed="true"] {
+  pointer-events: none !important;
 }
 
 /* 速记滚动区：只保留纵向滚动；横向始终裁切，避免 Cmd+/- 缩放残留底栏滚动条。 */
@@ -284,14 +318,29 @@ body,
   background: rgba(82, 82, 82, 0.45);
 }
 
+.dark .quicknote-root .page-scroll-container:hover,
+.dark .quicknote-root .page-scroll-container:focus-within {
+  scrollbar-color: rgba(212, 212, 212, 0.22) transparent;
+}
+.dark .quicknote-root .page-scroll-container:hover::-webkit-scrollbar-thumb,
+.dark .quicknote-root .page-scroll-container:focus-within::-webkit-scrollbar-thumb {
+  background: rgba(212, 212, 212, 0.22);
+}
+.dark .quicknote-root .page-scroll-container::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 212, 212, 0.38);
+}
+
 /* 说明层受 Radix 计算出的可用高度约束。标题和改名入口固定，正文在矮窗中滚动。 */
 .quicknote-help-popover {
   display: flex;
   max-height: var(--goose-popover-available-height);
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   overflow: hidden;
-  line-height: 1.6;
+  border-color: var(--goose-menu-ring);
+  line-height: 1.55;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
 }
 
 .quicknote-help-heading {
@@ -299,19 +348,49 @@ body,
 }
 
 .quicknote-help-heading p {
-  margin: 4px 0 0;
+  margin: 2px 0 0;
   color: hsl(var(--muted-foreground));
 }
 
 .quicknote-help-rename {
   flex: 0 0 auto;
-  padding: 8px;
-  border-radius: 8px;
-  background: var(--goose-interactive-hover);
+  padding: 8px 10px;
+  border: 1px solid var(--goose-clay-card-border);
+  border-radius: 10px;
+  background: var(--goose-clay-card-bg);
+  transition: none;
 }
 
 .quicknote-help-rename:hover {
-  background: var(--goose-interactive-selected);
+  border-color: var(--goose-clay-card-hover-border);
+  background: var(--goose-clay-card-hover-bg);
+}
+
+.quicknote-help-rename:active {
+  background: var(--goose-clay-card-active-bg);
+}
+
+.quicknote-help-rename:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--goose-accent-focus);
+}
+
+.quicknote-help-rename-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--goose-icon-well-border);
+  border-radius: 6px;
+  background: var(--goose-icon-well-bg);
+  color: hsl(var(--muted-foreground));
+  box-shadow: var(--goose-icon-well-shadow);
+}
+
+.quicknote-help-rename:hover .quicknote-help-rename-icon {
+  color: hsl(var(--foreground));
 }
 
 .quicknote-help-list {
@@ -325,7 +404,7 @@ body,
 }
 
 .quicknote-help-list li + li {
-  margin-top: 8px;
+  margin-top: 7px;
 }
 
 .quicknote-help-list::-webkit-scrollbar {
@@ -334,21 +413,31 @@ body,
 
 .quicknote-help-list::-webkit-scrollbar-thumb {
   border-radius: 3px;
-  background: hsl(var(--muted-foreground) / 0.25);
+  background: rgba(115, 115, 115, 0.28);
 }
 
 .quicknote-help-list::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground) / 0.4);
+  background: rgba(82, 82, 82, 0.45);
+}
+
+.dark .quicknote-help-list::-webkit-scrollbar-thumb {
+  background: rgba(212, 212, 212, 0.22);
+}
+
+.dark .quicknote-help-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 212, 212, 0.38);
 }
 
 .quicknote-help-store {
   flex: 0 0 auto;
   margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--goose-divider-subtle);
   color: hsl(var(--muted-foreground));
 }
 
 .quicknote-help-store-link {
-  color: #2563eb;
+  color: var(--goose-accent-link);
   font: inherit;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -358,19 +447,32 @@ body,
   cursor: pointer;
 }
 
-.dark .quicknote-help-store-link {
-  color: #60a5fa;
+.quicknote-help-store-link:hover {
+  color: var(--goose-accent-link-hover);
 }
 
 /* 选中文字后的格式栏属于速记小窗：横向铺满并吸附窗口底边，不做悬浮胶囊。 */
 .goose-formatting-toolbar-dock [data-formatting-toolbar] {
   width: 100%;
   max-width: none;
+  border-top: 1px solid var(--goose-divider-subtle);
   border-right: 0;
   border-bottom: 0;
   border-left: 0;
   border-radius: 0;
   box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.08);
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+.dark .goose-formatting-toolbar-dock [data-formatting-toolbar] {
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.28);
+}
+
+.goose-formatting-toolbar-dock
+  [data-formatting-toolbar]
+  .goose-formatting-toolbar-control {
+  transition: none;
 }
 
 .goose-formatting-toolbar-dock [data-formatting-toolbar] > div {
@@ -390,10 +492,8 @@ body,
   display: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .goose-formatting-toolbar-dock {
-    transition: none;
-  }
+.goose-formatting-toolbar-dock {
+  transition: none;
 }
 
 /* 速记斜杠菜单：更紧凑行高；列表底部留白，避免滚到底最后一项贴边被裁切感 */
@@ -401,6 +501,7 @@ body,
   [data-goose-slash-lite="true"]
   [data-notion-slash-surface="true"] {
   overflow: hidden;
+  border-color: var(--goose-menu-ring);
   /* Electron 旧内核会把大圆角外投影绘成直角灰块；小窗只留很轻的边界感。 */
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
 }
@@ -410,6 +511,7 @@ body,
   border-left: 0 !important;
   box-shadow: none !important;
   outline: none !important;
+  transition: none;
 }
 
 .quicknote-root [data-goose-slash-lite="true"] [data-goose-slash-item]:active,
@@ -437,21 +539,23 @@ body,
 }
 
 /* ── 1–5 便签切换器 ─────────────────────────────────────────────
- * 顶栏显示时绝对居中；浅灰分段器内，当前槽位使用白底高亮。
- * 使用静态 rgba / hex，避免 Electron 旧内核解析 alpha 变量异常。
+ * 顶栏显示时绝对居中；软陶胶囊底座，当前槽位跟随强调色高亮，悬停暖灰即时反馈。
  */
 .quicknote-slot-switcher {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  width: 104px;
-  height: 22px;
-  padding: 1px;
-  border: 1px solid #dedede;
-  border-radius: 7px;
-  background: #f1f1ef;
+  gap: 1px;
+  width: 110px;
+  height: 24px;
+  padding: 2px;
+  border: 1px solid var(--goose-clay-card-border);
+  border-radius: 999px;
+  background: var(--goose-clay-card-bg);
   box-shadow: none;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
 }
 
 .quicknote-slot-btn {
@@ -465,9 +569,9 @@ body,
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 5px;
+  border-radius: 999px;
   background: transparent;
-  color: #85827e;
+  color: hsl(var(--muted-foreground));
   font-size: 10px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -477,10 +581,9 @@ body,
   overflow: hidden;
   opacity: 1;
   box-shadow: none;
-  transition:
-    opacity 0.14s cubic-bezier(0.16, 1, 0.3, 1),
-    color 0.14s ease,
-    box-shadow 0.14s ease;
+  transition: none;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
 }
 
 .quicknote-slot-switcher[data-scrubbing="true"],
@@ -502,35 +605,25 @@ html.quicknote-slot-scrubbing * {
   text-align: center;
 }
 
-.quicknote-slot-name-text,
-.quicknote-slot-btn[data-active="true"] .quicknote-slot-btn-label {
-  animation: quicknote-slot-content-in 180ms ease-out;
+.quicknote-slot-btn[data-occupied="true"]:not([data-active="true"]) {
+  color: hsl(var(--foreground));
 }
 
-@keyframes quicknote-slot-content-in {
-  from {
-    opacity: 0.55;
-    transform: translateY(-2px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* 当前项：白底高亮，与确认稿一致。 */
+/* 当前项：跟随 8 种强调色与明暗模式。 */
 .quicknote-slot-btn[data-active="true"] {
-  color: #1e1e1e;
-  background: #ffffff;
+  color: var(--goose-interactive-selected-fg);
+  background: var(--goose-interactive-selected);
   font-weight: 600;
-  box-shadow:
-    0 1px 4px rgba(15, 23, 42, 0.14),
-    inset 0 0 0 1px rgba(15, 23, 42, 0.04);
+  box-shadow: inset 0 0 0 1px var(--goose-interactive-selected-border);
 }
 
 .quicknote-slot-btn:not([data-active="true"]):hover {
-  color: #343434;
-  background: #e8e8e6;
+  color: hsl(var(--foreground));
+  background: var(--goose-surface-hover);
+}
+
+.quicknote-slot-btn:not([data-active="true"]):active {
+  background: var(--goose-surface-active);
 }
 
 .quicknote-slot-btn:focus-visible {
@@ -539,24 +632,6 @@ html.quicknote-slot-scrubbing * {
   box-shadow:
     0 0 0 2px hsl(var(--goose-editor-bg)),
     0 0 0 3.5px var(--goose-accent-focus);
-}
-
-.dark .quicknote-slot-btn[data-active="true"] {
-  color: #f5f5f4;
-  background: #454542;
-  box-shadow:
-    0 1px 4px rgba(0, 0, 0, 0.24),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-}
-
-.dark .quicknote-slot-btn:focus-visible {
-  color: var(--goose-interactive-selected-fg);
-}
-
-.dark .quicknote-slot-switcher {
-  border-color: #4a4a47;
-  background: #373735;
-  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

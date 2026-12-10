@@ -715,9 +715,10 @@ export function QuickNoteApp() {
                   <button
                     type="button"
                     aria-label="把当前便签存到鹅的笔记"
-                    className="quicknote-titlebar-btn quicknote-help-trigger"
+                    className="quicknote-titlebar-btn quicknote-titlebar-action-btn"
                     style={{ WebkitAppRegion: "no-drag" } as CSSProperties}
                     disabled={savingToNotes}
+                    data-saving={savingToNotes ? "true" : undefined}
                     aria-busy={savingToNotes}
                     onClick={handleSaveToNotes}
                   >
@@ -736,7 +737,7 @@ export function QuickNoteApp() {
                     <button
                       type="button"
                       aria-label="使用说明"
-                      className="quicknote-titlebar-btn quicknote-help-trigger"
+                      className="quicknote-titlebar-btn quicknote-titlebar-action-btn quicknote-help-trigger"
                       style={{ WebkitAppRegion: "no-drag" } as CSSProperties}
                     >
                       <CircleAlert className="h-3 w-3" />
@@ -749,55 +750,59 @@ export function QuickNoteApp() {
                 align="end"
                 side="bottom"
                 collisionPadding={8}
-                className="quicknote-help-popover w-72 text-xs"
+                className="quicknote-help-popover w-72 rounded-[14px] border-[var(--goose-menu-ring)] p-3 text-xs"
                 onCloseAutoFocus={(event) => event.preventDefault()}
               >
                 <div className="quicknote-help-heading">
-                  <div className="text-sm font-medium">速记便签</div>
-                  <p>内容只保留在当前便签，不会自动进入笔记本。</p>
+                  <div className="text-[13px] font-semibold text-foreground">
+                    速记便签
+                  </div>
+                  <p>独立草稿便签，不会自动进入笔记本。</p>
                 </div>
                 <button
                   type="button"
                   className="quicknote-help-rename flex w-full items-center gap-2 text-left text-xs text-foreground"
                   onClick={() => startRename(activeSlot)}
                 >
-                  <Pencil className="h-3.5 w-3.5 shrink-0" />
-                  <span className="min-w-0 flex-1 truncate">
+                  <span className="quicknote-help-rename-icon">
+                    <Pencil className="h-3 w-3 shrink-0" />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate font-medium">
                     重命名当前便签
                   </span>
                   <span className="max-w-24 truncate text-muted-foreground">
                     {getQuickNoteSlotName(activeSlot, slotNames)}
                   </span>
                 </button>
-                <ul className="quicknote-help-list text-sm text-muted-foreground">
+                <ul className="quicknote-help-list text-xs text-muted-foreground">
                   {canSaveToNotes ? (
                     <li>
-                      <b className="text-foreground">存到笔记</b>
+                      <b className="font-medium text-foreground">存到笔记</b>
                       ：点右上角或按 {helpShortcuts.saveToNotes}
                       ，写入鹅的笔记后清空当前便签。
                     </li>
                   ) : null}
                   <li>
-                    <b className="text-foreground">切换</b>
-                    ：顶部 1–5 是五个独立便签。点击或拖动切换；也可按
+                    <b className="font-medium text-foreground">切换</b>
+                    ：顶部 1–5 是五个独立便签，点击或拖动切换；也可按{" "}
                     {helpShortcuts.switchSlots}
                     {helpShortcuts.alternateSwitchSlots
-                      ? `，或 ${helpShortcuts.alternateSwitchSlots}`
+                      ? ` 或 ${helpShortcuts.alternateSwitchSlots}`
                       : ""}
                     。
                   </li>
                   <li>
-                    <b className="text-foreground">编辑</b>：
+                    <b className="font-medium text-foreground">编辑</b>：
                     {helpShortcuts.zoomIn} / {helpShortcuts.zoomOut} 缩放，
                     {helpShortcuts.zoomReset} 复位；{helpShortcuts.undo} 撤销，
                     {helpShortcuts.redo} 或 {helpShortcuts.alternateRedo} 重做。
                   </li>
                   <li>
-                    <b className="text-foreground">收起</b>
+                    <b className="font-medium text-foreground">收起</b>
                     ：小窗始终置顶；按{" "}
                     {formatShortcut("Esc", getPlatformKind())} 或点右上角
                     <X className="mx-0.5 inline h-3 w-3 align-text-bottom" />
-                    收起。草稿、位置、尺寸和缩放都会保留。
+                    收起，草稿与窗口位置会自动保留。
                   </li>
                 </ul>
                 {showStoreHint ? (
@@ -820,7 +825,7 @@ export function QuickNoteApp() {
                 <button
                   type="button"
                   aria-label="关闭"
-                  className="quicknote-titlebar-btn quicknote-close-btn"
+                  className="quicknote-titlebar-btn quicknote-titlebar-action-btn quicknote-close-btn"
                   style={{ WebkitAppRegion: "no-drag" } as CSSProperties}
                   onClick={() => persistPlacementThenClose()}
                 >

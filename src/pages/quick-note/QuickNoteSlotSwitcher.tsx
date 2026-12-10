@@ -327,6 +327,7 @@ export function QuickNoteSlotSwitcher({
             data-active={active ? "true" : "false"}
             data-occupied={occupied ? "true" : "false"}
             className="quicknote-slot-btn"
+            style={{ WebkitAppRegion: "no-drag" } as CSSProperties}
             onPointerDown={(e) => onPointerDown(e, slot)}
             // 选择由 pointer 提交；避免 click 与拖动松手重复触发
             onClick={(e) => e.preventDefault()}
