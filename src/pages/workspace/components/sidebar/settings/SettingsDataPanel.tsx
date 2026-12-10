@@ -21,6 +21,7 @@ import {
   type WebdavBackupFile
 } from "@/lib/webdavSync";
 import { toast } from "@/components/ui/sonner";
+import { isElectronHost } from "../settings-dialog/configuration";
 
 interface NotebookOption {
   id: string;
@@ -111,7 +112,9 @@ export function SettingsDataPanel({
   const [tempUsername, setTempUsername] = useState(webdavUsername);
   const [tempPassword, setTempPassword] = useState("");
   const [tempRemoteDir, setTempRemoteDir] = useState(webdavRemoteDir);
-  const [tempRetentionDays, setTempRetentionDays] = useState(webdavRetentionDays);
+  const [tempRetentionDays, setTempRetentionDays] = useState(
+    String(webdavRetentionDays),
+  );
   const [tempAutoBackupEnabled, setTempAutoBackupEnabled] = useState(webdavAutoBackupEnabled);
 
   const [testing, setTesting] = useState(false);
@@ -137,7 +140,7 @@ export function SettingsDataPanel({
     setTempUrl(webdavUrl);
     setTempUsername(webdavUsername);
     setTempRemoteDir(webdavRemoteDir);
-    setTempRetentionDays(webdavRetentionDays);
+    setTempRetentionDays(String(webdavRetentionDays));
     setTempAutoBackupEnabled(webdavAutoBackupEnabled);
   }, [webdavUrl, webdavUsername, webdavRemoteDir, webdavRetentionDays, webdavAutoBackupEnabled]);
 
@@ -192,14 +195,14 @@ export function SettingsDataPanel({
       return;
     }
 
-    let cleanDays = tempRetentionDays;
-    if (!Number.isInteger(cleanDays) || cleanDays < 1 || cleanDays > 365) {
-      cleanDays = Math.max(1, Math.min(365, cleanDays || 365));
-    }
+    const parsedDays = Number.parseInt(tempRetentionDays, 10);
+    const cleanDays = Number.isFinite(parsedDays)
+      ? Math.max(1, Math.min(365, parsedDays))
+      : 365;
 
     setTempUrl(cleanUrl);
     setTempRemoteDir(cleanDir);
-    setTempRetentionDays(cleanDays);
+    setTempRetentionDays(String(cleanDays));
 
     try {
       const result = await testWebdavConnection(cleanUrl, tempUsername, pwdToUse, cleanDir);
@@ -395,10 +398,14 @@ export function SettingsDataPanel({
         <TabsContent value="local" className="space-y-2 outline-none">
           <SettingsSectionCard
             title={<span className="flex items-center gap-2"><Download className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />导入与导出</span>}
-            description="导入选 ZIP 文件；导出时会弹出系统保存对话框让你选路径。"
+            description={
+              isElectronHost
+                ? "桌面端仅管理本地文件夹，笔记已直接保存在磁盘，无需内置记事本 ZIP 导入导出。"
+                : "导入选 ZIP 文件；导出后自动保存到系统下载目录并打开所在文件夹。"
+            }
             className="pb-3"
             actions={
-              <Button variant="secondary" size="sm" onClick={onImport} disabled={importing}>
+              <Button variant="secondary" size="sm" onClick={onImport} disabled={importing || isElectronHost}>
                 {importing ? "导入中..." : "导入 ZIP"}
                 {!importing && <Upload className="ml-2 h-4 w-4" />}
               </Button>
@@ -579,7 +586,17 @@ export function SettingsDataPanel({
                     className="flex h-9 w-full rounded-[12px] border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                     value={tempRetentionDays}
                     disabled={busy}
-                    onChange={(e) => setTempRetentionDays(parseInt(e.target.value) || 30)}
+                    onChange={(e) => setTempRetentionDays(e.target.value)}
+                    onBlur={() => {
+                      const parsed = Number.parseInt(tempRetentionDays, 10);
+                      const clamped = Number.isFinite(parsed)
+                        ? Math.max(1, Math.min(365, parsed))
+                        : webdavRetentionDays;
+                      setTempRetentionDays(String(clamped));
+                      if (hasSavedConfig && clamped !== webdavRetentionDays) {
+                        updateWebdavSettings({ webdavRetentionDays: clamped });
+                      }
+                    }}
                   />
                 </div>
               </div>
@@ -588,13 +605,20 @@ export function SettingsDataPanel({
                 <div className="space-y-0.5 pr-4">
                   <Label className="text-xs font-medium text-foreground/80">自动云备份</Label>
                   <p className="text-[11px] text-muted-foreground">
-                    应用启动空闲时，若距离上次同步超过24小时，自动静默生成并上传备份
+                    {isElectronHost
+                      ? "桌面端仅管理本地文件夹，不自动触发内置记事本云备份。"
+                      : "应用启动空闲时，若距离上次同步超过24小时，自动静默生成并上传备份"}
                   </p>
                 </div>
                 <Switch
                   checked={tempAutoBackupEnabled}
-                  onCheckedChange={setTempAutoBackupEnabled}
-                  disabled={busy}
+                  onCheckedChange={(checked) => {
+                    setTempAutoBackupEnabled(checked);
+                    if (hasSavedConfig) {
+                      updateWebdavSettings({ webdavAutoBackupEnabled: checked });
+                    }
+                  }}
+                  disabled={busy || isElectronHost}
                 />
               </div>
 
@@ -623,7 +647,7 @@ export function SettingsDataPanel({
                 <Button
                   variant="secondary"
                   className="w-full flex items-center justify-center gap-1.5 rounded-[12px]"
-                  disabled={busy || !hasSavedConfig}
+                  disabled={busy || !hasSavedConfig || isElectronHost}
                   onClick={handleUploadNow}
                 >
                   {uploading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
@@ -632,11 +656,11 @@ export function SettingsDataPanel({
                 <Button
                   variant="secondary"
                   className="w-full flex items-center justify-center gap-1.5 rounded-[12px]"
-                  disabled={busy || !hasSavedConfig}
+                  disabled={busy || !hasSavedConfig || isElectronHost}
                   onClick={handleSyncLatest}
                 >
                   {syncingLatest ? <RefreshCw className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-                  同步最新配置
+                  拉取最新备份
                 </Button>
               </div>
             </div>
@@ -713,7 +737,7 @@ export function SettingsDataPanel({
                               variant="secondary"
                               size="sm"
                               className="h-8 rounded-[10px] text-xs flex items-center gap-1"
-                              disabled={busy}
+                              disabled={busy || isElectronHost}
                               onClick={() => handleRestore(file)}
                             >
                               {isRestoring ? (
