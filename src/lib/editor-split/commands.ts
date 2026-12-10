@@ -167,6 +167,25 @@ export function focusNeighbor(dir: SplitNeighborDirection): string | null {
   return paneId;
 }
 
+export function focusCycle(delta: -1 | 1): string | null {
+  if (!isNormalEditorSurface()) return null;
+  const tab = activeWorkspaceTab();
+  if (!tab) return null;
+  const paneId = useEditorSplit.getState().focusCycle(tab.id, delta);
+  if (!paneId) return null;
+  const pageId = useEditorSplit.getState().focusedPageId(tab.id);
+  if (pageId) void usePages.getState().setActivePage(pageId);
+  return paneId;
+}
+
+export function focusPreviousSplit(): string | null {
+  return focusCycle(-1);
+}
+
+export function focusNextSplit(): string | null {
+  return focusCycle(1);
+}
+
 export function toggleZoom(): void {
   if (!isNormalEditorSurface()) return;
   const tab = activeWorkspaceTab();

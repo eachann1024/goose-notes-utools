@@ -19,6 +19,7 @@ import {
   setLeafPage,
   splitLeaf,
   toggleZoom as toggleZoomTree,
+  walkLeaves,
 } from "@/lib/editor-split/tree";
 import type {
   CloseFocusedResult,
@@ -52,6 +53,7 @@ export type EditorSplitStore = {
     tabId: string,
     dir: SplitNeighborDirection,
   ) => string | null;
+  focusCycle: (tabId: string, delta: -1 | 1) => string | null;
   setGroupSizes: (tabId: string, groupId: string, sizes: number[]) => void;
   toggleZoom: (tabId: string) => void;
   setPanePage: (tabId: string, paneId: string, pageId: string) => void;
@@ -224,6 +226,24 @@ export const useEditorSplit = createSelectorStore<EditorSplitStore>()((set, get)
       byTabId: patchTab(get().byTabId, tabId, focusLeaf(current, neighbor.id)),
     });
     return neighbor.id;
+  },
+
+  focusCycle: (tabId, delta) => {
+    const current = get().byTabId[tabId];
+    if (!current) return null;
+    const leaves = walkLeaves(current.root);
+    if (leaves.length <= 1) return null;
+    const currentIndex = leaves.findIndex(
+      (leaf) => leaf.id === current.focusedLeafId,
+    );
+    const baseIndex = currentIndex >= 0 ? currentIndex : 0;
+    const nextIndex = (baseIndex + delta + leaves.length) % leaves.length;
+    const target = leaves[nextIndex];
+    if (!target || target.id === current.focusedLeafId) return null;
+    set({
+      byTabId: patchTab(get().byTabId, tabId, focusLeaf(current, target.id)),
+    });
+    return target.id;
   },
 
   setGroupSizes: (tabId, groupId, sizes) => {

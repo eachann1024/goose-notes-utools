@@ -41,6 +41,7 @@ import { toast } from "@/components/ui/sonner";
 import { closeNotebookAiIfFullscreen } from "@/pages/workspace/components/notebook-ai/useNotebookAiPanel";
 import { tryShowPageInFocusedSplit } from "@/lib/editor-split/commands";
 import { formatShortcut } from "@/lib/utils";
+import { isImeKeyboardEvent } from "@/hooks/useImeInput";
 
 const UTOOLS_INPUT_EVENT = "goose-note:utools-search";
 const UTOOLS_SYNC_EVENT = "goose-note:utools-search-sync";
@@ -223,6 +224,10 @@ export function CommandPalette() {
     let pendingModifierOnlyClose = false;
 
     const down = (e: KeyboardEvent) => {
+      if (isImeKeyboardEvent(e)) {
+        pendingModifierOnlyClose = false;
+        return;
+      }
       if (
         open &&
         getModifierOnlyShortcut(searchPanelCloseShortcut) &&
