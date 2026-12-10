@@ -9,6 +9,7 @@ import {
 } from "@/stores/useSettings";
 import { SearchProviderSortableGrid } from "./SearchProviderSortableGrid";
 import { SettingsSectionCard } from "./settings/SettingsSectionCard";
+import { isElectronHost } from "./settings-dialog/configuration";
 
 interface SettingsGeneralProps {
   searchProviders: SearchProvider[];
@@ -86,12 +87,15 @@ export function SettingsGeneral({
               </Label>
             </div>
             <p className="mt-1 pl-7 text-xs text-muted-foreground">
-              只保留当前笔记；关闭后可使用多个工作区标签。
+              {isElectronHost
+                ? "桌面端固定使用多标签工作区，无需切换。"
+                : "只保留当前笔记；关闭后可使用多个工作区标签。"}
             </p>
           </div>
           <Switch
             id="single-tab-mode"
             checked={singleTabMode}
+            disabled={isElectronHost}
             onCheckedChange={setSingleTabMode}
             className={SETTINGS_SWITCH_CLASS}
           />
@@ -205,26 +209,36 @@ export function SettingsGeneral({
               快捷动作
             </span>
           }
-          description="右键菜单里直接跳转到其他插件，名称和指令都填完才能生效。"
+          description={
+            isElectronHost
+              ? "依赖 uTools 插件跳转能力，桌面端暂不可用。"
+              : "右键菜单里直接跳转到其他插件，名称和指令都填完才能生效。"
+          }
           actions={
-            <Button
-              size="sm"
-              variant="secondary"
-              className="rounded-[10px]"
-              onClick={() => {
-                addCustomAction({
-                  name: "",
-                  command: "",
-                  isEnabled: true,
-                });
-              }}
-            >
-              <LucideIcons.Plus className="mr-1 h-4 w-4" />
-              添加
-            </Button>
+            !isElectronHost ? (
+              <Button
+                size="sm"
+                variant="secondary"
+                className="rounded-[10px]"
+                onClick={() => {
+                  addCustomAction({
+                    name: "",
+                    command: "",
+                    isEnabled: true,
+                  });
+                }}
+              >
+                <LucideIcons.Plus className="mr-1 h-4 w-4" />
+                添加
+              </Button>
+            ) : undefined
           }
         >
-          {customActions.length > 0 ? (
+          {isElectronHost ? (
+            <p className="text-xs text-muted-foreground">
+              桌面端没有 uTools 插件调度接口，此项仅在 uTools 插件版生效。
+            </p>
+          ) : customActions.length > 0 ? (
             <div className="space-y-2">
               {customActions.map((action) => (
                 <div

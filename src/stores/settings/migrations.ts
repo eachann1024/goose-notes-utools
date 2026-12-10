@@ -17,8 +17,10 @@ export function migrateSettingsPersistedState(
       state.uiFontSize === "normal" || state.uiFontSize === "large" ? 15 : SIDEBAR_FONT_SIZE_DEFAULT;
   }
 
-  // 极简工作区已成为固定交互，不再保留可切换设置。
-  state.singleTabMode = true;
+  // 默认开启极简工作区，但保留用户已明确关闭的偏好。
+  if (typeof state.singleTabMode !== "boolean") {
+    state.singleTabMode = true;
+  }
   if (typeof state.randomIconOnCreate !== "boolean") {
     state.randomIconOnCreate = true;
   }

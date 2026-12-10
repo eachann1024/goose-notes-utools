@@ -110,7 +110,11 @@ export function EditorHostBridge({
         openAttachmentsExternally: true,
         localFolderNotebook: notebook?.source === "local-folder",
       },
-      redirectAction: undefined,
+      redirectAction: HostAdapter.isUTools
+        ? (label, payload) => {
+            HostAdapter.redirect(label, payload);
+          }
+        : undefined,
     };
     },
     [

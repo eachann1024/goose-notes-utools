@@ -1,7 +1,9 @@
 import {
   SETTINGS_TABS,
   SETTINGS_APPS_BANNER_ID,
+  isElectronHost,
 } from "./settings-dialog/configuration";
+import { HostAdapter } from "@/lib/host/adapter";
 import { createSettingsDataTransferActions } from "./settings-dialog/dataTransfer";
 import { clearCurrentContent } from "./settings-dialog/contentReset";
 import { createSettingsBackupRestoreActions } from "./settings-dialog/backupRestore";
@@ -348,6 +350,7 @@ export function SettingsDialog({
                 setAutoOpenLastNote={setAutoOpenLastNote}
                 singleTabMode={effectiveSingleTabMode(singleTabMode)}
                 setSingleTabMode={(enabled) => {
+                  if (isElectronHost) return;
                   setSingleTabMode(enabled);
                   if (enabled) {
                     useTabs.getState().collapseToActiveTab();
@@ -438,11 +441,7 @@ export function SettingsDialog({
                       <button
                         type="button"
                         onClick={() => {
-                          if (window.utools?.shellOpenExternal) {
-                            window.utools.shellOpenExternal("https://goose.cooool.top/privacy/");
-                          } else {
-                            window.open("https://goose.cooool.top/privacy/", "_blank", "noopener,noreferrer");
-                          }
+                          HostAdapter.openUrl("https://goose.cooool.top/privacy/", false);
                         }}
                         className="text-primary underline underline-offset-2 hover:opacity-80"
                       >
