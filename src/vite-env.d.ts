@@ -28,6 +28,8 @@ declare global {
   const __GOOSE_EDITOR_AI__: boolean;
 
   interface GooseFs {
+    showSaveDialog?: (options: Record<string, unknown>) => string | null;
+    showOpenDialog?: (options: Record<string, unknown>) => string[] | null;
     isMountedRoot?: (dirPath: string) => boolean;
     readDir: (dir: string) => any[];
     readDirAsync?: (dir: string) => Promise<any[]>;

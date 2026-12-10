@@ -196,10 +196,7 @@ export function SortablePageRow({
     closeNotebookAiIfFullscreen();
 
     if (isLocalFolder) {
-      void createLocalPage(page.id, activeNotebookId || undefined).then(
-        (id) => {
-        },
-      );
+      void createLocalPage(page.id, activeNotebookId || undefined);
       if (!item.isOpen) {
         onToggleOpen(page.id);
       }

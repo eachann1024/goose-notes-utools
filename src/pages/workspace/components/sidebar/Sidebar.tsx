@@ -257,8 +257,7 @@ export function Sidebar({
         ? basePage.parentId
         : undefined;
     if (isLocalFolder) {
-      void createLocalPage(siblingParentId, activeNotebookId).then((id) => {
-      });
+      void createLocalPage(siblingParentId, activeNotebookId);
       return;
     }
     const newPageId = createPage(siblingParentId, activeNotebookId);
