@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import * as LucideIcons from "lucide-react";
 import { HostAdapter } from "@/lib/host/adapter";
 import { BLOCK_APP } from "./configuration";
@@ -43,25 +43,38 @@ const BANNER_VARIANTS: BannerVariant[] = [
   },
 ];
 
-const ROTATION_KEY = "settings:recommended-apps-banner-rotation";
+const ROTATE_INTERVAL_MS = 4000;
 
-/** 每次打开设置轮换一个版本，同一次打开内保持不变 */
-function pickVariantIndex() {
-  try {
-    const n = Number(localStorage.getItem(ROTATION_KEY)) || 0;
-    localStorage.setItem(ROTATION_KEY, String(n + 1));
-    return n % BANNER_VARIANTS.length;
-  } catch {
-    return Math.floor(Math.random() * BANNER_VARIANTS.length);
+/** 随机挑一个与当前不同的版本 */
+function pickRandomIndex(current = -1) {
+  if (BANNER_VARIANTS.length < 2) return 0;
+  let next = current;
+  while (next === current) {
+    next = Math.floor(Math.random() * BANNER_VARIANTS.length);
   }
+  return next;
 }
 
 function RecommendedAppsBanner({ onClose }: { onClose: () => void }) {
-  const [variant] = useState(() => BANNER_VARIANTS[pickVariantIndex()]);
+  const [index, setIndex] = useState(() => pickRandomIndex());
+  const [paused, setPaused] = useState(false);
+  const variant = BANNER_VARIANTS[index];
+
+  // 文案随机轮播，鼠标停在卡片上时暂停
+  useEffect(() => {
+    if (paused) return;
+    const timer = window.setInterval(
+      () => setIndex((current) => pickRandomIndex(current)),
+      ROTATE_INTERVAL_MS,
+    );
+    return () => window.clearInterval(timer);
+  }, [paused]);
 
   return (
     <section
       aria-label="鹅的笔记 完全体 推荐"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
       className="relative flex w-full min-w-0 flex-col gap-2 overflow-hidden rounded-[12px] bg-[hsl(var(--goose-editor-bg))] p-2.5 text-card-foreground shadow-[var(--goose-main-sheet-shadow)]"
     >
       <button
@@ -90,13 +103,19 @@ function RecommendedAppsBanner({ onClose }: { onClose: () => void }) {
               完全体
             </span>
           </span>
-          <span className="truncate text-[11.5px] leading-[16px] text-muted-foreground">
+          <span
+            key={variant.id}
+            className="truncate text-[11.5px] leading-[16px] text-muted-foreground animate-in fade-in duration-300"
+          >
             {variant.subtitle}
           </span>
         </div>
       </button>
 
-      <div className="flex min-w-0 flex-col gap-0.5 rounded-[8px] bg-[var(--goose-clay-card-bg)] px-2 py-1.5">
+      <div
+        key={variant.id}
+        className="flex min-w-0 flex-col gap-0.5 rounded-[8px] bg-[var(--goose-clay-card-bg)] px-2 py-1.5 animate-in fade-in slide-in-from-bottom-1 duration-300"
+      >
         {"stats" in variant
           ? variant.stats.map(([label, value]) => (
               <div
