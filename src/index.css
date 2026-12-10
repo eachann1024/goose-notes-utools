@@ -275,7 +275,11 @@
 
 .goose-menu-separator {
   margin: 6px 8px;
-  background-color: hsl(var(--goose-menu-border));
+  background-color: var(--goose-divider-subtle);
+}
+.dark .goose-menu-separator,
+[data-theme="dark"] .goose-menu-separator {
+  background-color: #3d3d3a;
 }
 
 /* ── Tailwind v4 CSS-first 主题映射 ──────────────────────────────

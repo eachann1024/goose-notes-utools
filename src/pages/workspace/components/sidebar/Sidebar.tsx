@@ -381,7 +381,7 @@ export function Sidebar({
                 />
 
                 <div className="flex-1 min-h-0 flex flex-col">
-                  <div className="mt-1 shrink-0">
+                  <div className="shrink-0">
                     <SidebarSectionHeader
                       title={isLocalFolder ? "本地" : "页面"}
                       onSearch={handleSearch}

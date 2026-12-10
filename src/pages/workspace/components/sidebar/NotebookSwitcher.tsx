@@ -124,7 +124,14 @@ function SortableNotebookItem({
       }}
     >
       <div className="flex items-center gap-2 min-w-0 flex-1">
-        <span className="flex h-4 w-4 shrink-0 items-center justify-center text-muted-foreground group-hover:text-[var(--goose-interactive-selected-fg)]">
+        <span
+          className={cn(
+            "flex h-4 w-4 shrink-0 items-center justify-center",
+            isActive
+              ? "text-[var(--goose-interactive-selected-fg)]"
+              : "text-muted-foreground group-hover:text-foreground",
+          )}
+        >
           {renderNotebookIcon(notebook.icon || "BookOpen", "h-3.5 w-3.5")}
         </span>
         <span className="truncate text-xs leading-snug">{notebook.name}</span>
@@ -405,8 +412,8 @@ export function NotebookSwitcher() {
           </div>
         </PopoverTrigger>
         <PopoverContent
-          className="goose-notebook-menu-surface w-[var(--goose-popover-trigger-width)] min-w-[13.75rem] max-w-[calc(100vw-1rem)] overflow-hidden rounded-[14px] border border-[var(--goose-menu-ring)] p-0 shadow-[var(--goose-menu-shadow)] before:content-[''] before:absolute before:left-0 before:right-0 data-[side=bottom]:before:-top-2 data-[side=top]:before:-bottom-2 before:h-2 backdrop-blur-0 data-[state=closed]:animate-none data-[state=closed]:zoom-out-100 data-[state=closed]:duration-0"
-          style={{ minWidth: 220 }}
+          className="goose-notebook-menu-surface w-[var(--goose-popover-trigger-width)] min-w-[14.25rem] max-w-[calc(100vw-1rem)] rounded-[14px] border border-[var(--goose-menu-ring)] bg-[hsl(var(--popover))] p-1.5 shadow-[var(--goose-menu-shadow)] before:content-[''] before:absolute before:left-0 before:right-0 data-[side=bottom]:before:-top-2 data-[side=top]:before:-bottom-2 before:h-2 backdrop-blur-0 data-[state=closed]:animate-none data-[state=closed]:zoom-out-100 data-[state=closed]:duration-0"
+          style={{ minWidth: 228 }}
           side="bottom"
           align="start"
           alignOffset={0}
@@ -432,7 +439,7 @@ export function NotebookSwitcher() {
             if (isDraggingRef.current) e.preventDefault();
           }}
         >
-          <div className="max-h-[max(4rem,calc(var(--goose-popover-available-height,80vh)-15rem))] overflow-y-auto p-1.5">
+          <div className="max-h-[max(4rem,calc(var(--goose-popover-available-height,80vh)-15rem))] overflow-y-auto">
             <DndContext
               sensors={sensors}
               collisionDetection={closestCenter}
@@ -461,20 +468,24 @@ export function NotebookSwitcher() {
               </SortableContext>
             </DndContext>
           </div>
-          <div className="grid grid-cols-2 gap-1 border-t border-[var(--goose-divider-subtle)] bg-[var(--goose-menu-footer-bg)] p-1.5">
+          <div
+            role="separator"
+            className="mx-2 my-1.5 h-px bg-[var(--goose-divider-subtle)] dark:bg-[#3d3d3a]"
+          />
+          <div className="grid grid-cols-2 gap-1.5">
             <PopoverAction
-              className="min-h-8 w-full justify-start gap-1.5 rounded-[9px] px-2 py-1.5 text-xs text-muted-foreground whitespace-nowrap hover:text-foreground"
+              className="group h-8 w-full cursor-pointer justify-center gap-1 whitespace-nowrap rounded-[9px] border border-[var(--goose-divider-subtle)] bg-[hsl(var(--popover))] px-1.5 py-0 text-xs text-muted-foreground hover:border-[var(--goose-menu-ring)] hover:bg-[var(--goose-surface-hover)] hover:text-foreground active:bg-[var(--goose-surface-active)] dark:border-[var(--goose-menu-ring)] dark:text-[#b4b4b0] dark:hover:border-[#4b4b47] dark:hover:text-foreground"
               onClick={handleCreate}
             >
-              <LucideIcons.BookPlus className="h-3.5 w-3.5 text-muted-foreground" />
-              新建记事本
+              <LucideIcons.BookPlus className="h-[13.5px] w-[13.5px] shrink-0 text-[#7a7a77] group-hover:text-foreground dark:text-[#9c9c99]" />
+              <span>新建记事本</span>
             </PopoverAction>
             <PopoverAction
-              className="min-h-8 w-full justify-start gap-1.5 rounded-[9px] px-2 py-1.5 text-xs text-muted-foreground whitespace-nowrap hover:text-foreground"
+              className="group h-8 w-full cursor-pointer justify-center gap-1 whitespace-nowrap rounded-[9px] border border-[var(--goose-divider-subtle)] bg-[hsl(var(--popover))] px-1.5 py-0 text-xs text-muted-foreground hover:border-[var(--goose-menu-ring)] hover:bg-[var(--goose-surface-hover)] hover:text-foreground active:bg-[var(--goose-surface-active)] dark:border-[var(--goose-menu-ring)] dark:text-[#b4b4b0] dark:hover:border-[#4b4b47] dark:hover:text-foreground"
               onClick={handleOpenLocalFolder}
             >
-              <LucideIcons.FolderOpen className="h-3.5 w-3.5 text-muted-foreground" />
-              打开文件夹
+              <LucideIcons.FolderOpen className="h-[13.5px] w-[13.5px] shrink-0 text-[#7a7a77] group-hover:text-foreground dark:text-[#9c9c99]" />
+              <span>打开文件夹</span>
             </PopoverAction>
           </div>
         </PopoverContent>

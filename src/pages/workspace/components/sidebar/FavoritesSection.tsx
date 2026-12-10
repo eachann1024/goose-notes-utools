@@ -61,7 +61,7 @@ export const FavoritesSection = memo(function FavoritesSection({
   const virtual = favoriteRootIds.length > FLAT_VIRTUAL_THRESHOLD;
 
   return (
-    <div className="py-1">
+    <div className="pb-1.5">
       <div
         className="sidebar-section-label sidebar-favorites-label group flex h-8 cursor-pointer items-center justify-between rounded-[10px] pr-2 text-xs font-medium text-[hsl(var(--goose-nav-title))] transition-none hover:bg-[var(--goose-interactive-hover)] hover:text-foreground"
         onClick={() => setFavoritesCollapsed(!favoritesCollapsed)}

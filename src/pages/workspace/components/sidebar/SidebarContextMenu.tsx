@@ -187,7 +187,7 @@ export function SidebarContextMenu({
           </div>
         </ContextMenuTrigger>
         <ContextMenuContent
-          className="goose-sidebar-context-menu w-[232px] overflow-x-hidden p-0"
+          className="goose-sidebar-context-menu w-[232px] overflow-x-hidden"
           onCloseAutoFocus={(event) => event.preventDefault()}
         >
           {(() => {
@@ -453,21 +453,12 @@ export function SidebarContextMenu({
               </ContextMenuGroup>
             );
 
-            // 常规操作区纯白底 + 底部独立浅暖危险区（与方案三下拉同源）。
+            // 统一白纸一体浮层：常规操作区与危险操作区用短细线微隔，无底部灰条。
             return (
               <>
-                {sections.length > 0 ? (
-                  <div className="p-1.5">{sections}</div>
-                ) : null}
-                <div
-                  className={cn(
-                    "bg-[var(--goose-menu-footer-bg)] p-1.5",
-                    sections.length > 0 &&
-                      "border-t border-[var(--goose-divider-subtle)]",
-                  )}
-                >
-                  {dangerGroup}
-                </div>
+                {sections}
+                {sections.length > 0 ? <ContextMenuSeparator /> : null}
+                {dangerGroup}
               </>
             );
           })()}

@@ -214,7 +214,10 @@ function DropdownMenuSeparator({
   return (
     <div
       role="separator"
-      className={cn("my-1 h-px bg-border", className)}
+      className={cn(
+        "mx-2 my-1.5 h-px bg-[var(--goose-divider-subtle)] dark:bg-[#3d3d3a]",
+        className,
+      )}
       {...props}
     />
   );
@@ -227,7 +230,7 @@ function DropdownMenuFooterSection({
   return (
     <Dropdown.Section
       className={cn(
-        "-mx-1.5 -mb-1.5 mt-1.5 space-y-0.5 rounded-b-[13px] border-t border-[var(--goose-divider-subtle)] bg-[var(--goose-menu-footer-bg)] p-1.5",
+        "relative mt-1.5 space-y-0.5 pt-2 before:content-[''] before:absolute before:left-2 before:right-2 before:top-0 before:h-px before:bg-[var(--goose-divider-subtle)] dark:before:bg-[#3d3d3a]",
         className,
       )}
     >

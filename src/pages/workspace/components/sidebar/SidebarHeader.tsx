@@ -423,21 +423,18 @@ export function SidebarHeader({
   );
 
   return (
-    <>
-      <div className="flex h-12 shrink-0 items-start pt-0 pr-2">
-        <div className="flex items-center w-full">
-          <NotebookSwitcher />
-        </div>
+    <div className="shrink-0 pr-2">
+      <div className="flex items-center w-full">
+        <NotebookSwitcher />
       </div>
 
-      <div className="pb-2 pr-2 pt-0">
-        {(pinnedPages.length > 0 || dragGuide) && (
-          <div className="group/pinned relative min-h-10">
-            {/* 药丸底与滚动层分离：滚动层不再被 rounded-full 裁掉选中态的阴影与描边 */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 rounded-full bg-[#F1F1F1] dark:bg-[hsl(var(--goose-selected-bg)/0.88)]"
-            />
+      {(pinnedPages.length > 0 || dragGuide) && (
+        <div className="group/pinned relative mt-2 min-h-10">
+          {/* 药丸底与滚动层分离：滚动层不再被 rounded-full 裁掉选中态的阴影与描边 */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 rounded-full bg-[#eaeae8] dark:bg-[#2a2a28]"
+          />
             {dragGuide && (
               <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-full border border-primary/35 bg-[hsl(var(--background)/0.98)] px-3 text-[11px] font-medium text-primary shadow-sm backdrop-blur-sm">
                 {dragGuide.mode === "sort" && "拖到页面中部，可放入为子页面"}
@@ -540,13 +537,13 @@ export function SidebarHeader({
               <>
                 <div
                   className={cn(
-                    "pointer-events-none absolute left-1 top-1 bottom-1 z-10 w-5 rounded-l-full bg-gradient-to-r from-[#F1F1F1] to-transparent dark:from-[hsl(var(--goose-selected-bg)/0.88)] transition-opacity duration-200",
+                    "pointer-events-none absolute left-1 top-1 bottom-1 z-10 w-5 rounded-l-full bg-gradient-to-r from-[#eaeae8] to-transparent dark:from-[#2a2a28] transition-opacity duration-200",
                     canScrollLeft ? "opacity-100" : "opacity-0",
                   )}
                 />
                 <div
                   className={cn(
-                    "pointer-events-none absolute right-1 top-1 bottom-1 z-10 w-5 rounded-r-full bg-gradient-to-l from-[#F1F1F1] to-transparent dark:from-[hsl(var(--goose-selected-bg)/0.88)] transition-opacity duration-200",
+                    "pointer-events-none absolute right-1 top-1 bottom-1 z-10 w-5 rounded-r-full bg-gradient-to-l from-[#eaeae8] to-transparent dark:from-[#2a2a28] transition-opacity duration-200",
                     canScrollRight ? "opacity-100" : "opacity-0",
                   )}
                 />
@@ -600,7 +597,11 @@ export function SidebarHeader({
             )}
           </div>
         )}
-      </div>
-    </>
+
+      <div
+        aria-hidden="true"
+        className="mx-1.5 my-1.5 h-px bg-[#e6e5e2] dark:bg-[#323230]"
+      />
+    </div>
   );
 }

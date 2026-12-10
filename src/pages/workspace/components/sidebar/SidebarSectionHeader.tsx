@@ -27,7 +27,7 @@ export const SidebarSectionHeader = memo(function SidebarSectionHeader({
   const createShortcut = formatShortcut(getFixedAppShortcuts().newNote);
 
   return (
-    <div className="sidebar-section-label group flex items-center justify-between py-2 pr-2 text-xs font-medium text-[hsl(var(--goose-nav-title))]">
+    <div className="sidebar-section-label group mb-1.5 flex h-7 items-center justify-between pr-2 text-xs font-medium text-[hsl(var(--goose-nav-title))]">
       <div className="group/tab-switch inline-flex items-center gap-1 rounded-lg p-0.5">
         <button
           type="button"
