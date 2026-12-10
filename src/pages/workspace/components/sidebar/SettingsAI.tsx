@@ -402,8 +402,8 @@ export function SettingsAI({
     });
   };
 
-  return (
-    <div className="space-y-5">
+  const headerAndToggle = (
+    <>
       <h3 className="text-[20px] font-semibold leading-[1.25] tracking-[-0.01em] text-foreground">
         AI 助手
       </h3>
@@ -438,6 +438,20 @@ export function SettingsAI({
           />
         </div>
       </SettingsSectionCard>
+    </>
+  );
+
+  if (!enabled) {
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center">
+        <div className="w-full max-w-[560px] space-y-5">{headerAndToggle}</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-5">
+      {headerAndToggle}
 
       <SettingsAIModelsSection
         modelSectionRef={modelSectionRef}

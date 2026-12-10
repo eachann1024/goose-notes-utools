@@ -170,7 +170,9 @@ export function SettingsScaffold({
               onScroll={handleScroll}
               className="h-full overflow-y-auto px-5 pt-5 pb-8 md:px-9 md:pt-6"
             >
-              <div className="mx-auto w-full max-w-[740px]">{children}</div>
+              <div className="mx-auto flex min-h-full w-full max-w-[740px] flex-col">
+                {children}
+              </div>
             </div>
           )}
         </div>
