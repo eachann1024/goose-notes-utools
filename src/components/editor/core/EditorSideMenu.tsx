@@ -88,18 +88,20 @@ export function EditorSideMenu() {
   useEffect(() => {
     const updateSidebarInteracting = (
       target: EventTarget | null = document.activeElement,
+      checkHover = true,
     ) => {
       const element = target instanceof Element ? target : null;
       const activeElement = document.activeElement;
       const next =
         Boolean(element?.closest(SIDEBAR_INTERACTION_SELECTOR)) ||
         Boolean(activeElement?.closest?.(SIDEBAR_INTERACTION_SELECTOR)) ||
-        Boolean(document.querySelector(SIDEBAR_HOVER_SELECTOR));
+        (checkHover && Boolean(document.querySelector(SIDEBAR_HOVER_SELECTOR)));
       setSidebarInteracting(next);
     };
 
     const handlePointerMove = (event: PointerEvent) => {
-      updateSidebarInteracting(event.target);
+      // 指针事件的 target 已能判断是否悬停在侧栏；每次移动都查 :hover 会强制样式重算。
+      updateSidebarInteracting(event.target, false);
       const { pos, gap, inset } = corridorRef.current;
       const overUi = isEditorSideMenuHoverTarget(event.target);
       const inCorridor = isPointerInSideMenuCorridor(

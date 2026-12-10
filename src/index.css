@@ -1012,16 +1012,6 @@
   }
 }
 
-@keyframes ai-title-nebula-shift {
-  0%,
-  100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-}
-
 @keyframes ai-title-nebula-bloom {
   0%,
   100% {
@@ -1238,7 +1228,8 @@ button.ai-icon-button {
   box-shadow:
     0 5px 18px rgba(125, 93, 229, 0.14),
     inset 0 -1px rgba(156, 128, 255, 0.16);
-  animation: ai-title-nebula-shift 7s ease-in-out infinite;
+  /* 整条顶栏不做 background-position 动画：那会让顶栏在流式输出期间每帧整块重绘；
+     流动感交给 ::before / ::after 的 transform + opacity（走合成层）。 */
 }
 
 .ai-header-nebula-streaming::before {

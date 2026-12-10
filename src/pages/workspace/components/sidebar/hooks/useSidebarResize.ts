@@ -30,9 +30,17 @@ export function useSidebarResize({
 
     const startWidth = width;
 
+    // mousemove 与 pointermove 会同时触发：合并到每帧最多一次 setWidth，侧栏整棵树一帧只重渲染一次。
+    let frame: number | null = null;
+    let pendingClientX = startX;
     const updateWidth = (nextClientX: number) => {
-      const newWidth = startWidth + nextClientX - startX;
-      setWidth(Math.max(SIDEBAR_MIN_WIDTH, Math.min(480, newWidth)));
+      pendingClientX = nextClientX;
+      if (frame !== null) return;
+      frame = requestAnimationFrame(() => {
+        frame = null;
+        const newWidth = startWidth + pendingClientX - startX;
+        setWidth(Math.max(SIDEBAR_MIN_WIDTH, Math.min(480, newWidth)));
+      });
     };
 
     const onMouseMove = (event: MouseEvent) => {
@@ -44,6 +52,12 @@ export function useSidebarResize({
     };
 
     const stopResizing = () => {
+      if (frame !== null) {
+        cancelAnimationFrame(frame);
+        frame = null;
+        const newWidth = startWidth + pendingClientX - startX;
+        setWidth(Math.max(SIDEBAR_MIN_WIDTH, Math.min(480, newWidth)));
+      }
       setIsResizing(false);
       document.removeEventListener("mousemove", onMouseMove);
       document.removeEventListener("mouseup", stopResizing);

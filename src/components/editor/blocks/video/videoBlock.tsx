@@ -127,12 +127,32 @@ function VideoBlockContent({
 
   const updateToolbarRect = useCallback(() => {
     const shell = shellRef.current;
-    if (shell) setToolbarRect(shell.getBoundingClientRect());
+    if (!shell) return;
+    const next = shell.getBoundingClientRect();
+    // 位置没变就沿用旧对象，避免滚动时整块无意义重渲染。
+    setToolbarRect((prev) =>
+      prev &&
+      prev.top === next.top &&
+      prev.left === next.left &&
+      prev.width === next.width &&
+      prev.height === next.height
+        ? prev
+        : next,
+    );
   }, []);
 
   useEffect(() => {
     if (!selected) return;
     updateToolbarRect();
+
+    let rectFrame: number | null = null;
+    const scheduleToolbarRect = () => {
+      if (rectFrame !== null) return;
+      rectFrame = requestAnimationFrame(() => {
+        rectFrame = null;
+        updateToolbarRect();
+      });
+    };
 
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target as HTMLElement | null;
@@ -147,13 +167,14 @@ function VideoBlockContent({
     };
 
     document.addEventListener("pointerdown", handlePointerDown, true);
-    window.addEventListener("scroll", updateToolbarRect, true);
-    window.addEventListener("resize", updateToolbarRect);
+    window.addEventListener("scroll", scheduleToolbarRect, true);
+    window.addEventListener("resize", scheduleToolbarRect);
     window.addEventListener(EDITOR_UI_SCALE_CHANGE_EVENT, updateToolbarRect);
     return () => {
       document.removeEventListener("pointerdown", handlePointerDown, true);
-      window.removeEventListener("scroll", updateToolbarRect, true);
-      window.removeEventListener("resize", updateToolbarRect);
+      window.removeEventListener("scroll", scheduleToolbarRect, true);
+      window.removeEventListener("resize", scheduleToolbarRect);
+      if (rectFrame !== null) cancelAnimationFrame(rectFrame);
       window.removeEventListener(
         EDITOR_UI_SCALE_CHANGE_EVENT,
         updateToolbarRect,

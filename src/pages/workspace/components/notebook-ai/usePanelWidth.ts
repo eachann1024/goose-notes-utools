@@ -52,10 +52,18 @@ export function usePanelWidth() {
       startWidth.current = displayedWidth;
       document.body.style.cursor = "col-resize";
 
+      // mousemove 与 pointermove 会同时触发：合并到每帧最多一次 setWidth，避免面板一帧重渲染多次。
+      let frame: number | null = null;
+      let pendingClientX = clientX;
       const applyDelta = (nextClientX: number) => {
         if (!isDragging.current) return;
-        const delta = startX.current - nextClientX;
-        setWidth(clamp(startWidth.current + delta));
+        pendingClientX = nextClientX;
+        if (frame !== null) return;
+        frame = requestAnimationFrame(() => {
+          frame = null;
+          if (!isDragging.current) return;
+          setWidth(clamp(startWidth.current + startX.current - pendingClientX));
+        });
       };
 
       const onMouseMove = (ev: MouseEvent) => applyDelta(ev.clientX);
@@ -64,6 +72,10 @@ export function usePanelWidth() {
       const endDrag = (nextClientX: number) => {
         if (!isDragging.current) return;
         isDragging.current = false;
+        if (frame !== null) {
+          cancelAnimationFrame(frame);
+          frame = null;
+        }
         setIsResizing(false);
         document.body.style.cursor = "";
         const delta = startX.current - nextClientX;

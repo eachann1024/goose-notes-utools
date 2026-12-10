@@ -243,7 +243,10 @@ export function ImageLightbox({
       updateSelectedImageFromElement(img);
     };
 
-    const handleReposition = () => {
+    // 滚动/缩放一帧可能触发多次，合并到下一帧只做一次查询与重渲染。
+    let repositionFrame: number | null = null;
+    const reposition = () => {
+      repositionFrame = null;
       const current = selectedImageRef.current;
       if (!current) return;
       const images = getImageElements(container);
@@ -254,6 +257,10 @@ export function ImageLightbox({
       }
       updateSelectedImageFromElement(img);
     };
+    const handleReposition = () => {
+      if (!selectedImageRef.current || repositionFrame !== null) return;
+      repositionFrame = requestAnimationFrame(reposition);
+    };
 
     container.addEventListener("pointerdown", handlePointerDown, true);
     window.addEventListener("scroll", handleReposition, true);
@@ -262,6 +269,7 @@ export function ImageLightbox({
       container.removeEventListener("pointerdown", handlePointerDown, true);
       window.removeEventListener("scroll", handleReposition, true);
       window.removeEventListener("resize", handleReposition);
+      if (repositionFrame !== null) cancelAnimationFrame(repositionFrame);
     };
   }, [editorContainerRef, updateSelectedImageFromElement]);
 

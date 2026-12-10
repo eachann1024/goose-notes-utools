@@ -79,7 +79,6 @@ export function VirtualMainTree({
   const expanded = useMemo(() => new Set(expandedIds), [expandedIds]);
   const dragIdRef = useRef<string | null>(null);
   const [windowStart, setWindowStart] = useState(0);
-  const [scrollTop, setScrollTop] = useState(0);
   const [viewport, setViewport] = useState(480);
 
   useLayoutEffect(() => {
@@ -90,8 +89,8 @@ export function VirtualMainTree({
       const next = element.clientHeight;
       setViewport((prev) => (prev === next ? prev : next));
       const start = startIndexForScroll(element.scrollTop, count, rowHeight, next);
+      // 只在可见窗口真正变化时才重渲染；行跟随视口靠下方 sticky 容器完成，不再每像素 setState。
       setWindowStart((prev) => (prev === start ? prev : start));
-      setScrollTop((prev) => (prev === element.scrollTop ? prev : element.scrollTop));
     };
     publish();
     const observer = new ResizeObserver(publish);
@@ -121,7 +120,6 @@ export function VirtualMainTree({
       const maxScroll = Math.max(0, height - (element.clientHeight || viewport));
       const progress = maxStart === 0 ? 0 : start / maxStart;
       element.scrollTop = progress * maxScroll;
-      setScrollTop(element.scrollTop);
       setWindowStart(start);
     };
     return () => {
@@ -162,6 +160,7 @@ export function VirtualMainTree({
         onMove(dragId, located.parentId, located.childIndex);
       }}
     >
+      <div style={{ position: "sticky", top: 0, height: 0 }}>
       {rows.map((index) => {
         const located = locateTreeRow(spans, index);
         if (!located) return null;
@@ -197,7 +196,7 @@ export function VirtualMainTree({
             key={located.id}
             style={{
               position: "absolute",
-              top: scrollTop + (index - from) * Math.max(1, rowHeight),
+              top: (index - from) * Math.max(1, rowHeight),
               left: 0,
               width: "100%",
               height: rowHeight,
@@ -228,6 +227,7 @@ export function VirtualMainTree({
           </div>
         );
       })}
+      </div>
     </div>
   );
 }

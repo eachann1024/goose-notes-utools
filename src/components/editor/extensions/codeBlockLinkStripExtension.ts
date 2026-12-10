@@ -20,7 +20,8 @@ export const gooseCodeBlockLinkStripExtension = createExtension({
 
         const ranges: Array<{ from: number; to: number }> = [];
         newState.doc.descendants((node, pos) => {
-          if (node.type.name !== "codeBlock") return true;
+          // 非代码块的文本块只含行内内容，不可能再嵌代码块，不必逐个文字节点下钻。
+          if (node.type.name !== "codeBlock") return !node.isTextblock;
           node.descendants((child, offset) => {
             if (!child.isText) return true;
             if (child.marks.length === 0) return true;

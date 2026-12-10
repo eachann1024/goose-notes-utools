@@ -1,5 +1,6 @@
 import { createExtension } from "@blocknote/core";
 import type { Node as PMNode } from "@tiptap/pm/model";
+import { isInlineOnlyEdit } from "@/components/editor/utils/inlineOnlyEdit";
 import {
   Plugin,
   PluginKey,
@@ -17,7 +18,8 @@ function findRedundantStartPositions(doc: PMNode): number[] {
   const positions: number[] = [];
 
   doc.descendants((node, pos) => {
-    if (node.type.name !== "blockGroup") return true;
+    // 文本块内部只有行内内容，不会再有 blockGroup，不必下钻。
+    if (node.type.name !== "blockGroup") return !node.isTextblock;
 
     let previousWasNumbered = false;
     node.forEach((container, offset) => {
@@ -50,6 +52,8 @@ function numberedListStartNormalizationPlugin(usesRawContentRef: {
     ) {
       if (!transactions.some((tr) => tr.docChanged)) return null;
       if (usesRawContentRef.current) return null;
+      // 普通打字不会产生冗余 start 属性，跳过整篇扫描。
+      if (isInlineOnlyEdit(transactions)) return null;
 
       const positions = findRedundantStartPositions(newState.doc);
       if (positions.length === 0) return null;

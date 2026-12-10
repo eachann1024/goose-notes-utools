@@ -74,29 +74,35 @@ function useAiChipTilt(enabled: boolean) {
     if (typeof window === "undefined" || !window.matchMedia) return false;
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }, []);
-  const [tiltStyle, setTiltStyle] = useState<AiTiltStyle>({
-    "--ai-tilt-x": "0deg",
-    "--ai-tilt-y": "0deg",
-    "--ai-glare-x": "50%",
-    "--ai-glare-y": "50%",
-  });
+  // 初始值固定不变；跟手倾斜直接写 CSS 变量到元素上，避免每帧 setState 重渲染整个空状态页。
+  const tiltStyle = useMemo<AiTiltStyle>(
+    () => ({
+      "--ai-tilt-x": "0deg",
+      "--ai-tilt-y": "0deg",
+      "--ai-glare-x": "50%",
+      "--ai-glare-y": "50%",
+    }),
+    [],
+  );
   const frameRef = useRef<number | null>(null);
+  const elementRef = useRef<HTMLElement | null>(null);
   const targetRef = useRef({ x: 0, y: 0, gx: 50, gy: 50 });
 
   const flushTilt = useCallback(() => {
     frameRef.current = null;
+    const element = elementRef.current;
+    if (!element) return;
     const { x, y, gx, gy } = targetRef.current;
-    setTiltStyle({
-      "--ai-tilt-x": `${x.toFixed(2)}deg`,
-      "--ai-tilt-y": `${y.toFixed(2)}deg`,
-      "--ai-glare-x": `${gx.toFixed(1)}%`,
-      "--ai-glare-y": `${gy.toFixed(1)}%`,
-    });
+    element.style.setProperty("--ai-tilt-x", `${x.toFixed(2)}deg`);
+    element.style.setProperty("--ai-tilt-y", `${y.toFixed(2)}deg`);
+    element.style.setProperty("--ai-glare-x", `${gx.toFixed(1)}%`);
+    element.style.setProperty("--ai-glare-y", `${gy.toFixed(1)}%`);
   }, []);
 
   const onPointerMove = useCallback(
     (event: ReactPointerEvent<HTMLElement>) => {
       if (!enabled || reduceMotion) return;
+      elementRef.current = event.currentTarget;
       const rect = event.currentTarget.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
       const px = (event.clientX - rect.left) / rect.width;

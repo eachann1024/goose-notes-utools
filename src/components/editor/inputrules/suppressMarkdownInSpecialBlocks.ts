@@ -3,6 +3,7 @@ import { Plugin } from "@tiptap/pm/state";
 import type { EditorState, Transaction } from "@tiptap/pm/state";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import type { EditorView } from "@tiptap/pm/view";
+import { isInlineOnlyEdit } from "@/components/editor/utils/inlineOnlyEdit";
 
 /**
  * 在「特殊块」内禁用全部 markdown 输入转换。
@@ -99,8 +100,10 @@ function collectBlockContentTypes(doc: PMNode): Map<string, string> {
       const id = node.attrs?.id as string | undefined;
       const contentNode = node.firstChild;
       if (id && contentNode) map.set(id, contentNode.type.name);
+      return true;
     }
-    return true;
+    // 文本块内部只有行内内容，不会再有 blockContainer，不必下钻。
+    return !node.isTextblock;
   });
   return map;
 }
@@ -113,6 +116,8 @@ function suppressMarkdownPlugin() {
      */
     appendTransaction(transactions: readonly Transaction[], oldState: EditorState, newState: EditorState) {
       if (!transactions.some((tr) => tr.docChanged)) return null;
+      // 普通打字不可能把块转成别的类型，跳过两次整篇扫描。
+      if (isInlineOnlyEdit(transactions)) return null;
 
       const before = collectBlockContentTypes(oldState.doc);
       const after = collectBlockContentTypes(newState.doc);

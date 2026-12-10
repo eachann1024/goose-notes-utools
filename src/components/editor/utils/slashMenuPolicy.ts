@@ -79,6 +79,23 @@ function isCodeLikeEditorBlock(
   }
 }
 
+/**
+ * 光标是否在文档首块。直接读 ProseMirror 节点：`editor.document` 会把整篇文档转换成
+ * Block 对象，放在每次输入都会跑的 reconcile 里，长文档会明显拖慢打字。
+ */
+function isSelectionInFirstBlock(
+  doc: Transaction["doc"],
+  $from: Transaction["selection"]["$from"],
+): boolean {
+  const firstBlockId = doc.firstChild?.firstChild?.attrs.id;
+  if (!firstBlockId) return false;
+  for (let depth = $from.depth; depth > 0; depth--) {
+    const node = $from.node(depth);
+    if (node.type.name === "blockContainer") return node.attrs.id === firstBlockId;
+  }
+  return false;
+}
+
 function hasCodeMark($from: Transaction["selection"]["$from"]): boolean {
   return $from.marks().some((mark) => mark.type.name === "code");
 }
@@ -91,11 +108,10 @@ export function shouldOpenSlashSuggestionMenu(
 ): boolean {
   if (!editor.isEditable) return false;
   const $from = tr.selection.$from;
-  if (!policy.allowSlashMenuOnFirstBlock) {
-    const cursorBlock = editor.getTextCursorPosition().block;
-    if (cursorBlock && cursorBlock.id === editor.document[0]?.id) return false;
-  }
   if ($from.parentOffset !== 0) return false;
+  if (!policy.allowSlashMenuOnFirstBlock && isSelectionInFirstBlock(tr.doc, $from)) {
+    return false;
+  }
   if (isCodeTextblockParent($from.parent)) return false;
   return !$from.parent.type.isInGroup("tableContent");
 }
@@ -154,13 +170,15 @@ export function reconcileSlashSuggestionMenu(
   if (!parent.isTextblock || isCodeTextblockParent(parent)) return;
   if (parent.type.isInGroup("tableContent")) return;
 
-  if (!policy.allowSlashMenuOnFirstBlock) {
-    const cursorBlock = editor.getTextCursorPosition().block;
-    if (cursorBlock && cursorBlock.id === editor.document[0]?.id) return;
-  }
-
   const trigger = SLASH_TRIGGERS.find((t) => parent.textContent.startsWith(t));
   if (!trigger) return;
+
+  if (
+    !policy.allowSlashMenuOnFirstBlock &&
+    isSelectionInFirstBlock(view.state.doc, $from)
+  ) {
+    return;
+  }
   const query = parent.textContent.slice(trigger.length);
   // Local paths such as `/Users/name/project` also start with `/`, but they
   // are content, not slash-command queries. Touching selection while IME is
@@ -201,14 +219,8 @@ export function reconcilePageMentionSuggestionMenu(
   const $from = selection.$from;
   const parent = $from.parent;
   if (!parent.isTextblock || isCodeTextblockParent(parent)) return;
-  if (
-    isInsideCodeBlock($from) ||
-    isCodeLikeEditorBlock(editor) ||
-    hasCodeMark($from)
-  ) {
-    return;
-  }
 
+  // 先做纯文本判断：绝大多数输入没有 `@`，不必每次都把光标块转换成 Block 对象。
   const textBefore = parent.textBetween(
     0,
     $from.parentOffset,
@@ -217,6 +229,14 @@ export function reconcilePageMentionSuggestionMenu(
   );
   const active = findActivePageMentionQuery(textBefore);
   if (!active) return;
+
+  if (
+    isInsideCodeBlock($from) ||
+    isCodeLikeEditorBlock(editor) ||
+    hasCodeMark($from)
+  ) {
+    return;
+  }
 
   const blockStart = $from.start();
   const caret = selection.from;

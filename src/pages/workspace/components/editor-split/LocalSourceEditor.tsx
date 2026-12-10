@@ -190,6 +190,11 @@ export function LocalSourceEditor({ page }: LocalSourceEditorProps) {
     () => (content ? content.split("\n").length : 1),
     [content],
   );
+  // 行号合成一个文本节点，按行数缓存：每次按键不再重建/比对成千上万个 div。
+  const lineNumbersText = useMemo(
+    () => Array.from({ length: lineCount }, (_, index) => index + 1).join("\n"),
+    [lineCount],
+  );
 
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col bg-[hsl(var(--goose-editor-bg))]">
@@ -206,11 +211,9 @@ export function LocalSourceEditor({ page }: LocalSourceEditorProps) {
           <div
             ref={gutterRef}
             aria-hidden="true"
-            className="w-14 shrink-0 select-none overflow-hidden py-6 pr-4 text-right tabular-nums text-muted-foreground/70"
+            className="w-14 shrink-0 select-none overflow-hidden whitespace-pre py-6 pr-4 text-right tabular-nums text-muted-foreground/70"
           >
-            {Array.from({ length: lineCount }, (_, index) => (
-              <div key={index + 1}>{index + 1}</div>
-            ))}
+            {lineNumbersText}
           </div>
           <textarea
             ref={textareaRef}

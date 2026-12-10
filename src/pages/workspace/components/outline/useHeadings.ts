@@ -70,6 +70,30 @@ function collectHeadings(doc: any[]): HeadingItem[] {
   return roots;
 }
 
+/**
+ * 直接从 ProseMirror 文档拼出标题指纹（不做 Block 转换，开销很小）。
+ * 指纹不变就说明大纲不变，可以跳过 `editor.document` 的整篇转换——
+ * 在正文段落里打字时大纲不再每帧重算。
+ */
+function headingSignature(editor: BlockNoteEditor): string | null {
+  const doc = editor.prosemirrorState?.doc;
+  if (!doc) return null;
+  const parts: string[] = [String(doc.firstChild?.firstChild?.attrs.id ?? "")];
+  doc.descendants((node) => {
+    if (node.type.name === "blockContainer") {
+      const content = node.firstChild;
+      if (content?.type.name === "heading") {
+        parts.push(
+          `${node.attrs.id}\u0001${content.attrs.level}\u0001${String(content.attrs.collapsed)}\u0001${String(node.attrs.collapsed)}\u0001${content.textContent}`,
+        );
+      }
+      return true;
+    }
+    return !node.isTextblock;
+  });
+  return parts.join("\u0002");
+}
+
 function headingsEqual(left: HeadingItem[], right: HeadingItem[]): boolean {
   if (left.length !== right.length) return false;
   return left.every((heading, index) => {
@@ -99,7 +123,11 @@ export function useHeadings(
       return;
     }
 
+    let lastSignature: string | null = null;
     const refresh = () => {
+      const signature = headingSignature(editor);
+      if (signature !== null && signature === lastSignature) return;
+      lastSignature = signature;
       const nextHeadings = collectHeadings(editor.document);
       setHeadings((current) =>
         headingsEqual(current, nextHeadings) ? current : nextHeadings,
