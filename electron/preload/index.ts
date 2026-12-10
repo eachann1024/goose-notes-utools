@@ -89,12 +89,38 @@ const gooseDesktop = {
   openPath: (p: string) => invoke("desktop:openPath", p) as Promise<void>,
   showItemInFolder: (p: string) =>
     invoke("desktop:showItemInFolder", p) as Promise<void>,
-  listOpenApps: () =>
-    invoke("desktop:listOpenApps") as Promise<{ name: string; path: string }[]>,
+  listOpenApps: (forceRefresh?: boolean) =>
+    invoke("desktop:listOpenApps", forceRefresh) as Promise<
+      { name: string; path: string; bundleId?: string | null }[]
+    >,
+  listAvailableOpenApps: <T>(
+    candidates: T[],
+    options?: { forceRefresh?: boolean },
+  ) => invoke("desktop:listAvailableOpenApps", candidates, options) as Promise<T[]>,
+  listCustomOpenApps: (kind: "file-manager" | "editor" | "terminal") =>
+    invoke("desktop:listCustomOpenApps", kind) as Promise<
+      Array<{
+        id: string;
+        label: string;
+        appName: string;
+        kind: "file-manager" | "editor" | "terminal";
+        path?: string;
+        isCustom?: boolean;
+      }>
+    >,
+  selectOpenApp: (kind: "file-manager" | "editor" | "terminal") =>
+    invoke("desktop:selectOpenApp", kind) as Promise<{
+      id: string;
+      label: string;
+      appName: string;
+      kind: "file-manager" | "editor" | "terminal";
+      path?: string;
+      isCustom?: boolean;
+    } | null>,
   openWithApp: (app: string, p: string) =>
     invoke("desktop:openWithApp", app, p) as Promise<void>,
-  openTerminalAtPath: (p: string) =>
-    invoke("desktop:openTerminalAtPath", p) as Promise<void>,
+  openTerminalAtPath: (p: string, terminal?: string) =>
+    invoke("desktop:openTerminalAtPath", p, terminal) as Promise<void>,
   writeText: (t: string) => invoke("desktop:writeText", t) as Promise<void>,
   writeImage: (dataUrl: string) =>
     invoke("desktop:writeImage", dataUrl) as Promise<void>,

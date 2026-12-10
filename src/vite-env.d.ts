@@ -62,7 +62,32 @@ declare global {
     restoreLastDirectory?: () => Promise<string | null>;
     restoreFromTrash?: (path: string) => Promise<boolean>;
     revealItemInFolder?: (path: string) => boolean | Promise<boolean>;
-    listAvailableOpenApps?: <T extends { appName: string }>(candidates: T[]) => Promise<T[]>;
+    listAvailableOpenApps?: <T extends { appName: string }>(
+      candidates: T[],
+      options?: { forceRefresh?: boolean },
+    ) => Promise<T[]>;
+    listCustomOpenApps?: (
+      kind: "file-manager" | "editor" | "terminal",
+    ) => Promise<
+      Array<{
+        id: string;
+        label: string;
+        appName: string;
+        kind: "file-manager" | "editor" | "terminal";
+        path?: string;
+        isCustom?: boolean;
+      }>
+    >;
+    selectCustomOpenApp?: (
+      kind: "file-manager" | "editor" | "terminal",
+    ) => Promise<{
+      id: string;
+      label: string;
+      appName: string;
+      kind: "file-manager" | "editor" | "terminal";
+      path?: string;
+      isCustom?: boolean;
+    } | null>;
     openWithApp?: (path: string, app: string) => Promise<boolean>;
     openTerminalAtPath?: (path: string, terminal?: string) => Promise<boolean>;
   }
@@ -93,9 +118,29 @@ declare global {
     openUrl: (url: string) => Promise<void>
     openPath: (p: string) => Promise<void>
     showItemInFolder: (p: string) => Promise<void>
-    listOpenApps: () => Promise<{ name: string; path: string }[]>
+    listOpenApps: (forceRefresh?: boolean) => Promise<{ name: string; path: string; bundleId?: string | null }[]>
+    listAvailableOpenApps: <T extends { id: string; appName: string; aliases?: string[]; bundleIds?: string[]; commands?: string[]; kind: string }>(
+      candidates: T[],
+      options?: { forceRefresh?: boolean },
+    ) => Promise<T[]>
+    listCustomOpenApps: (kind: "file-manager" | "editor" | "terminal") => Promise<{
+      id: string
+      label: string
+      appName: string
+      kind: "file-manager" | "editor" | "terminal"
+      path?: string
+      isCustom?: boolean
+    }[]>
+    selectOpenApp: (kind: "file-manager" | "editor" | "terminal") => Promise<{
+      id: string
+      label: string
+      appName: string
+      kind: "file-manager" | "editor" | "terminal"
+      path?: string
+      isCustom?: boolean
+    } | null>
     openWithApp: (app: string, p: string) => Promise<void>
-    openTerminalAtPath: (p: string) => Promise<void>
+    openTerminalAtPath: (p: string, terminal?: string) => Promise<void>
     writeText: (t: string) => Promise<void>
     writeImage: (dataUrl: string) => Promise<void>
     readText: () => Promise<string>

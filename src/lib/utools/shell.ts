@@ -1,8 +1,20 @@
 import { getUToolsApi } from "./env";
-import type { LocalFolderOpenAppCandidate } from "@/lib/local-folder-open-apps";
+import type {
+  LocalFolderOpenAppCandidate,
+  LocalFolderOpenAppKind,
+} from "@/lib/local-folder-open-apps";
 
 type GooseFsShellBridge = {
-  listAvailableOpenApps?: <T extends LocalFolderOpenAppCandidate>(candidates: T[]) => Promise<T[]>;
+  listAvailableOpenApps?: <T extends LocalFolderOpenAppCandidate>(
+    candidates: T[],
+    options?: { forceRefresh?: boolean },
+  ) => Promise<T[]>;
+  listCustomOpenApps?: (
+    kind: LocalFolderOpenAppKind,
+  ) => Promise<LocalFolderOpenAppCandidate[]>;
+  selectCustomOpenApp?: (
+    kind: LocalFolderOpenAppKind,
+  ) => Promise<LocalFolderOpenAppCandidate | null>;
   openWithApp?: (path: string, app: string) => Promise<boolean>;
   openTerminalAtPath?: (path: string, terminal?: string) => Promise<boolean>;
 };
@@ -13,7 +25,10 @@ const getGooseFsShellBridge = (): GooseFsShellBridge | null =>
     : null;
 
 const listAvailableOpenAppsResolvedCache = new Map<string, LocalFolderOpenAppCandidate[]>();
-const listAvailableOpenAppsPendingCache = new Map<string, Promise<LocalFolderOpenAppCandidate[]>>();
+const listAvailableOpenAppsPendingCache = new Map<
+  string,
+  Promise<{ apps: LocalFolderOpenAppCandidate[]; error: string | null }>
+>();
 
 const getCandidatesSignature = (candidates: LocalFolderOpenAppCandidate[]): string =>
   candidates
@@ -22,6 +37,7 @@ const getCandidatesSignature = (candidates: LocalFolderOpenAppCandidate[]): stri
         c.id,
         c.appName,
         (c.aliases || []).join("|"),
+        (c.bundleIds || []).join("|"),
         (c.commands || []).join("|"),
         c.kind,
       ].join("~"),
@@ -33,7 +49,12 @@ export const getCachedAvailableOpenApps = <T extends LocalFolderOpenAppCandidate
 ): T[] | null => {
   if (!Array.isArray(candidates) || candidates.length === 0) return [];
   const cached = listAvailableOpenAppsResolvedCache.get(getCandidatesSignature(candidates));
-  return cached ? (cached as T[]) : null;
+  return cached && cached.length > 0 ? (cached as T[]) : null;
+};
+
+export const clearAvailableOpenAppsCache = (): void => {
+  listAvailableOpenAppsResolvedCache.clear();
+  listAvailableOpenAppsPendingCache.clear();
 };
 
 
@@ -170,38 +191,99 @@ export const shell = {
     }
   },
 
-  listAvailableOpenApps: async <T extends LocalFolderOpenAppCandidate>(
+  detectAvailableOpenApps: async <T extends LocalFolderOpenAppCandidate>(
     candidates: T[],
-  ): Promise<T[]> => {
-    if (!Array.isArray(candidates) || candidates.length === 0) return [];
-    const key = getCandidatesSignature(candidates);
-    const resolved = listAvailableOpenAppsResolvedCache.get(key);
-    if (resolved) {
-      return resolved as T[];
+    options?: { forceRefresh?: boolean },
+  ): Promise<{ apps: T[]; error: string | null }> => {
+    if (!Array.isArray(candidates) || candidates.length === 0) {
+      return { apps: [], error: null };
     }
+    const forceRefresh = Boolean(options?.forceRefresh);
+    const key = getCandidatesSignature(candidates);
 
-    const pendingCached = listAvailableOpenAppsPendingCache.get(key);
-    if (pendingCached) {
-      return (await pendingCached) as T[];
+    if (forceRefresh) {
+      listAvailableOpenAppsResolvedCache.delete(key);
+      listAvailableOpenAppsPendingCache.delete(key);
+    } else {
+      const resolved = listAvailableOpenAppsResolvedCache.get(key);
+      if (resolved && resolved.length > 0) {
+        return { apps: resolved as T[], error: null };
+      }
+
+      const pendingCached = listAvailableOpenAppsPendingCache.get(key);
+      if (pendingCached) {
+        const res = await pendingCached;
+        return { apps: res.apps as T[], error: res.error };
+      }
     }
 
     const gooseFs = getGooseFsShellBridge();
-    if (!gooseFs?.listAvailableOpenApps) return [];
+    if (!gooseFs?.listAvailableOpenApps) {
+      return { apps: [], error: "当前环境不支持应用检测" };
+    }
 
+    const pendingEntry: {
+      promise?: Promise<{ apps: LocalFolderOpenAppCandidate[]; error: string | null }>;
+    } = {};
     const pending = (async () => {
       try {
-        const result = await gooseFs.listAvailableOpenApps!(candidates);
-        listAvailableOpenAppsResolvedCache.set(key, result);
-        return result;
-      } catch {
-        return [];
+        const result = await gooseFs.listAvailableOpenApps!(candidates, {
+          forceRefresh,
+        });
+        const list = Array.isArray(result) ? result : [];
+        // 空结果不缓存，确保后续打开设置或重试可以重新检测
+        if (list.length > 0) {
+          listAvailableOpenAppsResolvedCache.set(key, list);
+        }
+        return { apps: list, error: null };
+      } catch (err) {
+        const message =
+          err instanceof Error && err.message.trim()
+            ? err.message.trim()
+            : "应用检测失败";
+        return { apps: [], error: message };
       } finally {
-        listAvailableOpenAppsPendingCache.delete(key);
+        if (listAvailableOpenAppsPendingCache.get(key) === pendingEntry.promise) {
+          listAvailableOpenAppsPendingCache.delete(key);
+        }
       }
     })();
+    pendingEntry.promise = pending;
 
     listAvailableOpenAppsPendingCache.set(key, pending);
-    return (await pending) as T[];
+    const res = await pending;
+    return { apps: res.apps as T[], error: res.error };
+  },
+
+  listAvailableOpenApps: async <T extends LocalFolderOpenAppCandidate>(
+    candidates: T[],
+    options?: { forceRefresh?: boolean },
+  ): Promise<T[]> => {
+    const res = await shell.detectAvailableOpenApps(candidates, options);
+    return res.apps;
+  },
+
+  listCustomOpenApps: async (
+    kind: LocalFolderOpenAppKind,
+  ): Promise<LocalFolderOpenAppCandidate[]> => {
+    const gooseFs = getGooseFsShellBridge();
+    if (!gooseFs?.listCustomOpenApps) return [];
+    try {
+      const items = await gooseFs.listCustomOpenApps(kind);
+      return Array.isArray(items) ? items : [];
+    } catch {
+      return [];
+    }
+  },
+
+  selectCustomOpenApp: async (
+    kind: LocalFolderOpenAppKind,
+  ): Promise<LocalFolderOpenAppCandidate | null> => {
+    const gooseFs = getGooseFsShellBridge();
+    if (!gooseFs?.selectCustomOpenApp) {
+      throw new Error("当前环境不支持选择应用");
+    }
+    return await gooseFs.selectCustomOpenApp(kind);
   },
 
   getDownloadsPath: async (): Promise<string | null> => {

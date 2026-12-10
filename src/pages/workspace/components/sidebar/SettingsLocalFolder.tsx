@@ -5,9 +5,12 @@ import * as LucideIcons from "lucide-react";
 import { SettingsSectionCard } from "./settings/SettingsSectionCard";
 import {
   isElectronHost,
+  SYSTEM_FILE_MANAGER_IDS,
+  SYSTEM_TERMINAL_IDS,
   type SettingsLocalFolderProps,
   SETTINGS_OPTION_ROW_CLASS,
 } from "./settings-local-folder/definitions";
+import type { LocalFolderOpenAppKind } from "@/lib/local-folder-open-apps";
 import { OpenAppField } from "./settings-local-folder/OpenAppField";
 import { HiddenFoldersField } from "./settings-local-folder/HiddenFoldersField";
 import { LocalAssetMaintenanceDialog } from "./settings-local-folder/LocalAssetMaintenanceDialog";
@@ -54,11 +57,32 @@ export function SettingsLocalFolder({
     hiddenFoldersRefreshNonceRef,
   });
 
-  useLocalFolderOpenAppDetection({
+  const {
+    detecting,
+    detectionError,
+    redetect,
+    selectOtherApp,
+  } = useLocalFolderOpenAppDetection({
     setFileManagerOptions,
     setEditorOptions,
     setTerminalOptions,
   });
+
+  const handleSelectOtherApp = async (
+    kind: LocalFolderOpenAppKind,
+    onSelect: (value: string) => void,
+  ) => {
+    const picked = await selectOtherApp(kind);
+    if (!picked) return;
+    if (
+      (kind === "file-manager" && SYSTEM_FILE_MANAGER_IDS.has(picked.id)) ||
+      (kind === "terminal" && SYSTEM_TERMINAL_IDS.has(picked.id))
+    ) {
+      onSelect("");
+      return;
+    }
+    onSelect(picked.id);
+  };
 
   return (
     <div className="space-y-6">
@@ -70,6 +94,24 @@ export function SettingsLocalFolder({
 
       <SettingsSectionCard title="打开方式">
         <div className="space-y-3">
+          {detectionError && (
+            <div className="flex items-center justify-between gap-3 rounded-[12px] bg-destructive/10 px-4 py-2.5 text-xs text-destructive">
+              <div className="flex min-w-0 items-center gap-2">
+                <LucideIcons.AlertCircle className="h-4 w-4 shrink-0" />
+                <span className="truncate">应用检测失败：{detectionError}</span>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className="h-7 shrink-0 px-2 text-xs text-destructive hover:bg-destructive/15 hover:text-destructive"
+                disabled={detecting}
+                onClick={() => void redetect()}
+              >
+                重新检测
+              </Button>
+            </div>
+          )}
           <OpenAppField
             id="local-folder-file-manager"
             title="文件管理器"
@@ -79,6 +121,12 @@ export function SettingsLocalFolder({
             onChange={setLocalFolderFileManager}
             defaultLabel={systemDefaultLabels.fileManager}
             options={fileManagerOptions}
+            detecting={detecting}
+            detectionError={detectionError}
+            onRedetect={() => void redetect()}
+            onSelectOtherApp={() =>
+              void handleSelectOtherApp("file-manager", setLocalFolderFileManager)
+            }
           />
           <OpenAppField
             id="local-folder-editor"
@@ -89,6 +137,12 @@ export function SettingsLocalFolder({
             onChange={setLocalFolderExternalEditor}
             defaultLabel="系统默认"
             options={editorOptions}
+            detecting={detecting}
+            detectionError={detectionError}
+            onRedetect={() => void redetect()}
+            onSelectOtherApp={() =>
+              void handleSelectOtherApp("editor", setLocalFolderExternalEditor)
+            }
           />
           <OpenAppField
             id="local-folder-terminal"
@@ -99,6 +153,12 @@ export function SettingsLocalFolder({
             onChange={setLocalFolderTerminal}
             defaultLabel={systemDefaultLabels.terminal}
             options={terminalOptions}
+            detecting={detecting}
+            detectionError={detectionError}
+            onRedetect={() => void redetect()}
+            onSelectOtherApp={() =>
+              void handleSelectOtherApp("terminal", setLocalFolderTerminal)
+            }
           />
         </div>
       </SettingsSectionCard>
