@@ -19,14 +19,9 @@
     "dev": "vite",
     "build": "node src/lib/vite-stubs/assert-present.mjs && vite build && GOOSE_BUILD_TARGET=quicknote vite build && node scripts/utools-build.js",
     "build:debug": "node src/lib/vite-stubs/assert-present.mjs && GOOSE_DEBUG=1 vite build && GOOSE_DEBUG=1 GOOSE_BUILD_TARGET=quicknote vite build && GOOSE_DEBUG=1 node scripts/utools-build.js",
-    "mac": "bun run build:electron && node scripts/electron-build-mac.mjs && node scripts/collect-desktop-artifacts.mjs",
-    "electron:dev": "GOOSE_BUILD_TARGET=electron node scripts/electron-dev.mjs",
-    "win": "bun run build:electron && node scripts/electron-build-win.mjs && node scripts/collect-desktop-artifacts.mjs",
-    "linux": "bun run build:electron && node scripts/electron-build-linux.mjs && node scripts/collect-desktop-artifacts.mjs",
     "lint": "eslint .",
     "typecheck": "tsc -b --noEmit",
-    "verify": "bun --define __GOOSE_EDITOR_COMPACT__=false --define __GOOSE_EDITOR_AI__=false --define __GOOSE_LITE__=false scripts/verify.ts",
-    "build:electron": "GOOSE_BUILD_TARGET=electron vite build && node scripts/compile-electron.mjs && node scripts/prepare-electron-pack.mjs"
+    "verify": "bun --define __GOOSE_EDITOR_COMPACT__=false --define __GOOSE_EDITOR_AI__=false --define __GOOSE_LITE__=false scripts/verify.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "3.0.81",
@@ -163,11 +158,6 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.60.1",
     "vite": "8.0.16",
-    "electron": "^44.0.0",
-    "electron-builder": "^26",
-    "esbuild": "^0.25.0",
-    "concurrently": "^9.2.1",
-    "wait-on": "^8.0.4"
-  },
-  "main": "dist-electron/main/index.js"
+    "esbuild": "^0.25.0"
+  }
 }
