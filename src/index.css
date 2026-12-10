@@ -205,7 +205,7 @@
 @custom-variant dark (&:is(.dark *));
 
 .goose-menu-surface {
-  border: 1px solid hsl(var(--goose-menu-border));
+  border: 1px solid var(--goose-menu-ring, transparent);
   border-radius: var(--goose-menu-radius);
   background-color: hsl(var(--goose-menu-surface));
   box-shadow: var(--goose-menu-shadow);
@@ -365,19 +365,19 @@
     --goose-clay-card-bg: #f7f7f5;
     --goose-clay-card-hover-bg: #f1f1ef;
     --goose-clay-card-active-bg: #ebebe8;
-    --goose-clay-card-border: #ecebe8;
-    --goose-clay-card-hover-border: #dbdbdb;
+    --goose-clay-card-border: transparent;
+    --goose-clay-card-hover-border: transparent;
     --goose-clay-card-hover-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
     --goose-icon-well-bg: #ffffff;
-    --goose-icon-well-border: #e8e7e5;
+    --goose-icon-well-border: transparent;
     --goose-icon-well-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
     --goose-divider-subtle: #ecebe8;
     --goose-menu-footer-bg: #f7f7f5;
-    --goose-menu-ring: #e4e4e2;
+    --goose-menu-ring: transparent;
     --goose-switch-unchecked-bg: #d6d5d2;
     --goose-settings-header-bg: #fafaf8;
     --goose-main-sheet-shadow:
-      0 0 0 1px rgba(15, 23, 42, 0.04), 0 2px 10px rgba(15, 23, 42, 0.04);
+      0 1px 2px rgba(15, 23, 42, 0.03), 0 4px 16px rgba(15, 23, 42, 0.04);
     --goose-context-row-ring: #d6d5d2;
     --goose-editor-selection-bg: #e0e7ff;
     /* 紧凑按钮状态：实色，避免 Electron 旧内核解析 hsl(var(...)/alpha) 失败 */
@@ -479,19 +479,19 @@
     --goose-clay-card-bg: #272725;
     --goose-clay-card-hover-bg: #333330;
     --goose-clay-card-active-bg: #3a3a37;
-    --goose-clay-card-border: #3a3a37;
-    --goose-clay-card-hover-border: #4b4b47;
+    --goose-clay-card-border: transparent;
+    --goose-clay-card-hover-border: transparent;
     --goose-clay-card-hover-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
     --goose-icon-well-bg: #343431;
-    --goose-icon-well-border: #464642;
+    --goose-icon-well-border: transparent;
     --goose-icon-well-shadow: 0 1px 2px rgba(0, 0, 0, 0.26);
     --goose-divider-subtle: #383836;
     --goose-menu-footer-bg: #262624;
-    --goose-menu-ring: #3f3f3c;
+    --goose-menu-ring: rgba(255, 255, 255, 0.06);
     --goose-switch-unchecked-bg: #4a4a47;
     --goose-settings-header-bg: #232321;
     --goose-main-sheet-shadow:
-      0 0 0 1px rgba(255, 255, 255, 0.06), 0 4px 16px rgba(0, 0, 0, 0.34);
+      0 4px 16px rgba(0, 0, 0, 0.34);
     --goose-context-row-ring: #52524e;
     /* 编辑器文字选区：略实于侧栏选中，无 accent 时与 iris fallback 一致 */
     --goose-editor-selection-bg: rgba(99, 102, 241, 0.35);

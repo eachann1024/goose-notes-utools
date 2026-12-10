@@ -600,7 +600,7 @@ export function SidebarHeader({
 
       <div
         aria-hidden="true"
-        className="mx-1.5 my-1.5 h-px bg-[#e6e5e2] dark:bg-[#323230]"
+        className="my-1.5 h-px"
       />
     </div>
   );

@@ -1,4 +1,4 @@
-import{t as e}from"./vendor-blocknote.js";import{t}from"./vendor-markdown~exportHtmlCss.vite.js";import{t as n}from"./vendor-katex~exportHtmlCss.vite~katex.min.js";var r=`/* 代码块 chrome、工具栏、行号与代码预览 lightbox。
+import{t as e}from"./vendor-blocknote.js";import{t}from"./vendor-katex~exportHtmlCss.vite~katex.min.js";import{t as n}from"./vendor-markdown~exportHtmlCss.vite.js";var r=`/* 代码块 chrome、工具栏、行号与代码预览 lightbox。
  * 被 editor-base.css 按序 @import。
  * 依赖 --editor-code-* / --goose-block-subtle-* / --goose-preview-toolbar-height / --goose-popup-trigger-origin。
  */
@@ -3332,5 +3332,5 @@ html body .bn-side-menu button.goose-heading-fold-btn[aria-expanded="false"]:hov
 @import "./editor-base/files.css";
 @import "./editor-base/overlays.css";
 `,g=Object.assign({"../../pages/workspace/styles/editor-base/code.css":r,"../../pages/workspace/styles/editor-base/files.css":i,"../../pages/workspace/styles/editor-base/inline.css":a,"../../pages/workspace/styles/editor-base/lists.css":o,"../../pages/workspace/styles/editor-base/media.css":s,"../../pages/workspace/styles/editor-base/overlays.css":c,"../../pages/workspace/styles/editor-base/shell.css":l,"../../pages/workspace/styles/editor-base/surface.css":u,"../../pages/workspace/styles/editor-base/tables-callouts.css":d,"../../pages/workspace/styles/editor-base/toggles.css":f,"../../pages/workspace/styles/editor-base/toolbars.css":p});function _(){let e=[...h.matchAll(/@import\s+"\.\/editor-base\/([^"]+)";/g)].map(e=>e[1]);if(e.length===0)throw Error(`editor-base.css 未声明子文件`);return e.map(e=>{let t=Object.keys(g).find(t=>t.endsWith(`/${e}`));if(!t)throw Error(`导出样式缺少 ${e}`);return g[t]}).join(`
-`)}var v=[e,t,n.replace(/@font-face\s*\{[^}]*\}/g,``),m,_()].join(`
+`)}var v=[e,n,t.replace(/@font-face\s*\{[^}]*\}/g,``),m,_()].join(`
 `);export{v as EXPORT_VENDOR_CSS};

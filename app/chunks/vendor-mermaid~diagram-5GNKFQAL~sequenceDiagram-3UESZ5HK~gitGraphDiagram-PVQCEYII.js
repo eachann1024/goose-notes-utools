@@ -1,1 +1,0 @@
-import{h as e}from"./vendor-mermaid~mermaid.core~wardleyDiagram-YWT4CUSO~diagram-OG6HWLK6~vennDiagram-CIIHVFJN~i~omojh7kr.js";var t=class{constructor(e){this.init=e,this.records=this.init()}static{e(this,`ImperativeState`)}reset(){this.records=this.init()}};export{t};

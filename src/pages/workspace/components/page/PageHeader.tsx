@@ -99,7 +99,7 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        "sticky top-0 z-10 shrink-0 border-b border-[var(--goose-divider-subtle)] bg-[hsl(var(--goose-editor-bg))] px-3.5",
+        "sticky top-0 z-10 shrink-0 bg-[hsl(var(--goose-editor-bg))] px-3.5",
         aiFullscreenOpen
           ? "notebook-ai-page-header-stack rounded-[12px] py-1"
           : "flex h-[46px] items-center justify-between",

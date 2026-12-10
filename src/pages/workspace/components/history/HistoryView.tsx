@@ -632,7 +632,7 @@ export function HistoryToolbar() {
   } = useSharedHistoryView();
 
   return (
-    <header className="h-11 px-3 flex items-center gap-3 shrink-0 border-b border-[var(--goose-divider-subtle)] bg-[hsl(var(--goose-editor-bg))]">
+    <header className="h-11 px-3 flex items-center gap-3 shrink-0 bg-[hsl(var(--goose-editor-bg))]">
       <Button
         variant="secondary"
         size="sm"

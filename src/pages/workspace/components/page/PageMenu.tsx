@@ -224,7 +224,7 @@ export function PageMenu() {
             />
           </div>
 
-          <div className="mx-1 my-1 h-px bg-border" />
+          <div className="my-1" />
 
           <section aria-label="页面状态">
             <div className="px-2 pb-1 text-[10px] font-medium tracking-[0.08em] text-muted-foreground">
@@ -241,7 +241,7 @@ export function PageMenu() {
                   "relative grid min-h-[40px] grid-cols-[20px_minmax(0,1fr)] items-center gap-1.5 rounded-[9px] border px-2 py-1 pr-5 text-left transition-colors duration-150",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
                   page.isFavorite
-                    ? "border-[#ead39b] bg-[#fff8e6] text-[#8a621a] hover:bg-[#fff3d6] dark:border-[#654f23] dark:bg-[#3a2d16] dark:text-[#fbbf24] dark:hover:bg-[#44351a]"
+                    ? "border-transparent bg-[#fff8e6] text-[#8a621a] hover:bg-[#fff3d6] dark:bg-[#3a2d16] dark:text-[#fbbf24] dark:hover:bg-[#44351a]"
                     : "border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] text-foreground hover:border-[var(--goose-clay-card-hover-border)] hover:bg-[var(--goose-clay-card-hover-bg)]",
                 )}
               >
@@ -277,7 +277,7 @@ export function PageMenu() {
                   "relative grid min-h-[40px] grid-cols-[20px_minmax(0,1fr)] items-center gap-1.5 rounded-[9px] border px-2 py-1 pr-5 text-left transition-colors duration-150",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
                   page.isPinned
-                    ? "border-[#e8c0bc] bg-[#fff0ee] text-[#91433d] hover:bg-[#ffe7e4] dark:border-[#6b3734] dark:bg-[#3f2020] dark:text-[#f87171] dark:hover:bg-[#492525]"
+                    ? "border-transparent bg-[#fff0ee] text-[#91433d] hover:bg-[#ffe7e4] dark:bg-[#3f2020] dark:text-[#f87171] dark:hover:bg-[#492525]"
                     : "border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] text-foreground hover:border-[var(--goose-clay-card-hover-border)] hover:bg-[var(--goose-clay-card-hover-bg)]",
                 )}
               >
@@ -481,7 +481,7 @@ export function PageMenu() {
             </span>
           </PopoverAction>
 
-          <div className="mx-1 mt-1 h-px bg-border" />
+          <div className="mt-1" />
 
           <div className="flex items-center justify-between gap-3 px-2 py-1 text-[10px] text-muted-foreground">
             <span>{countWords(page.content)} 字</span>

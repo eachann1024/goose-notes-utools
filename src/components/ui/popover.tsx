@@ -249,7 +249,7 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
             className={cn(
               "z-[20000] outline-none",
               !editorContext &&
-                "w-64 rounded-[10px] border border-border/80 bg-[hsl(var(--popover))] p-2 text-popover-foreground",
+                "w-64 rounded-[10px] border border-[var(--goose-menu-ring)] bg-[hsl(var(--popover))] p-2 text-popover-foreground",
               !editorContext && className,
             )}
             style={{
@@ -263,7 +263,7 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
             {editorContext ? (
               <div
                 className={cn(
-                  "goose-editor-context-ui w-64 rounded-[10px] border border-border/80 bg-[hsl(var(--popover))] p-2 text-popover-foreground",
+                  "goose-editor-context-ui w-64 rounded-[10px] border border-[var(--goose-menu-ring)] bg-[hsl(var(--popover))] p-2 text-popover-foreground",
                   className,
                 )}
                 style={{

@@ -87,7 +87,7 @@ export function SettingsScaffold({
 
   return (
     <div className="workspace-shell flex h-full flex-col bg-[hsl(var(--goose-shell-bg))] text-foreground">
-      <div className="flex h-[44px] w-full shrink-0 items-center justify-between gap-8 border-b border-[var(--goose-divider-subtle)] bg-[var(--goose-settings-header-bg)] px-4">
+      <div className="flex h-[44px] w-full shrink-0 items-center justify-between gap-8 bg-[var(--goose-settings-header-bg)] px-4">
         <div className="flex min-w-0 items-center gap-2">
           <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] bg-[var(--goose-surface-hover)] text-foreground">
             <SettingsIcon className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -119,7 +119,7 @@ export function SettingsScaffold({
               return (
                 <Fragment key={tab.id}>
                   {tab.dividerBefore ? (
-                    <div className="my-2 hidden border-t border-[var(--goose-divider-subtle)] md:block" />
+                    <div className="my-2 hidden md:block" />
                   ) : null}
                   <button
                     ref={(node) => {

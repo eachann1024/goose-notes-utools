@@ -1,1 +1,0 @@
-import{h as e}from"./vendor-mermaid~mermaid.core~wardleyDiagram-YWT4CUSO~diagram-OG6HWLK6~vennDiagram-CIIHVFJN~i~omojh7kr.js";function t(e,t){e.accDescr&&t.setAccDescription?.(e.accDescr),e.accTitle&&t.setAccTitle?.(e.accTitle),e.title&&t.setDiagramTitle?.(e.title)}e(t,`populateCommonDb`);export{t};

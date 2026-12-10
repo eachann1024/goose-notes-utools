@@ -1,1 +1,0 @@
-import{h as e,p as t}from"./vendor-mermaid~mermaid.core~wardleyDiagram-YWT4CUSO~diagram-OG6HWLK6~vennDiagram-CIIHVFJN~i~omojh7kr.js";var n=e((e,n)=>{let r;return n===`sandbox`&&(r=t(`#i`+e)),t(n===`sandbox`?r.nodes()[0].contentDocument.body:`body`).select(`[id="${e}"]`)},`getDiagramElement`);export{n as t};

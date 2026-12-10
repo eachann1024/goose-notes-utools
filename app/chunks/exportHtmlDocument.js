@@ -1,5 +1,5 @@
 const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./exportHtmlCss.vite.js","./vendor-blocknote.js","./rolldown-runtime.js","./vendor-react.js","./vendor-prosemirror.js","../assets/vendor-blocknote.css","./vendor-markdown~exportHtmlCss.vite.js","./vendor-katex~exportHtmlCss.vite~katex.min.js"])))=>i.map(i=>d[i]);
-import{kt as e}from"./vendor-blocknote.js";import"./blocknoteSerializer.js";import{i as t,n,t as r}from"./vendor~export~anthropic-messages~openai-responses~openai-completions.js";n();function i(e){let n=e.replace(/[/\\][^/\\]+$/,``);return t(e,`utf8`).replace(/@import\s+"([^"]+)";\s*/g,(e,r)=>`${t(r.startsWith(`./`)?`${n}/${r.slice(2)}`:`${n}/${r}`,`utf8`)}\n`)}var a=`
+import{kt as e}from"./vendor-blocknote.js";import{i as t,n,t as r}from"./vendor~export~anthropic-messages~openai-responses~openai-completions.js";import"./blocknoteSerializer.js";n();function i(e){let n=e.replace(/[/\\][^/\\]+$/,``);return t(e,`utf8`).replace(/@import\s+"([^"]+)";\s*/g,(e,r)=>`${t(r.startsWith(`./`)?`${n}/${r.slice(2)}`:`${n}/${r}`,`utf8`)}\n`)}var a=`
 :root {
   color-scheme: light;
   --editor-font-size: 16px;
