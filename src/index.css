@@ -1485,3 +1485,22 @@ html[data-startup-settling] *::before,
 html[data-startup-settling] *::after {
   transition-property: none !important;
 }
+
+/* 设置页 Block 推荐卡：「完全体」炫彩流光字 + 按钮箭头悬停动效 */
+@keyframes goose-rainbow-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+@keyframes goose-arrow-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}

@@ -14,9 +14,9 @@ type BannerVariant =
 const BANNER_VARIANTS: BannerVariant[] = [
   {
     id: "speed",
-    subtitle: "十万字长文秒开不卡",
+    subtitle: "小鹅也梳上背头啦",
     stats: [
-      ["瞬间打开", "24.5 ms"],
+      ["打开", "24.5 毫秒"],
       ["内存", "117 MB"],
       ["体积", "27 MB"],
     ],
@@ -38,8 +38,8 @@ const BANNER_VARIANTS: BannerVariant[] = [
   },
   {
     id: "free",
-    subtitle: "全平台永久免费",
-    points: ["Mac / Win / Linux", "Apache 2.0 开源", "小鹅也梳上背头啦"],
+    subtitle: "开源并免费",
+    points: ["Mac / Win / Linux", "Apache 2.0 协议", "不用注册登录"],
   },
 ];
 
@@ -85,7 +85,10 @@ function RecommendedAppsBanner({ onClose }: { onClose: () => void }) {
         />
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-[12.5px] font-semibold leading-[17px] text-foreground">
-            鹅的笔记 完全体
+            鹅的笔记{" "}
+            <span className="bg-[linear-gradient(90deg,#ff6b6b,#f7b733,#4ade80,#38bdf8,#a78bfa,#f472b6,#ff6b6b)] bg-[length:200%_auto] bg-clip-text text-transparent animate-[goose-rainbow-flow_3s_linear_infinite] motion-reduce:animate-none">
+              完全体
+            </span>
           </span>
           <span className="truncate text-[11.5px] leading-[16px] text-muted-foreground">
             {variant.subtitle}
@@ -123,9 +126,13 @@ function RecommendedAppsBanner({ onClose }: { onClose: () => void }) {
       <button
         type="button"
         onClick={handleOpenBlock}
-        className="flex h-7 w-full cursor-pointer items-center justify-center rounded-[8px] bg-[#4a7be6] text-xs font-medium text-white transition-colors hover:bg-[#3563c9] active:bg-[#2c53a8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="group flex h-7 w-full cursor-pointer items-center justify-center gap-1 rounded-[8px] bg-[#4a7be6] text-xs font-medium text-white transition-colors hover:bg-[#3563c9] active:bg-[#2c53a8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        免费下载
+        去瞅瞅
+        <LucideIcons.ArrowRight
+          className="h-3.5 w-3.5 transition-transform duration-200 group-hover:animate-[goose-arrow-nudge_0.8s_ease-in-out_infinite] motion-reduce:group-hover:animate-none"
+          strokeWidth={2.25}
+        />
       </button>
     </section>
   );
