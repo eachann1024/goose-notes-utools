@@ -18,7 +18,6 @@ export const hostRuntime: HostRuntime = {
     return isUToolsEnv();
   },
   supportsSublist: false,
-  supportsWakeHotkey: false,
   ensureGooseFs: async () => {},
   dbStorage: {
     getItem: (key: string) => {
@@ -219,19 +218,4 @@ export const hostRuntime: HostRuntime = {
     }
     return false;
   },
-  registerWakeHotkey: async () => ({
-    ok: false,
-    error: "uTools 版本不支持全局唤醒快捷键。",
-  }),
-  unregisterWakeHotkey: async () => {},
-  registerSearchHotkey: async () => ({
-    ok: false,
-    error: "uTools 版本不支持全局搜索快捷键。",
-  }),
-  unregisterSearchHotkey: async () => {},
-  registerQuicknoteHotkey: async () => ({
-    ok: false,
-    error: "uTools 版本不支持速记小窗全局快捷键。",
-  }),
-  unregisterQuicknoteHotkey: async () => {},
 };

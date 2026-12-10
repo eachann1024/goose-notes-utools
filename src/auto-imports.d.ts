@@ -47,11 +47,8 @@ declare global {
   const DEFAULT_FONT_NAMES: typeof import('./lib/fontLoader').DEFAULT_FONT_NAMES
   const DEFAULT_NOTEBOOK: typeof import('./stores/useNotebooks').DEFAULT_NOTEBOOK
   const DEFAULT_OPENAI_BASE_URL: typeof import('./lib/ai-provider/index').DEFAULT_OPENAI_BASE_URL
-  const DEFAULT_QUICKNOTE_HOTKEY: typeof import('./stores/settings/index').DEFAULT_QUICKNOTE_HOTKEY
-  const DEFAULT_SEARCH_HOTKEY: typeof import('./stores/settings/index').DEFAULT_SEARCH_HOTKEY
   const DEFAULT_SEARCH_PANEL_CLOSE_SHORTCUT: typeof import('./stores/settings/index').DEFAULT_SEARCH_PANEL_CLOSE_SHORTCUT
   const DEFAULT_SEARCH_PROVIDERS: typeof import('./stores/settings/index').DEFAULT_SEARCH_PROVIDERS
-  const DEFAULT_WAKE_HOTKEY: typeof import('./stores/settings/index').DEFAULT_WAKE_HOTKEY
   const DEFAULT_WATERMARK_CONFIG: typeof import('./lib/imageExport/index').DEFAULT_WATERMARK_CONFIG
   const Dialog: typeof import('./components/ui/dialog').Dialog
   const DialogClose: typeof import('./components/ui/dialog').DialogClose
@@ -86,8 +83,6 @@ declare global {
   const EDITOR_ONLY_FIXED_SHORTCUTS: typeof import('./lib/shortcut-platform').EDITOR_ONLY_FIXED_SHORTCUTS
   const EDITOR_SPLIT_PERSIST_KEY_PREFIX: typeof import('./stores/useEditorSplit').EDITOR_SPLIT_PERSIST_KEY_PREFIX
   const EDITOR_UI_SCALE_CHANGE_EVENT: typeof import('./lib/appearance').EDITOR_UI_SCALE_CHANGE_EVENT
-  const ELECTRON_MAX_FILE_ATTACHMENT_SIZE: typeof import('./lib/fileStorage').ELECTRON_MAX_FILE_ATTACHMENT_SIZE
-  const ELECTRON_MAX_VIDEO_ATTACHMENT_SIZE: typeof import('./lib/videoStorage').ELECTRON_MAX_VIDEO_ATTACHMENT_SIZE
   const FILE_NAV_AI_PANEL: typeof import('./stores/useFileNavHistory').FILE_NAV_AI_PANEL
   const FILE_NAV_WELCOME: typeof import('./stores/useFileNavHistory').FILE_NAV_WELCOME
   const FIXED_APP_SHORTCUT_IDS: typeof import('./lib/fixed-app-shortcuts').FIXED_APP_SHORTCUT_IDS
@@ -194,7 +189,6 @@ declare global {
   const applyAppearanceScaleVariables: typeof import('./lib/appearance').applyAppearanceScaleVariables
   const applyFontVariables: typeof import('./lib/fontLoader').applyFontVariables
   const applyFrontmatterBodyToContent: typeof import('./lib/local-frontmatter').applyFrontmatterBodyToContent
-  const applyPersistedTabSplit: typeof import('./stores/useEditorSplit').applyPersistedTabSplit
   const applyRolldownPolyfills: typeof import('./lib/rolldown-polyfill').applyRolldownPolyfills
   const applyTrailingNewlineStyle: typeof import('./lib/local-md-snapshot').applyTrailingNewlineStyle
   const armSidebarListCollapse: typeof import('./lib/sidebarListCollapse').armSidebarListCollapse
@@ -243,7 +237,6 @@ declare global {
   const computeSidebarEscapeExpandedIds: typeof import('./lib/sidebarListCollapse').computeSidebarEscapeExpandedIds
   const computeSidebarRowHeight: typeof import('./lib/appearance').computeSidebarRowHeight
   const consumeDiskWriteFailure: typeof import('./lib/diskWriteError').consumeDiskWriteFailure
-  const consumePendingAssociatedMarkdownFiles: typeof import('./lib/openAssociatedMarkdown').consumePendingAssociatedMarkdownFiles
   const convertImageBlobToPng: typeof import('./lib/imageProcessor').convertImageBlobToPng
   const countWords: typeof import('./components/editor/utils/content-text-extractor').countWords
   const createContext: typeof import('react').createContext
@@ -254,7 +247,6 @@ declare global {
   const createEmptyLocalPageContent: typeof import('./components/editor/utils/blocknote-content/index').createEmptyLocalPageContent
   const createEmptyQuickNoteDrafts: typeof import('./stores/useQuickNote').createEmptyQuickNoteDrafts
   const createRef: typeof import('react').createRef
-  const createVaultNotebook: typeof import('./lib/local-vault').createVaultNotebook
   const currentLocalNotebookRoot: typeof import('./lib/currentLocalPagePath').currentLocalNotebookRoot
   const currentLocalPagePath: typeof import('./lib/currentLocalPagePath').currentLocalPagePath
   const decodeUnsupportedMarkdownForDisk: typeof import('./lib/markdown-raw-guard').decodeUnsupportedMarkdownForDisk
@@ -265,7 +257,6 @@ declare global {
   const describeDiskWriteError: typeof import('./lib/diskWriteError').describeDiskWriteError
   const downloadWebdavBackup: typeof import('./lib/webdavSync').downloadWebdavBackup
   const durationBucket: typeof import('./lib/telemetry').durationBucket
-  const editorSplitPersistKey: typeof import('./stores/useEditorSplit').editorSplitPersistKey
   const effectiveSingleTabMode: typeof import('./lib/tabMode').effectiveSingleTabMode
   const emptyBlock: typeof import('./components/editor/utils/blocknote-content/index').emptyBlock
   const encodeUnsupportedMarkdownForEditor: typeof import('./lib/markdown-raw-guard').encodeUnsupportedMarkdownForEditor
@@ -403,13 +394,12 @@ declare global {
   const isDescendantPage: typeof import('./lib/local-folder-target').isDescendantPage
   const isDiskContentMatchingSnapshot: typeof import('./lib/local-md-snapshot').isDiskContentMatchingSnapshot
   const isDuplicateCompositionEndChange: typeof import('./hooks/useImeInput').isDuplicateCompositionEndChange
-  const isElectronHost: typeof import('./lib/local-vault').isElectronHost
-  const isElectronLocalFolderDirectory: typeof import('./lib/sidebarPageNavigation').isElectronLocalFolderDirectory
   const isEmptyInlineBlock: typeof import('./components/editor/utils/pasteAtCursor').isEmptyInlineBlock
   const isExternalFileDrag: typeof import('./lib/local-folder-target').isExternalFileDrag
   const isHiddenFolderMatcher: typeof import('./lib/local-folder-hidden-rules').isHiddenFolderMatcher
   const isImageUploadFile: typeof import('./components/editor/utils/pasteClipboardImage').isImageUploadFile
   const isImeKeyboardEvent: typeof import('./hooks/useImeInput').isImeKeyboardEvent
+  const isInlineOnlyEdit: typeof import('./components/editor/utils/inlineOnlyEdit').isInlineOnlyEdit
   const isInsideToggle: typeof import('./components/editor/utils/toggleNesting').isInsideToggle
   const isInteractiveEditorTarget: typeof import('./components/editor/utils/selection').isInteractiveEditorTarget
   const isInternalAssetRef: typeof import('./lib/internalAssetRef').isInternalAssetRef
@@ -498,7 +488,6 @@ declare global {
   const onboardingSecondChildContent: typeof import('./lib/onboardingContent').onboardingSecondChildContent
   const onboardingThirdChildContent: typeof import('./lib/onboardingContent').onboardingThirdChildContent
   const openAssociatedMarkdownFile: typeof import('./lib/openAssociatedMarkdown').openAssociatedMarkdownFile
-  const openAssociatedMarkdownFiles: typeof import('./lib/openAssociatedMarkdown').openAssociatedMarkdownFiles
   const openExternalUrl: typeof import('./lib/openExternalUrl').openExternalUrl
   const openPageFromSidebar: typeof import('./lib/sidebarPageNavigation').openPageFromSidebar
   const openResourceExternally: typeof import('./components/editor/utils/openResourceExternally').openResourceExternally
@@ -521,7 +510,6 @@ declare global {
   const permanentlyDeletePageWithCleanup: typeof import('./lib/page-delete-actions').permanentlyDeletePageWithCleanup
   const persistQuickNoteSlotNames: typeof import('./stores/useQuickNote').persistQuickNoteSlotNames
   const pickRandomPageIcon: typeof import('./lib/randomPageIcon').pickRandomPageIcon
-  const pickVaultParentDirectory: typeof import('./lib/local-vault').pickVaultParentDirectory
   const pinyinMatchIndices: typeof import('./lib/pinyin-search').pinyinMatchIndices
   const plainHasGooseMarkdownMarkers: typeof import('./components/editor/hooks/useEditorPaste').plainHasGooseMarkdownMarkers
   const planMultilinePaste: typeof import('./components/editor/utils/multilinePaste').planMultilinePaste
@@ -658,8 +646,6 @@ declare global {
   const useContextMenu: typeof import('./components/editor/state/contextMenu').useContextMenu
   const useDebugValue: typeof import('react').useDebugValue
   const useDeferredValue: typeof import('react').useDeferredValue
-  const useDesktopHotkeys: typeof import('./hooks/useDesktopHotkeys').useDesktopHotkeys
-  const useDesktopWindowTitleSync: typeof import('./hooks/useDesktopWindowTitle').useDesktopWindowTitleSync
   const useEditorPaste: typeof import('./components/editor/hooks/useEditorPaste').useEditorPaste
   const useEditorShortcuts: typeof import('./components/editor/hooks/useEditorShortcuts').useEditorShortcuts
   const useEditorSplit: typeof import('./stores/useEditorSplit').useEditorSplit
@@ -703,7 +689,6 @@ declare global {
   const useTabs: typeof import('./stores/useTabs').useTabs
   const useTransition: typeof import('react').useTransition
   const useUToolsMcpBridge: typeof import('./hooks/useUToolsMcpBridge').useUToolsMcpBridge
-  const useWindowAlwaysOnTop: typeof import('./hooks/useWindowAlwaysOnTop').useWindowAlwaysOnTop
   const videoStorage: typeof import('./lib/videoStorage').videoStorage
   const waitForFonts: typeof import('./lib/fontLoader').waitForFonts
   const wasRecentlyInteracting: typeof import('./lib/editor-interaction-signal').wasRecentlyInteracting
@@ -715,7 +700,6 @@ declare global {
   const writeDbStorageJSON: typeof import('./lib/storage').writeDbStorageJSON
   const writeLocalPageIdMap: typeof import('./lib/local-page-idmap').writeLocalPageIdMap
   const writePersistentDismissState: typeof import('./lib/dismiss-state').writePersistentDismissState
-  const writeTabSplitForWindow: typeof import('./stores/useEditorSplit').writeTabSplitForWindow
 }
 // for type re-export
 declare global {
@@ -744,7 +728,7 @@ declare global {
   export type { QuickNoteSlot, QuickNoteDrafts, QuickNoteSlotNames } from './stores/useQuickNote'
   import('./stores/useQuickNote')
   // @ts-ignore
-  export type { SettingsState, SearchProvider, Theme, AccentColor, CodeStyle, UToolsSettings, AISettings, DesktopHotkeyStatusState, DesktopHotkeyStatus, DesktopSettings, PrivacySettings, FontConfig, CustomFonts, CustomAction, UIFontSize } from './stores/settings/index'
+  export type { SettingsState, SearchProvider, Theme, AccentColor, CodeStyle, UToolsSettings, AISettings, PrivacySettings, FontConfig, CustomFonts, CustomAction, UIFontSize } from './stores/settings/index'
   import('./stores/settings/index')
   // @ts-ignore
   export type { TabType, TabItem } from './stores/useTabs'
