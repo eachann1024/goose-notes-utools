@@ -107,7 +107,7 @@ export function SettingsScaffold({
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden p-3 md:flex-row">
-        <aside className="flex w-full shrink-0 flex-col py-1 md:w-[180px]">
+        <aside className="flex w-full min-w-0 shrink-0 flex-col py-1 md:w-[180px] md:max-w-[180px]">
           <nav
             aria-label="设置分类"
             className="flex flex-wrap gap-1 md:block md:flex-1 md:space-y-0.5"

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import * as LucideIcons from "lucide-react";
 import { HostAdapter } from "@/lib/host/adapter";
 import { BLOCK_APP } from "./configuration";
@@ -5,6 +6,130 @@ import { BLOCK_APP } from "./configuration";
 const handleOpenBlock = () => {
   HostAdapter.openUrl(BLOCK_APP.url, false);
 };
+
+type BannerVariant =
+  | { id: string; subtitle: string; stats: [string, string][] }
+  | { id: string; subtitle: string; points: string[] };
+
+const BANNER_VARIANTS: BannerVariant[] = [
+  {
+    id: "speed",
+    subtitle: "十万字长文秒开不卡",
+    stats: [
+      ["瞬间打开", "24.5 ms"],
+      ["内存", "117 MB"],
+      ["体积", "27 MB"],
+    ],
+  },
+  {
+    id: "local",
+    subtitle: "笔记就是 .md 文件",
+    points: ["直接存在你的电脑里", "免登录，断网照常写", "换软件也能打开"],
+  },
+  {
+    id: "quicknote",
+    subtitle: "⌥N 呼出速记小窗",
+    points: ["3 张桌面便签随手记", "一键存成正式笔记", "改稿自动留底可找回"],
+  },
+  {
+    id: "ai",
+    subtitle: "AI 改稿先看对比",
+    points: ["点确认才写入正文", "可接本机 Claude Code", "13 款纸面一键导出"],
+  },
+  {
+    id: "free",
+    subtitle: "全平台永久免费",
+    points: ["Mac / Win / Linux", "Apache 2.0 开源", "小鹅也梳上背头啦"],
+  },
+];
+
+const ROTATION_KEY = "settings:recommended-apps-banner-rotation";
+
+/** 每次打开设置轮换一个版本，同一次打开内保持不变 */
+function pickVariantIndex() {
+  try {
+    const n = Number(localStorage.getItem(ROTATION_KEY)) || 0;
+    localStorage.setItem(ROTATION_KEY, String(n + 1));
+    return n % BANNER_VARIANTS.length;
+  } catch {
+    return Math.floor(Math.random() * BANNER_VARIANTS.length);
+  }
+}
+
+function RecommendedAppsBanner({ onClose }: { onClose: () => void }) {
+  const [variant] = useState(() => BANNER_VARIANTS[pickVariantIndex()]);
+
+  return (
+    <section
+      aria-label="鹅的笔记 完全体 推荐"
+      className="relative flex w-full min-w-0 flex-col gap-2 overflow-hidden rounded-[12px] bg-[hsl(var(--goose-editor-bg))] p-2.5 text-card-foreground shadow-[var(--goose-main-sheet-shadow)]"
+    >
+      <button
+        type="button"
+        onClick={onClose}
+        className="absolute right-1 top-1 inline-flex h-5 w-5 items-center justify-center rounded-md text-muted-foreground/60 transition-colors hover:bg-[var(--goose-interactive-hover)] hover:text-foreground"
+        aria-label="关闭推荐"
+      >
+        <LucideIcons.X className="h-3 w-3" />
+      </button>
+
+      <button
+        type="button"
+        onClick={handleOpenBlock}
+        className="flex w-full min-w-0 cursor-pointer items-center gap-2 border-0 bg-transparent p-0 pr-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <img
+          src={BLOCK_APP.icon}
+          alt=""
+          className="h-7 w-7 shrink-0 rounded-[7px] object-cover"
+        />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-[12.5px] font-semibold leading-[17px] text-foreground">
+            鹅的笔记 完全体
+          </span>
+          <span className="truncate text-[11.5px] leading-[16px] text-muted-foreground">
+            {variant.subtitle}
+          </span>
+        </div>
+      </button>
+
+      <div className="flex min-w-0 flex-col gap-0.5 rounded-[8px] bg-[var(--goose-clay-card-bg)] px-2 py-1.5">
+        {"stats" in variant
+          ? variant.stats.map(([label, value]) => (
+              <div
+                key={label}
+                className="flex min-w-0 items-center justify-between gap-2 text-[11.5px] leading-[18px]"
+              >
+                <span className="truncate text-muted-foreground">{label}</span>
+                <span className="shrink-0 font-semibold tabular-nums text-[#4a7be6] dark:text-[#6b9dff]">
+                  {value}
+                </span>
+              </div>
+            ))
+          : variant.points.map((point) => (
+              <div
+                key={point}
+                className="flex min-w-0 items-center gap-1.5 text-[11.5px] leading-[18px] text-foreground/80"
+              >
+                <LucideIcons.Check
+                  className="h-3 w-3 shrink-0 text-[#4a7be6] dark:text-[#6b9dff]"
+                  strokeWidth={2.25}
+                />
+                <span className="truncate">{point}</span>
+              </div>
+            ))}
+      </div>
+
+      <button
+        type="button"
+        onClick={handleOpenBlock}
+        className="flex h-7 w-full cursor-pointer items-center justify-center rounded-[8px] bg-[#4a7be6] text-xs font-medium text-white transition-colors hover:bg-[#3563c9] active:bg-[#2c53a8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        免费下载
+      </button>
+    </section>
+  );
+}
 
 export function renderRecommendedAppsBanner({
   appsBannerVisible,
@@ -14,63 +139,6 @@ export function renderRecommendedAppsBanner({
   handleCloseAppsBanner: () => void;
 }) {
   return appsBannerVisible ? (
-    <section
-      aria-label="Block 推荐"
-      className="relative flex flex-col gap-2.5 rounded-[12px] bg-[hsl(var(--goose-editor-bg))] p-3 text-card-foreground shadow-[var(--goose-main-sheet-shadow)]"
-    >
-      <button
-        type="button"
-        onClick={handleCloseAppsBanner}
-        className="absolute right-1.5 top-1.5 inline-flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:bg-[var(--goose-icon-chip-on-selected)] hover:text-[var(--goose-interactive-selected-fg)] dark:hover:bg-[var(--goose-interactive-hover)]"
-        aria-label="关闭推荐"
-      >
-        <LucideIcons.X className="h-3 w-3" />
-      </button>
-
-      <button
-        type="button"
-        onClick={handleOpenBlock}
-        className="flex w-full cursor-pointer items-center gap-2.5 rounded-[8px] border-0 bg-transparent p-0 text-left outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <img
-          src={BLOCK_APP.icon}
-          alt=""
-          className="h-8 w-8 shrink-0 rounded-[8px] object-cover"
-        />
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="truncate pr-4 text-[13px] font-semibold leading-[18px] text-foreground">
-            鹅的笔记 完全体
-          </span>
-          <span className="truncate text-xs leading-[16px] text-muted-foreground">
-            小鹅也梳上背头啦
-          </span>
-        </div>
-      </button>
-
-      <div className="flex flex-col gap-1 rounded-[8px] bg-[var(--goose-clay-card-bg)] px-2.5 py-2">
-        {[
-          ["瞬间打开", "24.5 ms"],
-          ["内存", "117 MB"],
-          ["体积", "27 MB"],
-        ].map(([label, value]) => (
-          <div key={label} className="flex items-center justify-between text-xs leading-[18px]">
-            <span className="text-muted-foreground">{label}</span>
-            <span className="font-semibold tabular-nums text-[#4a7be6] dark:text-[#6b9dff]">{value}</span>
-          </div>
-        ))}
-      </div>
-
-      <p className="m-0 text-xs leading-[18px] text-muted-foreground">
-        10 万块文档即开即写，依然免费
-      </p>
-
-      <button
-        type="button"
-        onClick={handleOpenBlock}
-        className="flex h-8 w-full cursor-pointer items-center justify-center rounded-[8px] bg-[#4a7be6] text-xs font-medium text-white transition-colors hover:bg-[#3563c9] active:bg-[#2c53a8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-      >
-        去看看
-      </button>
-    </section>
+    <RecommendedAppsBanner onClose={handleCloseAppsBanner} />
   ) : null;
 }
