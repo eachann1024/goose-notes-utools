@@ -107,10 +107,10 @@ export function SettingsScaffold({
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden p-3 md:flex-row">
-        <aside className="flex w-full shrink-0 flex-col py-1 md:w-[224px]">
+        <aside className="flex w-full shrink-0 flex-col py-1 md:w-[180px]">
           <nav
             aria-label="设置分类"
-            className="flex flex-wrap gap-1 md:block md:flex-1 md:space-y-1"
+            className="flex flex-wrap gap-1 md:block md:flex-1 md:space-y-0.5"
           >
             {tabs.map((tab) => {
               const Icon = tab.icon;
@@ -128,7 +128,7 @@ export function SettingsScaffold({
                     type="button"
                     onClick={() => handleTabChange(tab.id)}
                     className={cn(
-                      "flex h-auto w-auto shrink-0 cursor-pointer items-center justify-start gap-1 whitespace-nowrap rounded-[9px] px-2 py-1.5 text-[12.5px] transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:w-full md:gap-2.5 md:rounded-[10px] md:px-3 md:py-2.5 md:text-[14px]",
+                      "flex h-auto w-auto shrink-0 cursor-pointer items-center justify-start gap-1 whitespace-nowrap rounded-[9px] px-2 py-1.5 text-[12.5px] transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:w-full md:gap-2 md:rounded-[9px] md:px-2.5 md:py-[7px] md:text-[13.5px]",
                       isSelected
                         ? "bg-[var(--goose-interactive-selected)] font-medium text-[var(--goose-interactive-selected-fg)]"
                         : "font-normal text-muted-foreground hover:bg-[var(--goose-interactive-hover)] hover:text-foreground",

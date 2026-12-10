@@ -16,7 +16,7 @@ export function renderRecommendedAppsBanner({
   return appsBannerVisible ? (
     <section
       aria-label="Block 推荐"
-      className="relative flex flex-col gap-2.5 rounded-[12px] border border-[#e6e6e6] dark:border-border bg-white dark:bg-card p-3 text-card-foreground shadow-none"
+      className="relative flex flex-col gap-2.5 rounded-[12px] bg-[hsl(var(--goose-editor-bg))] p-3 text-card-foreground shadow-[var(--goose-main-sheet-shadow)]"
     >
       <button
         type="button"
@@ -38,46 +38,30 @@ export function renderRecommendedAppsBanner({
           className="h-8 w-8 shrink-0 rounded-[8px] object-cover"
         />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="whitespace-nowrap pr-4 text-[13px] font-semibold leading-[18px] text-foreground">
+          <span className="truncate pr-4 text-[13px] font-semibold leading-[18px] text-foreground">
             鹅的笔记 完全体
           </span>
-          <span className="whitespace-nowrap text-xs leading-[16px] text-muted-foreground">
+          <span className="truncate text-xs leading-[16px] text-muted-foreground">
             小鹅也梳上背头啦
           </span>
         </div>
       </button>
 
-      <div className="grid grid-cols-3 gap-1.5">
-        <div className="flex flex-col items-center justify-center gap-0.5 rounded-[8px] bg-[#f4f6fa] dark:bg-[hsl(var(--goose-selected-bg))] px-1 py-1.5 text-center">
-          <span className="whitespace-nowrap text-xs font-semibold leading-[16px] tabular-nums text-[#4a7be6] dark:text-[#6b9dff]">
-            24.5 ms
-          </span>
-          <span className="whitespace-nowrap text-[11px] leading-[15px] text-muted-foreground">
-            瞬间打开
-          </span>
-        </div>
-        <div className="flex flex-col items-center justify-center gap-0.5 rounded-[8px] bg-[#f4f6fa] dark:bg-[hsl(var(--goose-selected-bg))] px-1 py-1.5 text-center">
-          <span className="whitespace-nowrap text-xs font-semibold leading-[16px] tabular-nums text-[#4a7be6] dark:text-[#6b9dff]">
-            117 MB
-          </span>
-          <span className="whitespace-nowrap text-[11px] leading-[15px] text-muted-foreground">
-            内存
-          </span>
-        </div>
-        <div className="flex flex-col items-center justify-center gap-0.5 rounded-[8px] bg-[#f4f6fa] dark:bg-[hsl(var(--goose-selected-bg))] px-1 py-1.5 text-center">
-          <span className="whitespace-nowrap text-xs font-semibold leading-[16px] tabular-nums text-[#4a7be6] dark:text-[#6b9dff]">
-            27 MB
-          </span>
-          <span className="whitespace-nowrap text-[11px] leading-[15px] text-muted-foreground">
-            体积
-          </span>
-        </div>
+      <div className="flex flex-col gap-1 rounded-[8px] bg-[var(--goose-clay-card-bg)] px-2.5 py-2">
+        {[
+          ["瞬间打开", "24.5 ms"],
+          ["内存", "117 MB"],
+          ["体积", "27 MB"],
+        ].map(([label, value]) => (
+          <div key={label} className="flex items-center justify-between text-xs leading-[18px]">
+            <span className="text-muted-foreground">{label}</span>
+            <span className="font-semibold tabular-nums text-[#4a7be6] dark:text-[#6b9dff]">{value}</span>
+          </div>
+        ))}
       </div>
 
-      <p className="m-0 whitespace-nowrap text-xs leading-[18px] text-muted-foreground">
+      <p className="m-0 text-xs leading-[18px] text-muted-foreground">
         10 万块文档即开即写，依然免费
-        <br />
-        我奶的电脑都能秒开!
       </p>
 
       <button
