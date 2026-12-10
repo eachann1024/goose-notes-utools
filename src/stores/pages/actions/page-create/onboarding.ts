@@ -15,11 +15,8 @@ import {
 import { savePagesMeta } from "@/lib/storage/pageRepository";
 import { persistPageSnapshot, persistPageSnapshots } from "../../persistence";
 import type { StoreSet, StoreGet } from "../hydrate";
-import { isElectronHostTarget } from "./hostFocus";
 
 export const createOnboardingPagesAction = (set: StoreSet, get: StoreGet) => {
-  // Electron 仅本地文件夹模式：无内置笔记本，不种新手引导页
-  if (isElectronHostTarget()) return;
   let createdMainId: string | null = null;
   const workspaceId = DEFAULT_NOTEBOOK;
 

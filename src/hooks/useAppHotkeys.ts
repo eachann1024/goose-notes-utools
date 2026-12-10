@@ -2,8 +2,6 @@ import { useEffect } from "react";
 import { toast } from "@/components/ui/sonner";
 import { useSettings, EDITOR_FONT_SIZE_DEFAULT } from "@/stores/useSettings";
 import { effectiveSingleTabMode } from "@/lib/tabMode";
-import { createDesktopWindow } from "@/lib/electron/windowContext";
-import { getGooseDesktop, isElectronRuntime } from "@/lib/electron/runtime";
 import { usePages } from "@/stores/usePages";
 import { useNotebooks } from "@/stores/useNotebooks";
 import { useTabs } from "@/stores/useTabs";
@@ -25,16 +23,7 @@ import {
   isImeKeyboardEvent,
   shouldSkipAppHotkeyEvent,
 } from "@/hooks/useImeInput";
-import {
-  closeFocusedSplitPane,
-  closePaneOrTab,
-  focusNeighbor,
-  focusNextSplit,
-  focusPreviousSplit,
-  splitDown,
-  splitRight,
-  toggleZoom,
-} from "@/lib/editor-split/commands";
+import { closePaneOrTab } from "@/lib/editor-split/commands";
 
 type HotkeyEntry = {
   id: string;
@@ -125,7 +114,7 @@ export function useAppHotkeys() {
       }
       // 已分屏时先关当前格；最后一格才走原来的关 Tab。
       if (closePaneOrTab() === "closed-pane") return;
-      if (!isElectronRuntime() && effectiveSingleTabMode()) return;
+      if (effectiveSingleTabMode()) return;
       const activeId = useTabs.getState().activeTabId;
       if (activeId) {
         useTabs.getState().closeTab(activeId);
@@ -399,153 +388,6 @@ export function useAppHotkeys() {
           useTabs.getState().goForwardTabHistory();
         },
       },
-      // 分屏是桌面 App 能力，uTools 插件不接管 Cmd+D。
-      {
-        id: "split-right",
-        shortcutId: "splitRight",
-        when: () => isElectronRuntime(),
-        match: (event) => {
-          const s = useSettings.getState().appShortcuts.splitRight;
-          return !!s && matchesConfiguredShortcut(event, s);
-        },
-        handler: (event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          void splitRight();
-        },
-      },
-      {
-        id: "split-down",
-        shortcutId: "splitDown",
-        when: () => isElectronRuntime(),
-        match: (event) => {
-          const s = useSettings.getState().appShortcuts.splitDown;
-          return !!s && matchesConfiguredShortcut(event, s);
-        },
-        handler: (event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          void splitDown();
-        },
-      },
-      {
-        id: "split-focus-left",
-        shortcutId: "splitFocusLeft",
-        allowRepeat: true,
-        when: () => isElectronRuntime(),
-        match: (event) => {
-          const s = useSettings.getState().appShortcuts.splitFocusLeft;
-          return !!s && matchesConfiguredShortcut(event, s);
-        },
-        handler: (event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          focusNeighbor("left");
-        },
-      },
-      {
-        id: "split-focus-right",
-        shortcutId: "splitFocusRight",
-        allowRepeat: true,
-        when: () => isElectronRuntime(),
-        match: (event) => {
-          const s = useSettings.getState().appShortcuts.splitFocusRight;
-          return !!s && matchesConfiguredShortcut(event, s);
-        },
-        handler: (event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          focusNeighbor("right");
-        },
-      },
-      {
-        id: "split-focus-up",
-        shortcutId: "splitFocusUp",
-        allowRepeat: true,
-        when: () => isElectronRuntime(),
-        match: (event) => {
-          const s = useSettings.getState().appShortcuts.splitFocusUp;
-          return !!s && matchesConfiguredShortcut(event, s);
-        },
-        handler: (event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          focusNeighbor("up");
-        },
-      },
-      {
-        id: "split-focus-down",
-        shortcutId: "splitFocusDown",
-        allowRepeat: true,
-        when: () => isElectronRuntime(),
-        match: (event) => {
-          const s = useSettings.getState().appShortcuts.splitFocusDown;
-          return !!s && matchesConfiguredShortcut(event, s);
-        },
-        handler: (event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          focusNeighbor("down");
-        },
-      },
-      {
-        id: "split-focus-previous",
-        shortcutId: "splitFocusPrevious",
-        allowRepeat: true,
-        when: () => isElectronRuntime(),
-        match: (event) => {
-          const s = useSettings.getState().appShortcuts.splitFocusPrevious;
-          return !!s && matchesConfiguredShortcut(event, s);
-        },
-        handler: (event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          focusPreviousSplit();
-        },
-      },
-      {
-        id: "split-focus-next",
-        shortcutId: "splitFocusNext",
-        allowRepeat: true,
-        when: () => isElectronRuntime(),
-        match: (event) => {
-          const s = useSettings.getState().appShortcuts.splitFocusNext;
-          return !!s && matchesConfiguredShortcut(event, s);
-        },
-        handler: (event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          focusNextSplit();
-        },
-      },
-      {
-        id: "split-zoom",
-        shortcutId: "splitZoom",
-        when: () => isElectronRuntime(),
-        match: (event) => {
-          const s = useSettings.getState().appShortcuts.splitZoom;
-          return !!s && matchesConfiguredShortcut(event, s);
-        },
-        handler: (event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          toggleZoom();
-        },
-      },
-      {
-        id: "close-split-pane",
-        shortcutId: "closeSplitPane",
-        when: () => isElectronRuntime(),
-        match: (event) => {
-          const s = useSettings.getState().appShortcuts.closeSplitPane;
-          return !!s && matchesConfiguredShortcut(event, s);
-        },
-        handler: (event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          closeFocusedSplitPane();
-        },
-      },
       // new-tab (Mod+T)
       {
         id: "new-tab",
@@ -567,23 +409,7 @@ export function useAppHotkeys() {
           useTabs.getState().openNewTab();
         },
       },
-      // Cmd+Shift+N：新桌面窗口（主进程 API 用可选链兜底）
-      {
-        id: "new-window",
-        match: (event) =>
-          !event.defaultPrevented &&
-          matchesConfiguredShortcut(event, "Mod+Shift+N"),
-        when: (event) => {
-          const target = event.target as HTMLElement | null;
-          if (target?.closest?.("[data-shortcut-recorder]")) return false;
-          return true;
-        },
-        handler: (event) => {
-          event.preventDefault();
-          void createDesktopWindow({ mode: "blank" });
-        },
-      },
-      // unified close (user-configurable shortcut, plus Electron 固定 Mod+W)
+      // unified close (user-configurable shortcut)
       // Layered: toast → dialog → tab. Fires even inside inputs unless in shortcut recorder.
       {
         id: "unified-close",
@@ -601,10 +427,7 @@ export function useAppHotkeys() {
                   shiftKey: event.shiftKey,
                 } as KeyboardEvent)
               : event;
-          if (matchShortcut(normalized, useSettings.getState().closeTabShortcut)) {
-            return true;
-          }
-          return isElectronRuntime() && matchShortcut(normalized, "Mod+W");
+          return matchShortcut(normalized, useSettings.getState().closeTabShortcut);
         },
         when: (event) => {
           const target = event.target as HTMLElement | null;
@@ -630,12 +453,9 @@ export function useAppHotkeys() {
           if ("button" in event && (event.button === 3 || event.button === 4)) {
             return true;
           }
-          const electronModW =
-            isElectronRuntime() && matchShortcut(event, "Mod+W");
           return (
             !isInEditableTarget ||
-            shortcutHasModifier(useSettings.getState().closeTabShortcut) ||
-            electronModW
+            shortcutHasModifier(useSettings.getState().closeTabShortcut)
           );
         },
         handler: (event) => {
@@ -828,11 +648,7 @@ export function useAppHotkeys() {
     window.addEventListener("mousedown", handleMouseSideButton, true);
     window.addEventListener("mouseup", suppressMouseSideButton, true);
     window.addEventListener("auxclick", suppressMouseSideButton, true);
-    const unsubscribeCloseActiveTab = getGooseDesktop()?.onCloseActiveTab?.(
-      runUnifiedClose,
-    );
     return () => {
-      unsubscribeCloseActiveTab?.();
       document.removeEventListener("keydown", dispatcher, true);
       document.removeEventListener("keyup", handleModifierOnlyKeyUp, true);
       window.removeEventListener("blur", clearPendingModifierOnlyEntry);

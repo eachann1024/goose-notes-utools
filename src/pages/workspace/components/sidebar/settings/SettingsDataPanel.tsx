@@ -20,7 +20,6 @@ import {
   type WebdavBackupFile
 } from "@/lib/webdavSync";
 import { toast } from "@/components/ui/sonner";
-import { isElectronHost } from "../settings-dialog/configuration";
 
 interface NotebookOption {
   id: string;
@@ -401,14 +400,10 @@ export function SettingsDataPanel({
         <TabsContent value="local" className="space-y-2 outline-none">
           <SettingsSectionCard
             title={<span className="flex items-center gap-2"><Download className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />导入与导出</span>}
-            description={
-              isElectronHost
-                ? "桌面端仅管理本地文件夹，笔记已直接保存在磁盘，无需内置记事本 ZIP 导入导出。"
-                : "导入选 ZIP 文件；导出后自动保存到系统下载目录并打开所在文件夹。"
-            }
+            description="导入选 ZIP 文件；导出后自动保存到系统下载目录并打开所在文件夹。"
             className="pb-3"
             actions={
-              <Button variant="secondary" size="sm" onClick={onImport} disabled={importing || isElectronHost}>
+              <Button variant="secondary" size="sm" onClick={onImport} disabled={importing}>
                 {importing ? "导入中..." : "导入 ZIP"}
                 {!importing && <Upload className="ml-2 h-4 w-4" />}
               </Button>
@@ -608,9 +603,7 @@ export function SettingsDataPanel({
                 <div className="space-y-0.5 pr-4">
                   <Label className="text-xs font-medium text-foreground/80">自动云备份</Label>
                   <p className="text-[11px] text-muted-foreground">
-                    {isElectronHost
-                      ? "桌面端仅管理本地文件夹，不自动触发内置记事本云备份。"
-                      : "应用启动空闲时，若距离上次同步超过24小时，自动静默生成并上传备份"}
+                    应用启动空闲时，若距离上次同步超过24小时，自动静默生成并上传备份
                   </p>
                 </div>
                 <Switch
@@ -621,7 +614,7 @@ export function SettingsDataPanel({
                       updateWebdavSettings({ webdavAutoBackupEnabled: checked });
                     }
                   }}
-                  disabled={busy || isElectronHost}
+                  disabled={busy}
                 />
               </div>
 
@@ -650,7 +643,7 @@ export function SettingsDataPanel({
                 <Button
                   variant="secondary"
                   className="w-full flex items-center justify-center gap-1.5 rounded-[12px]"
-                  disabled={busy || !hasSavedConfig || isElectronHost}
+                  disabled={busy || !hasSavedConfig}
                   onClick={handleUploadNow}
                 >
                   {uploading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
@@ -659,7 +652,7 @@ export function SettingsDataPanel({
                 <Button
                   variant="secondary"
                   className="w-full flex items-center justify-center gap-1.5 rounded-[12px]"
-                  disabled={busy || !hasSavedConfig || isElectronHost}
+                  disabled={busy || !hasSavedConfig}
                   onClick={handleSyncLatest}
                 >
                   {syncingLatest ? <RefreshCw className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
@@ -740,7 +733,7 @@ export function SettingsDataPanel({
                               variant="secondary"
                               size="sm"
                               className="h-8 rounded-[10px] text-xs flex items-center gap-1"
-                              disabled={busy || isElectronHost}
+                              disabled={busy}
                               onClick={() => handleRestore(file)}
                             >
                               {isRestoring ? (

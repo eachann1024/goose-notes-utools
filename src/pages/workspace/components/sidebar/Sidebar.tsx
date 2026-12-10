@@ -18,7 +18,6 @@ import { SidebarOutline } from "./SidebarOutline";
 import { HistoryVersionList } from "../history/HistoryView";
 import { useHistoryView } from "@/stores/useHistoryView";
 import { closeNotebookAiIfFullscreen } from "../notebook-ai/useNotebookAiPanel";
-import { isElectronHost } from "@/lib/local-vault";
 
 // 设置页牵连导出/序列化管线（unified、katex、webdav 等），首次打开时再加载，不拖慢冷启动。
 const loadSettingsDialog = () => import("./SettingsDialog");
@@ -64,8 +63,6 @@ export function Sidebar({
   const openInCurrentTab = useTabs((s) => s.openInCurrentTab);
   const setExpanded = useSidebarView((s) => s.setExpanded);
   const sidebarCollapsed = useEffectiveSidebarCollapsed();
-  // Electron 仅本地模式：没有仓库时不露出「新建页面」入口与内置本语义
-  const electronNoVault = isElectronHost && !activeNotebookId;
 
   const itemHeight = useSidebarItemHeight();
   const rowHeight = itemHeight + 1;
@@ -76,7 +73,7 @@ export function Sidebar({
 
   const [noticeReady, setNoticeReady] = useState(false);
   useEffect(() => {
-    if (__GOOSE_LITE__ || isElectronHost || sidebarCollapsed || !window.gooseFirstRunNotice) return;
+    if (__GOOSE_LITE__ || sidebarCollapsed || !window.gooseFirstRunNotice) return;
     if (window.gooseFirstRunNotice.hasSeen()) return;
     const showNotice = () => setNoticeReady(true);
     if (typeof requestIdleCallback === "function") {
@@ -385,11 +382,9 @@ export function Sidebar({
                 <div className="flex-1 min-h-0 flex flex-col">
                   <div className="mt-1 shrink-0">
                     <SidebarSectionHeader
-                      title={
-                        isLocalFolder ? "本地" : electronNoVault ? "仓库" : "页面"
-                      }
+                      title={isLocalFolder ? "本地" : "页面"}
                       onSearch={handleSearch}
-                      onCreate={electronNoVault ? undefined : handleCreatePage}
+                      onCreate={handleCreatePage}
                       createTitle={isLocalFolder ? "新建文件" : "新建页面"}
                       view={currentView === "outline" ? "outline" : "pages"}
                       onSwitchToPages={handleSwitchToPages}
@@ -443,7 +438,7 @@ export function Sidebar({
         onPrefetchSettings={handlePrefetchSettings}
       />
 
-      {noticeReady && !__GOOSE_LITE__ && !isElectronHost ? (
+      {noticeReady && !__GOOSE_LITE__ ? (
         <Suspense fallback={null}>
           <ThinklyFirstRunNotice hidden={sidebarCollapsed} />
         </Suspense>

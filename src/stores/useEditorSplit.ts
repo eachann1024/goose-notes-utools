@@ -1,13 +1,6 @@
 import { createSelectorStore } from "@/stores/shared/createSelectorStore";
 import { useStoreWithEqualityFn } from "zustand/traditional";
 import {
-  FALLBACK_WINDOW_ID,
-  getWindowId,
-  readWindowContextFromArgv,
-  resolveWindowContext,
-} from "@/lib/electron/windowContext";
-import { isElectronRuntime } from "@/lib/electron/runtime";
-import {
   closeLeaf,
   createSingleLeafState,
   findLeaf,
@@ -30,14 +23,7 @@ import type {
 } from "@/lib/editor-split/types";
 
 export const EDITOR_SPLIT_PERSIST_KEY_PREFIX = "goose-note:editor-split:v1";
-
-export function editorSplitPersistKey(windowId: string): string {
-  return `${EDITOR_SPLIT_PERSIST_KEY_PREFIX}:${windowId}`;
-}
-
-const argvWindowContext = readWindowContextFromArgv();
-let splitWindowId = argvWindowContext?.windowId ?? getWindowId();
-let persistReady = Boolean(argvWindowContext) || !isElectronRuntime();
+const EDITOR_SPLIT_PERSIST_KEY = `${EDITOR_SPLIT_PERSIST_KEY_PREFIX}:main`;
 
 type PersistedSplits = {
   byTabId: Record<string, SplitState>;
@@ -125,8 +111,7 @@ function readPersisted(key: string): PersistedSplits | null {
 }
 
 function loadPersisted(): PersistedSplits {
-  if (!persistReady) return { byTabId: {} };
-  return readPersisted(editorSplitPersistKey(splitWindowId)) ?? { byTabId: {} };
+  return readPersisted(EDITOR_SPLIT_PERSIST_KEY) ?? { byTabId: {} };
 }
 
 let persistScheduled = false;
@@ -134,7 +119,6 @@ let pendingPersist: EditorSplitStore | null = null;
 
 function persistSplits(state: EditorSplitStore) {
   if (typeof window === "undefined") return;
-  if (!persistReady) return;
   pendingPersist = state;
   if (persistScheduled) return;
   persistScheduled = true;
@@ -145,7 +129,7 @@ function persistSplits(state: EditorSplitStore) {
     if (!latest) return;
     try {
       window.localStorage.setItem(
-        editorSplitPersistKey(splitWindowId),
+        EDITOR_SPLIT_PERSIST_KEY,
         JSON.stringify({ byTabId: latest.byTabId }),
       );
     } catch {
@@ -317,46 +301,8 @@ export function findTabLeaf(tabId: string, paneId: string) {
   return state ? findLeaf(state.root, paneId) : null;
 }
 
-/** 把某 tab 的分屏树写入目标窗 persist（同源 localStorage，按 windowId 隔离）。 */
-export function writeTabSplitForWindow(
-  windowId: string,
-  tabId: string,
-  tree: SplitState,
-): void {
-  if (typeof window === "undefined") return;
-  if (!windowId || !tabId) return;
-  const key = editorSplitPersistKey(windowId);
-  const existing = readPersisted(key) ?? { byTabId: {} };
-  existing.byTabId[tabId] = tree;
-  try {
-    window.localStorage.setItem(key, JSON.stringify(existing));
-  } catch {
-    // 隐私模式 / 配额
-  }
-}
-
-/**
- * 目标窗从 persist 接回该 tab 的树。已有分屏则不覆盖；单叶占位可被完整树替换。
- */
-export function applyPersistedTabSplit(
-  tabId: string,
-  windowId: string = splitWindowId,
-): boolean {
-  if (!tabId) return false;
-  const persisted = readPersisted(editorSplitPersistKey(windowId));
-  const tree = persisted?.byTabId[tabId];
-  if (!tree) return false;
-  const current = useEditorSplit.getState().byTabId[tabId];
-  if (current && isSplitState(current)) return false;
-  if (current && !isSplitState(tree)) return false;
-  useEditorSplit.setState({
-    byTabId: { ...useEditorSplit.getState().byTabId, [tabId]: tree },
-  });
-  return true;
-}
-
 function mergePersistedSplitsFromStorage(): void {
-  const persisted = readPersisted(editorSplitPersistKey(splitWindowId));
+  const persisted = readPersisted(EDITOR_SPLIT_PERSIST_KEY);
   if (!persisted) return;
   const current = useEditorSplit.getState().byTabId;
   let next: Record<string, SplitState> | null = null;
@@ -374,25 +320,7 @@ function mergePersistedSplitsFromStorage(): void {
 if (typeof window !== "undefined") {
   useEditorSplit.subscribe((state) => persistSplits(state));
   window.addEventListener("storage", (event) => {
-    if (event.key !== editorSplitPersistKey(splitWindowId)) return;
+    if (event.key !== EDITOR_SPLIT_PERSIST_KEY) return;
     mergePersistedSplitsFromStorage();
-  });
-  void resolveWindowContext().then((ctx) => {
-    persistReady = true;
-    const prevId = splitWindowId;
-    splitWindowId = ctx.windowId;
-    const dest = readPersisted(editorSplitPersistKey(ctx.windowId));
-    if (dest) {
-      useEditorSplit.setState({ byTabId: dest.byTabId });
-      return;
-    }
-    persistSplits(useEditorSplit.getState());
-    if (prevId === FALLBACK_WINDOW_ID && ctx.windowId !== FALLBACK_WINDOW_ID) {
-      try {
-        window.localStorage.removeItem(editorSplitPersistKey(prevId));
-      } catch {
-        // 忽略
-      }
-    }
   });
 }

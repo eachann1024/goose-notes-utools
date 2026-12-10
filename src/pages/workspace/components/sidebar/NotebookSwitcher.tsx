@@ -23,8 +23,6 @@ import {
 } from "@/components/ui/popover";
 import { NotebookCreateDialog } from "./NotebookCreateDialog";
 import { NotebookEditDialog } from "./NotebookEditDialog";
-import { CreateVaultDialog } from "./CreateVaultDialog";
-import { isElectronHost, pickVaultParentDirectory } from "@/lib/local-vault";
 import { renderNotebookIcon } from "./notebookUtils";
 import { activateNotebook } from "@/lib/notebookNavigation";
 import { dialogs } from "@/lib/utools/dialogs";
@@ -254,23 +252,7 @@ export function NotebookSwitcher() {
 
   const activeNotebook = activeNotebookId ? notebooks[activeNotebookId] : null;
   const notebookList = sortNotebooksByOrder(notebooks);
-  // Electron 仅本地文件夹模式：最后一个文件夹也允许移除（回到空态）
-  const canDeleteNotebook = isElectronHost
-    ? notebookList.length > 0
-    : notebookList.length > 1;
-
-  const [vaultDialog, setVaultDialog] = useState<{
-    open: boolean;
-    parentDir: string | null;
-  }>({ open: false, parentDir: null });
-
-  const handleCreateVault = async () => {
-    setIsOpen(false);
-    const parentDir = await pickVaultParentDirectory();
-    if (parentDir) {
-      setVaultDialog({ open: true, parentDir });
-    }
-  };
+  const canDeleteNotebook = notebookList.length > 1;
 
   const handleCreate = () => {
     setCreateDialog({ open: true, name: "", icon: "BookOpen", error: "" });
@@ -411,8 +393,7 @@ export function NotebookSwitcher() {
                 )}
                 {/* leading-snug：truncate(overflow hidden) 配 leading-none 会裁掉 g/y/p 降部 */}
                 <span className="truncate tracking-[0.01em] leading-snug">
-                  {activeNotebook?.name ||
-                    (isElectronHost ? "打开文件夹" : "选择记事本")}
+                  {activeNotebook?.name || "选择记事本"}
                 </span>
               </div>
               {isOpen ? (
@@ -482,23 +463,13 @@ export function NotebookSwitcher() {
           </div>
           <div className="mx-1 my-1 h-px bg-border" />
           <div className="grid grid-cols-2 gap-1">
-            {isElectronHost ? (
-              <PopoverAction
-                className="min-h-9 w-full justify-start gap-1.5 rounded-sm px-2 py-1.5 text-xs whitespace-nowrap"
-                onClick={() => void handleCreateVault()}
-              >
-                <LucideIcons.FolderPlus className="h-3.5 w-3.5 text-muted-foreground" />
-                新建仓库
-              </PopoverAction>
-            ) : (
-              <PopoverAction
-                className="min-h-9 w-full justify-start gap-1.5 rounded-sm px-2 py-1.5 text-xs whitespace-nowrap"
-                onClick={handleCreate}
-              >
-                <LucideIcons.BookPlus className="h-3.5 w-3.5 text-muted-foreground" />
-                新建记事本
-              </PopoverAction>
-            )}
+            <PopoverAction
+              className="min-h-9 w-full justify-start gap-1.5 rounded-sm px-2 py-1.5 text-xs whitespace-nowrap"
+              onClick={handleCreate}
+            >
+              <LucideIcons.BookPlus className="h-3.5 w-3.5 text-muted-foreground" />
+              新建记事本
+            </PopoverAction>
             <PopoverAction
               className="min-h-9 w-full justify-start gap-1.5 rounded-sm px-2 py-1.5 text-xs whitespace-nowrap"
               onClick={handleOpenLocalFolder}
@@ -531,7 +502,7 @@ export function NotebookSwitcher() {
         />
       )}
 
-      {createDialog.open && !isElectronHost && (
+      {createDialog.open && (
         <NotebookCreateDialog
           open={createDialog.open}
           name={createDialog.name}
@@ -547,14 +518,6 @@ export function NotebookSwitcher() {
             createDialog.error &&
             setCreateDialog({ ...createDialog, error: "" })
           }
-        />
-      )}
-      {vaultDialog.open && (
-        <CreateVaultDialog
-          open={vaultDialog.open}
-          parentDir={vaultDialog.parentDir}
-          onOpenChange={(open) => setVaultDialog((prev) => ({ ...prev, open }))}
-          onCreated={(id) => void activateNotebook(id)}
         />
       )}
     </>

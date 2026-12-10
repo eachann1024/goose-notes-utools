@@ -29,7 +29,6 @@ import { useNotebooks } from "@/stores/useNotebooks";
 import { useSettings } from "@/stores/useSettings";
 import { toggleSidebarFolder } from "@/stores/useSidebarView";
 import { openPageFromSidebar } from "@/lib/sidebarPageNavigation";
-import { isElectronHost } from "@/lib/local-vault";
 import { isExternalFileDrag } from "@/lib/local-folder-target";
 import { setLocalFolderFileDropTarget } from "@/lib/local-folder-file-drop-target";
 import {
@@ -495,15 +494,12 @@ export function renderItem({
     if (isLocalDirectory) {
       e.preventDefault();
       e.stopPropagation();
-      // Electron：点击文件夹只展开/收起，不打开目录详情页。
-      if (!isElectronHost) {
-        const pageId = String(item.index);
-        if (pageId && pageId !== "root") {
-          onActivateLocalDirectory?.(
-            pageId,
-            e.metaKey || e.ctrlKey ? "permanent" : "preview",
-          );
-        }
+      const pageId = String(item.index);
+      if (pageId && pageId !== "root") {
+        onActivateLocalDirectory?.(
+          pageId,
+          e.metaKey || e.ctrlKey ? "permanent" : "preview",
+        );
       }
       // 指针已在 pointerdown 翻转；键盘（detail=0）在 click 补一次。
       if (e.detail === 0) toggleLocalDirectory();
@@ -543,8 +539,6 @@ export function renderItem({
           e.preventDefault();
           e.stopPropagation();
           if (isLocalDirectory) {
-            if (isElectronHost) return;
-            // Electron：双击文件夹晋升永久标签（目录主页）
             onActivateLocalDirectory?.(String(item.index), "permanent");
             return;
           }

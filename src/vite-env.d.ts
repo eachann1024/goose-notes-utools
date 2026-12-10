@@ -9,7 +9,7 @@ interface ImportMetaEnv {
 
 declare global {
   const __APP_VERSION__: string;
-  const __HOST_TARGET__: "utools" | "electron";
+  const __HOST_TARGET__: "utools";
 
   /**
    * 速记小窗（plugin B / dist-quicknote）精简构建标志。
@@ -95,123 +95,6 @@ declare global {
   }
 
 
-  interface GooseDesktop {
-    selectDirectory: () => Promise<string | null>
-    showOpenDialog: (opts: { filters?: {name:string;extensions:string[]}[]; multiple?: boolean }) => Promise<string[] | null>
-    showSaveDialog: (opts: { defaultPath?: string; filters?: {name:string;extensions:string[]}[] }) => Promise<string | null>
-    fsReadText: (p: string) => Promise<string>
-    fsWriteText: (p: string, data: string) => Promise<void>
-    fsRead: (p: string) => Promise<Uint8Array>
-    fsWrite: (p: string, data: Uint8Array) => Promise<void>
-    fsReadDir: (p: string) => Promise<{ name: string; isDirectory: boolean; path: string }[]>
-    fsMkdir: (p: string) => Promise<void>
-    fsExists: (p: string) => Promise<boolean>
-    fsStat: (p: string) => Promise<{ size: number; isDirectory: boolean; mtimeMs: number }>
-    fsRename: (from: string, to: string) => Promise<void>
-    fsRemove: (p: string) => Promise<void>
-    restoreFromTrash: (p: string) => Promise<boolean>
-    fsWatch: (p: string) => Promise<string>
-    fsUnwatch: (id: string) => Promise<void>
-    onFsChange: (cb: (e: { path: string; type: string }) => void) => () => void
-    getUserDataPath: () => Promise<string>
-    getDownloadsPath: () => Promise<string>
-    saveToDownloads: (filename: string, data: Uint8Array) => Promise<string>
-    joinPath: (...parts: string[]) => Promise<string>
-    openUrl: (url: string) => Promise<void>
-    openPath: (p: string) => Promise<void>
-    showItemInFolder: (p: string) => Promise<void>
-    listOpenApps: (forceRefresh?: boolean) => Promise<{ name: string; path: string; bundleId?: string | null }[]>
-    listAvailableOpenApps: <T extends { id: string; appName: string; aliases?: string[]; bundleIds?: string[]; commands?: string[]; kind: string }>(
-      candidates: T[],
-      options?: { forceRefresh?: boolean },
-    ) => Promise<T[]>
-    listCustomOpenApps: (kind: "file-manager" | "editor" | "terminal") => Promise<{
-      id: string
-      label: string
-      appName: string
-      kind: "file-manager" | "editor" | "terminal"
-      path?: string
-      isCustom?: boolean
-    }[]>
-    selectOpenApp: (kind: "file-manager" | "editor" | "terminal") => Promise<{
-      id: string
-      label: string
-      appName: string
-      kind: "file-manager" | "editor" | "terminal"
-      path?: string
-      isCustom?: boolean
-    } | null>
-    openWithApp: (app: string, p: string) => Promise<void>
-    openTerminalAtPath: (p: string, terminal?: string) => Promise<void>
-    setNativeTheme?: (theme: "system" | "light" | "dark") => Promise<void>
-    writeText: (t: string) => Promise<void>
-    writeImage: (dataUrl: string) => Promise<void>
-    readText: () => Promise<string>
-    printHtmlToPdf: (html: string) => Promise<string | null>
-    netFetch: (url: string, init?: { method?: string; headers?: Record<string,string>; body?: string }) => Promise<{ status: number; headers: Record<string,string>; body: string }>
-    setTitle: (t: string) => Promise<void>
-    getAlwaysOnTop: () => Promise<boolean>
-    setAlwaysOnTop: (on: boolean) => Promise<boolean>
-    syncTitleBarHeight: (height: number) => Promise<void>
-    toggleMainWindow: () => Promise<void>
-    toggleQuicknote: () => Promise<void>
-    hideQuicknote: () => Promise<void>
-    registerHotkeys: (k: { wake: string; quicknote: string; search: string }) => Promise<{ wakeOk: boolean; quicknoteOk: boolean; searchOk: boolean }>
-    pauseHotkeys: () => Promise<void>
-    resumeHotkeys: () => Promise<{ wakeOk: boolean; quicknoteOk: boolean; searchOk: boolean }>
-    getAccessibilityStatus: () => Promise<{ platform: string; trusted: boolean }>
-    requestAccessibility: () => Promise<boolean>
-    onOpenSearch: (cb: () => void) => () => void
-    onCloseActiveTab: (cb: () => void) => () => void
-    takePendingOpenMarkdownFiles: () => Promise<string[]>
-    onOpenMarkdownFiles: (cb: (files: string[]) => void) => () => void
-    notify: (n: { title: string; body: string }) => Promise<void>
-    getAppVersion?: () => Promise<string>
-    checkForUpdate?: () => Promise<{
-      status: "available" | "unavailable" | "up-to-date"
-      reason?: string
-      downloadUrl?: string
-      assetName?: string
-      version?: string
-      latestVersion?: string
-      releaseUrl?: string
-    }>
-    downloadUpdate?: (
-      downloadUrl: string | undefined,
-      filename: string | undefined,
-    ) => Promise<{ path: string | null }>
-    getWindowContext: () => Promise<{ windowId: string; kind: "workspace" | "quicknote" }>
-    createWindow: (opts: {
-      mode: "blank" | "currentTab"
-      tab?: { id: string; pageId: string; type?: string; pinned?: boolean; workspaceId?: string }
-      bounds?: { x: number; y: number; width: number; height: number }
-    }) => Promise<{ windowId: string }>
-    closeWindow: (windowId?: string) => Promise<void>
-    finishTabDrag: (opts: {
-      tab: { id: string; pageId: string; type?: string; pinned?: boolean; workspaceId?: string }
-      cursor: { x: number; y: number }
-      sourceTabCount: number
-      grabOffsetX?: number
-    }) => Promise<
-      | { action: "none" }
-      | { action: "tearOff"; windowId: string }
-      | { action: "docked"; windowId: string }
-    >
-    tabDragMove: (cursor: { x: number; y: number }) => Promise<void>
-    tabDragCancel: () => Promise<void>
-    onAcceptTab: (
-      cb: (payload: {
-        tab: { id: string; pageId: string; type?: string; pinned?: boolean; workspaceId?: string }
-        contentX: number
-      }) => void,
-    ) => () => void
-    onTabDockPreview: (cb: (payload: { contentX: number | null }) => void) => () => void
-    onWindowInit: (cb: (payload: {
-      takeTab?: { id: string; pageId: string; type?: string; pinned?: boolean; workspaceId?: string }
-      restoredTabs?: Array<{ id: string; pageId: string; type?: string; pinned?: boolean; workspaceId?: string }>
-    }) => void) => () => void
-  }
-
   interface Window {
     utools?: any;
     gooseAiContext?: {
@@ -226,7 +109,6 @@ declare global {
       markSeen: () => boolean;
     };
     gooseFs?: GooseFs;
-    gooseDesktop?: GooseDesktop;
     gooseWeb?: {
       fetchText: (url: string) => Promise<{
         ok: true;

@@ -1,5 +1,4 @@
 import { UToolsAdapter } from "@/lib/utools";
-import { hostRuntime } from "@/lib/host";
 import { fs } from "@/lib/utools/fs";
 import {
   currentLocalPagePath,
@@ -14,13 +13,10 @@ import {
 } from "@/lib/videoProcessor";
 
 export const MAX_VIDEO_ATTACHMENT_SIZE = 10 * 1024 * 1024;
-export const ELECTRON_MAX_VIDEO_ATTACHMENT_SIZE = 50 * 1024 * 1024;
 
-/** 视频附件上限：uTools 10MB，Electron 桌面端 50MB。 */
+/** 视频附件上限：uTools 10MB。 */
 function getMaxVideoAttachmentSize(): number {
-  return hostRuntime.kind === "electron"
-    ? ELECTRON_MAX_VIDEO_ATTACHMENT_SIZE
-    : MAX_VIDEO_ATTACHMENT_SIZE;
+  return MAX_VIDEO_ATTACHMENT_SIZE;
 }
 const VIDEO_ATTACHMENT_PREFIX = "att-video:";
 const VIDEO_ID_PREFIX = "goose-video/";
@@ -36,11 +32,6 @@ export const videoStorage = {
   ): Promise<string> {
     const video = await transcodeVideo(file, onProgress);
     const localPagePath = await currentLocalPagePath();
-
-    // Electron 仅本地文件夹模式：无仓库时禁止视频写入内置 db
-    if (!localPagePath && hostRuntime.kind === "electron") {
-      throw new Error("请先打开文件夹仓库，再插入视频");
-    }
 
     if (localPagePath) {
       if (!fs.isAvailable())
@@ -82,11 +73,7 @@ export const videoStorage = {
     if (!result?.ok) {
       const detail = typeof result?.error === "string" ? result.error : "";
       if (detail.includes("上限")) throw new Error(detail);
-      throw new Error(
-        hostRuntime.kind === "electron"
-          ? detail || "视频写入磁盘失败"
-          : "视频附件保存失败，请检查存储空间",
-      );
+      throw new Error("视频附件保存失败，请检查存储空间");
     }
     return `${VIDEO_ATTACHMENT_PREFIX}${id}`;
   },

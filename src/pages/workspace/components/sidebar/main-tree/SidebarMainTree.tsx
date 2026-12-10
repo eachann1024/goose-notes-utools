@@ -30,7 +30,6 @@ import {
 } from "./MainTreeItem";
 import {
   isLocalFolderDirectoryPage,
-  isElectronLocalFolderDirectory,
   openPageFromSidebar,
   shouldSuppressSidebarSelect,
 } from "@/lib/sidebarPageNavigation";
@@ -486,8 +485,6 @@ export const SidebarMainTree = memo(function SidebarMainTree({
   const activateLocalDirectory = useCallback(
     (pageId: string, mode: "preview" | "permanent") => {
       if (!activeNotebookId || !isLocalFolderDirectoryPage(pageId)) return;
-      // Electron：文件夹不进主区，只由行点击负责展开/收起。
-      if (isElectronLocalFolderDirectory(pageId)) return;
       // activePageId 会等标签切换链完成后才更新；先建立本次点击的即时视觉选择，
       // 避免展开挂载子项时旧 activePageId 让旧子项闪现高亮。
       setPendingTreeSelection({
@@ -759,7 +756,6 @@ export const SidebarMainTree = memo(function SidebarMainTree({
               e.stopPropagation();
               if (isLocalFolderDirectoryPage(pageId)) {
                 toggleLocalDirectory(pageId);
-                if (isElectronLocalFolderDirectory(pageId)) return;
               }
               openPageFromSidebar(pageId, "permanent");
             }}
@@ -856,7 +852,6 @@ export const SidebarMainTree = memo(function SidebarMainTree({
                 if (!verticalKeyboardNavigationRef.current) return;
                 verticalKeyboardNavigationRef.current = false;
                 if (pageId === "root" || !pages[pageId]) return;
-                if (isElectronLocalFolderDirectory(pageId)) return;
                 setSelectedView(activeNotebookId, pageId);
                 openPageFromSidebar(pageId, "preview");
               }}
@@ -867,15 +862,6 @@ export const SidebarMainTree = memo(function SidebarMainTree({
                   selected.length > 0
                     ? String(selected[selected.length - 1])
                     : null;
-                if (
-                  last &&
-                  last !== "root" &&
-                  isElectronLocalFolderDirectory(last)
-                ) {
-                  if (shouldSuppressSidebarSelect()) return;
-                  setSelectedView(activeNotebookId, last);
-                  return;
-                }
                 setSelectedView(activeNotebookId, last);
                 if (!last || last === "root") return;
                 if (shouldSuppressSidebarSelect()) return;
@@ -896,7 +882,6 @@ export const SidebarMainTree = memo(function SidebarMainTree({
                 if (id === "root") return;
                 if (isLocalFolderDirectoryPage(id)) {
                   toggleLocalDirectory(id);
-                  if (isElectronLocalFolderDirectory(id)) return;
                 }
                 openPageFromSidebar(id, "preview");
               }}

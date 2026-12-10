@@ -25,18 +25,10 @@ export type HostRemoveResult =
   | { id: string; ok: true }
   | { id: string; ok: false; error?: unknown };
 
-/** 全局热键注册结果；state 供设置页区分 占用/无效/其它错误。 */
-export interface HostHotkeyRegisterResult {
-  ok: boolean;
-  error?: string;
-  state?: "occupied" | "invalid" | "error";
-}
-
 export interface HostRuntime {
-  kind: "utools" | "electron";
+  kind: "utools";
   isUTools: boolean;
   supportsSublist: boolean;
-  supportsWakeHotkey: boolean;
   ensureGooseFs?: () => Promise<void>;
   dbStorage: {
     getItem: (key: string) => string | null;
@@ -48,7 +40,6 @@ export interface HostRuntime {
     get: <T>(id: string) => HostDoc<T> | null;
     remove: (id: string) => HostRemoveResult;
     allDocs: <T>(prefix?: string) => Array<HostDoc<T>>;
-    // 附件三方法允许异步：uTools 同步返回，Electron 走磁盘返回 Promise。
     postAttachment: (
       id: string,
       data: Uint8Array,
@@ -65,10 +56,4 @@ export interface HostRuntime {
   setSublistFn: (callback: ((keyword: string) => SublistItem[]) | null) => void;
   setExpendHeight: (height: number) => boolean;
   redirect: (label: string | [string, string], payload?: unknown) => boolean;
-  registerWakeHotkey: (shortcut: string) => Promise<HostHotkeyRegisterResult>;
-  unregisterWakeHotkey: (shortcut: string) => Promise<void>;
-  registerSearchHotkey: (shortcut: string) => Promise<HostHotkeyRegisterResult>;
-  unregisterSearchHotkey: (shortcut: string) => Promise<void>;
-  registerQuicknoteHotkey: (shortcut: string) => Promise<HostHotkeyRegisterResult>;
-  unregisterQuicknoteHotkey: (shortcut: string) => Promise<void>;
 }

@@ -11,8 +11,6 @@ function windowPinnedIds(ids: readonly string[], start: number) {
 }
 import { tryShowPageInFocusedSplit } from "@/lib/editor-split/commands";
 import { closeNotebookAiIfFullscreen } from "@/pages/workspace/components/notebook-ai/useNotebookAiPanel";
-import { isElectronHost } from "@/lib/local-vault";
-import { useSidebarView } from "@/stores/useSidebarView";
 import {
   pinnedIdsFor,
   pinnedPosition,
@@ -407,16 +405,6 @@ export function SidebarHeader({
       if (useNotebooks.getState().activeNotebookId !== targetPage.workspaceId) {
         setPendingNavigatePageId(targetPage.id);
         setActiveNotebook(targetPage.workspaceId);
-      }
-      if (
-        isElectronHost &&
-        targetPage.isFolder &&
-        useNotebooks.getState().notebooks[targetPage.workspaceId]?.source ===
-          "local-folder"
-      ) {
-        useSidebarView.getState().expand(targetPage.workspaceId, targetPage.id);
-        setExpandPageId(targetPage.id);
-        return;
       }
       if (tryShowPageInFocusedSplit(targetPage.id)) {
         setExpandPageId(targetPage.id);

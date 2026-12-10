@@ -3,7 +3,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type PointerEvent as ReactPointerEvent,
 } from "react";
 import { toast } from "@/components/ui/sonner";
 import {
@@ -21,16 +20,10 @@ import {
 } from "@/lib/page-title-focus";
 import { useImeInput } from "@/hooks/useImeInput";
 import { splitFilePath } from "@/lib/local-title-binding";
-import {
-  shouldStartWindowDrag,
-  startWindowDragging,
-} from "@/lib/electron/windowDrag";
 import { localPageHasPersistableContent } from "@/lib/unsavedLocalPage";
 
 interface SingleTabTitleProps {
   page: Page;
-  /** Electron 顶栏：闲置按住拖窗口，单击才进入编辑。uTools 页头不传。 */
-  idleWindowDrag?: boolean;
   /** tab-pill：嵌在标签页里改名，外观跟普通标签文字一致。 */
   surface?: "page-header" | "tab-pill";
 }
@@ -55,7 +48,6 @@ const TITLE_SIZE_FILL = "min-w-0 w-full flex-1";
 
 export function SingleTabTitle({
   page,
-  idleWindowDrag = false,
   surface = "page-header",
 }: SingleTabTitleProps) {
   const currentTitle = getPageTitle(page);
@@ -63,10 +55,6 @@ export function SingleTabTitle({
   const [initiallyFocused] = useState(() =>
     isPageTitleFocusRequested(page.id),
   );
-  const [editing, setEditing] = useState(
-    () => idleWindowDrag && isPageTitleFocusRequested(page.id),
-  );
-  const windowDragStartedRef = useRef(false);
   const {
     value,
     valueRef,
@@ -135,7 +123,6 @@ export function SingleTabTitle({
     const unsubscribe = subscribePageTitleFocus((pageId) => {
       if (locked) return;
       if (pageId === page.id && isPageTitleFocusRequested(page.id)) {
-        if (idleWindowDrag) setEditing(true);
         scheduleFocus();
       }
     });
@@ -145,7 +132,6 @@ export function SingleTabTitle({
     if (locked) {
       completePageTitleFocus(page.id);
     } else if (isPageTitleFocusRequested(page.id)) {
-      if (idleWindowDrag) setEditing(true);
       scheduleFocus();
     }
     return () => {
@@ -158,7 +144,7 @@ export function SingleTabTitle({
       if (focusFrame !== null) window.cancelAnimationFrame(focusFrame);
       if (retryTimer !== null) window.clearTimeout(retryTimer);
     };
-  }, [focusAsNewPage, idleWindowDrag, locked, page.id]);
+  }, [focusAsNewPage, locked, page.id]);
 
   const commit = useCallback(async (moveToBody = false) => {
     if (locked || committingRef.current) return;
@@ -232,7 +218,6 @@ export function SingleTabTitle({
 
   const sizeClass = TITLE_SIZE_FILL;
   const inTab = surface === "tab-pill";
-  const idleClass = inTab ? TITLE_TAB_IDLE_CLASS : TITLE_IDLE_CLASS;
   const inputClass = inTab ? TITLE_TAB_INPUT_CLASS : TITLE_INPUT_CLASS;
   const lockedClass = inTab
     ? `${sizeClass} inline-flex h-8 items-center truncate px-0 text-sm leading-8 text-inherit no-underline`
@@ -246,53 +231,6 @@ export function SingleTabTitle({
     );
   }
 
-  const exitEditing = () => {
-    if (idleWindowDrag) setEditing(false);
-  };
-
-  const beginEditing = () => {
-    if (windowDragStartedRef.current) return;
-    setEditing(true);
-  };
-
-  const onIdlePointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    if (event.button !== 0) return;
-    windowDragStartedRef.current = false;
-    const startX = event.clientX;
-    const startY = event.clientY;
-    const onMove = (ev: PointerEvent) => {
-      if (windowDragStartedRef.current) return;
-      if (!shouldStartWindowDrag(startX, startY, ev.clientX, ev.clientY)) return;
-      windowDragStartedRef.current = true;
-      window.removeEventListener("pointermove", onMove);
-      void startWindowDragging();
-    };
-    const onUp = () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onUp);
-    };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onUp);
-  };
-
-  if (idleWindowDrag && !editing) {
-    return (
-      <button
-        type="button"
-        data-electron-no-drag
-        aria-label="笔记标题"
-        title="点击编辑笔记标题"
-        className={`${idleClass} ${sizeClass} truncate text-left ${inTab ? "cursor-text" : "cursor-default"}`}
-        onPointerDown={onIdlePointerDown}
-        onClick={beginEditing}
-      >
-        {value || currentTitle}
-      </button>
-    );
-  }
-
   return (
     <input
       ref={inputRef}
@@ -300,7 +238,6 @@ export function SingleTabTitle({
       {...imeInputProps}
       size={1}
       data-page-title-field
-      autoFocus={idleWindowDrag}
       onBlur={() => {
         if (isComposing()) return;
         // 新建页切换期间编辑器会短暂抢焦；聚焦请求尚未完成时忽略这次
@@ -308,13 +245,9 @@ export function SingleTabTitle({
         if (isPageTitleFocusRequested(page.id)) return;
         if (skipNextBlurCommitRef.current) {
           skipNextBlurCommitRef.current = false;
-          exitEditing();
           return;
         }
-        void commit().then(() => {
-          if (document.activeElement === inputRef.current) return;
-          exitEditing();
-        });
+        void commit();
       }}
       onKeyDown={(event) => {
         if (isComposing(event)) return;
@@ -323,13 +256,11 @@ export function SingleTabTitle({
           skipNextBlurCommitRef.current = true;
           event.currentTarget.blur();
           void commit(true);
-          exitEditing();
         } else if (event.key === "Escape") {
           event.preventDefault();
           setValue(currentTitle);
           skipNextBlurCommitRef.current = true;
           event.currentTarget.blur();
-          exitEditing();
         }
       }}
       aria-label="笔记标题"

@@ -1,7 +1,6 @@
 import {
   SETTINGS_TABS,
   SETTINGS_APPS_BANNER_ID,
-  isElectronHost,
 } from "./settings-dialog/configuration";
 import { HostAdapter } from "@/lib/host/adapter";
 import { createSettingsDataTransferActions } from "./settings-dialog/dataTransfer";
@@ -109,7 +108,6 @@ function GeneralTabPanel({
         setAutoOpenLastNote={setAutoOpenLastNote}
         singleTabMode={effectiveSingleTabMode(singleTabMode)}
         setSingleTabMode={(enabled) => {
-          if (isElectronHost) return;
           setSingleTabMode(enabled);
           if (enabled) {
             useTabs.getState().collapseToActiveTab();

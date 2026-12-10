@@ -22,7 +22,6 @@ import { treeChildIds } from "@/stores/pages/sidebarCatalog";
 import { useSettings } from "@/stores/useSettings";
 import { effectiveSingleTabMode } from "@/lib/tabMode";
 import { openPageFromSidebar } from "@/lib/sidebarPageNavigation";
-import { isElectronHost } from "@/lib/local-vault";
 import { closeNotebookAiIfFullscreen } from "../../notebook-ai/useNotebookAiPanel";
 import { useTabs } from "@/stores/useTabs";
 import type { FlatTreeItem } from "../tree-dnd";
@@ -329,15 +328,6 @@ export function SortablePageRow({
           )}
           onClick={(e) => {
             e.stopPropagation();
-            if (
-              showExpandControls &&
-              isElectronHost &&
-              isLocalNotebook &&
-              page.isFolder
-            ) {
-              onToggleOpen(page.id);
-              return;
-            }
             // 收藏等复用 SidebarTree 的区域不应为识别双击而延迟单击。
             // 双击随后会把这次即时打开的预览标签晋升为永久标签。
             openPageFromSidebar(
@@ -348,28 +338,12 @@ export function SortablePageRow({
           onDoubleClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
-            if (
-              showExpandControls &&
-              isElectronHost &&
-              isLocalNotebook &&
-              page.isFolder
-            )
-              return;
             openPageFromSidebar(page.id, "permanent");
           }}
           onAuxClick={(e) => {
             if (e.button === 1) {
               e.preventDefault();
               e.stopPropagation();
-              if (
-                showExpandControls &&
-                isElectronHost &&
-                isLocalNotebook &&
-                page.isFolder
-              ) {
-                onToggleOpen(page.id);
-                return;
-              }
               openPageFromSidebar(page.id, "permanent");
             }
           }}

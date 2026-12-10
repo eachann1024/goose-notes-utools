@@ -128,11 +128,7 @@ export function filterCatalogByScope(
   searchAllNotebooks: boolean,
   activeNotebookId: string | null,
 ): Page[] {
-  const currentNotebookId =
-    activeNotebookId ||
-    (typeof __HOST_TARGET__ !== "undefined" && __HOST_TARGET__ === "electron"
-      ? "__no-notebook__"
-      : DEFAULT_NOTEBOOK);
+  const currentNotebookId = activeNotebookId || DEFAULT_NOTEBOOK;
 
   const result: Page[] = [];
   for (const page of sortedByTitle) {

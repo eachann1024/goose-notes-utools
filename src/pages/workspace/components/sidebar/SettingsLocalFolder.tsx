@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import * as LucideIcons from "lucide-react";
 import { SettingsSectionCard } from "./settings/SettingsSectionCard";
 import {
-  isElectronHost,
   SYSTEM_FILE_MANAGER_IDS,
   SYSTEM_TERMINAL_IDS,
   type SettingsLocalFolderProps,
@@ -14,7 +13,6 @@ import type { LocalFolderOpenAppKind } from "@/lib/local-folder-open-apps";
 import { OpenAppField } from "./settings-local-folder/OpenAppField";
 import { HiddenFoldersField } from "./settings-local-folder/HiddenFoldersField";
 import { LocalAssetMaintenanceDialog } from "./settings-local-folder/LocalAssetMaintenanceDialog";
-import { LegacyInternalPagesExportCard } from "./settings-local-folder/LegacyInternalPagesExportCard";
 import {
   useLocalFolderOpenAppOptions,
   useLocalFolderOpenAppDetection,
@@ -89,8 +87,6 @@ export function SettingsLocalFolder({
       <h3 className="text-xl font-semibold tracking-tight text-foreground">
         本地文件夹
       </h3>
-
-      {isElectronHost && <LegacyInternalPagesExportCard />}
 
       <SettingsSectionCard title="打开方式">
         <div className="space-y-3">

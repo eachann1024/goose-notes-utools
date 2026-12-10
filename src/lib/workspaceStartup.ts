@@ -6,23 +6,17 @@ import { useSettings } from "@/stores/useSettings";
 import { useTabs } from "@/stores/useTabs";
 import type { Page } from "@/types";
 
-const isElectronHost =
-  typeof __HOST_TARGET__ !== "undefined" && __HOST_TARGET__ === "electron";
-
 export type LastNoteRestoreResult =
   | "restored"
   | "already-active"
   | "not-ready"
   | "disabled"
   | "no-history"
-  | "local-folder-unavailable"
-  | "opened-associated-file";
+  | "local-folder-unavailable";
 
-let preserveStartupSelection = false;
-
-/** 系统关联打开了 md 时，不要被「不自动打开上次笔记」清成空白首页。 */
+/** 保留导出以维持调用兼容性。 */
 export function shouldPreserveStartupSelection(): boolean {
-  return preserveStartupSelection;
+  return false;
 }
 
 type WorkspaceStartupGateOptions = {
@@ -51,10 +45,7 @@ export async function renderWorkspaceAfterStartup({
 }
 
 const isVisiblePageInNotebook = (page: Page | undefined, notebookId: string) =>
-  !!page &&
-  page.workspaceId === notebookId &&
-  !page.trashedAt &&
-  !(isElectronHost && page.isFolder);
+  !!page && page.workspaceId === notebookId && !page.trashedAt;
 
 const resolveWorkspaceStartupPageId = (
   notebookId: string | null,
@@ -100,10 +91,7 @@ export function restoreLastNoteIfNeeded(): LastNoteRestoreResult {
   const pagesStore = usePages.getState();
   if (!pagesStore.hydrated) return "not-ready";
   if (pagesStore.activePageId) {
-    const current = pagesStore.pages[pagesStore.activePageId];
-    // 桌面端文件夹不是可打开页面：清掉水合残留后再走普通恢复。
-    if (!(isElectronHost && current?.isFolder)) return "already-active";
-    pagesStore.setActivePage(null);
+    return "already-active";
   }
   if (!useSettings.getState().privacy.autoOpenLastNote) return "disabled";
 
@@ -128,17 +116,6 @@ export function restoreLastNoteIfNeeded(): LastNoteRestoreResult {
 export async function prepareWorkspaceStartup(): Promise<LastNoteRestoreResult> {
   const pagesStore = usePages.getState();
   if (!pagesStore.hydrated) return "not-ready";
-
-  if (isElectronHost) {
-    const { consumePendingAssociatedMarkdownFiles } = await import(
-      "@/lib/openAssociatedMarkdown"
-    );
-    const opened = await consumePendingAssociatedMarkdownFiles();
-    if (opened > 0) {
-      preserveStartupSelection = true;
-      return "opened-associated-file";
-    }
-  }
 
   if (!useSettings.getState().privacy.autoOpenLastNote) {
     clearWorkspaceStartupSelection();

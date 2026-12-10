@@ -1,6 +1,6 @@
 import * as LucideIcons from "lucide-react";
 import { HostAdapter } from "@/lib/host/adapter";
-import { BLOCK_APP, isElectronHost } from "./configuration";
+import { BLOCK_APP } from "./configuration";
 
 const handleOpenBlock = () => {
   HostAdapter.openUrl(BLOCK_APP.url, false);
@@ -13,7 +13,7 @@ export function renderRecommendedAppsBanner({
   appsBannerVisible: boolean;
   handleCloseAppsBanner: () => void;
 }) {
-  return appsBannerVisible && !isElectronHost ? (
+  return appsBannerVisible ? (
     <section
       aria-label="Block 推荐"
       className="relative flex flex-col gap-2.5 rounded-[12px] border border-[#e6e6e6] dark:border-border bg-white dark:bg-card p-3 text-card-foreground shadow-none"

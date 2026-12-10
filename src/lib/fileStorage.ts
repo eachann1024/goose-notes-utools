@@ -1,5 +1,4 @@
 import { UToolsAdapter } from "@/lib/utools";
-import { hostRuntime } from "@/lib/host";
 import { fs } from "@/lib/utools/fs";
 import {
   currentLocalNotebookRoot,
@@ -15,11 +14,10 @@ import { isInternalAssetRef } from "@/lib/internalAssetRef";
 import type { FileAttachmentAttrs } from "@/types";
 
 export const MAX_FILE_ATTACHMENT_SIZE = 10 * 1024 * 1024;
-export const ELECTRON_MAX_FILE_ATTACHMENT_SIZE = 50 * 1024 * 1024;
 
-/** 附件上限：uTools 10MB，Electron 桌面端 50MB。 */
+/** 附件上限：uTools 10MB。 */
 export function getMaxFileAttachmentSize(): number {
-  return hostRuntime.kind === "electron" ? ELECTRON_MAX_FILE_ATTACHMENT_SIZE : MAX_FILE_ATTACHMENT_SIZE;
+  return MAX_FILE_ATTACHMENT_SIZE;
 }
 const FILE_ATTACHMENT_PREFIX = "att-file:";
 const FILE_ID_PREFIX = "goose-file/";
@@ -95,11 +93,6 @@ export const fileStorage = {
     const mimeType = file.type || DEFAULT_MIME_TYPE;
     const localPagePath = await currentLocalPagePath();
 
-    // Electron 仅本地文件夹模式：无仓库（当前页非本地文件）时禁止附件写入内置 db
-    if (!localPagePath && hostRuntime.kind === "electron") {
-      throw new Error("请先打开文件夹仓库，再插入附件");
-    }
-
     if (localPagePath) {
       if (!fs.isAvailable()) {
         throw new Error("本地文件服务未就绪，无法保存附件");
@@ -149,11 +142,7 @@ export const fileStorage = {
       if (detail.includes("上限")) {
         throw new Error(detail);
       }
-      throw new Error(
-        hostRuntime.kind === "electron"
-          ? detail || "附件写入磁盘失败"
-          : "附件上传失败，请检查存储空间",
-      );
+      throw new Error("附件上传失败，请检查存储空间");
     }
 
     return {
