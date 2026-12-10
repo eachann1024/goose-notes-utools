@@ -15,10 +15,9 @@
      toast 会落在内容区中间。主窗始终钉在右上。 */
  left: auto !important;
  right: var(--offset-right, 22px) !important;
- /* Electron 用 --goose-toast-offset-top 避开标题栏，uTools 叠加 --goose-top-safe-area。 */
+ /* uTools 叠加 --goose-top-safe-area。 */
  top: calc(
-   var(--goose-toast-offset-top, var(--offset-top, 22px)) +
-     var(--goose-top-safe-area, 0px)
+   var(--offset-top, 22px) + var(--goose-top-safe-area, 0px)
  ) !important;
  bottom: auto !important;
  width: min(var(--width), calc(100vw - 32px)) !important;

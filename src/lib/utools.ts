@@ -11,10 +11,6 @@ export class UToolsAdapter {
     return hostRuntime.isUTools;
   }
 
-  static get supportsWakeHotkey(): boolean {
-    return hostRuntime.supportsWakeHotkey;
-  }
-
   static async ensureGooseFs(): Promise<void> {
     if (hostRuntime.ensureGooseFs) {
       await hostRuntime.ensureGooseFs();
@@ -82,7 +78,7 @@ export class UToolsAdapter {
     },
 
     /**
-     * 存储附件（uTools 上限 10MB，Electron 桌面端上限 50MB）
+     * 存储附件（uTools 上限 10MB）
      * @param id 附件 ID
      * @param data 二进制数据
      * @param type MIME 类型
@@ -181,29 +177,5 @@ export class UToolsAdapter {
    */
   static redirect(label: string | [string, string], payload?: any): boolean {
     return hostRuntime.redirect(label, payload);
-  }
-
-  static async registerWakeHotkey(shortcut: string): Promise<{ ok: boolean; error?: string }> {
-    return hostRuntime.registerWakeHotkey(shortcut);
-  }
-
-  static async unregisterWakeHotkey(shortcut: string): Promise<void> {
-    await hostRuntime.unregisterWakeHotkey(shortcut);
-  }
-
-  static async registerSearchHotkey(shortcut: string): Promise<{ ok: boolean; error?: string }> {
-    return hostRuntime.registerSearchHotkey(shortcut);
-  }
-
-  static async unregisterSearchHotkey(shortcut: string): Promise<void> {
-    await hostRuntime.unregisterSearchHotkey(shortcut);
-  }
-
-  static async registerQuicknoteHotkey(shortcut: string): Promise<{ ok: boolean; error?: string }> {
-    return hostRuntime.registerQuicknoteHotkey(shortcut);
-  }
-
-  static async unregisterQuicknoteHotkey(shortcut: string): Promise<void> {
-    await hostRuntime.unregisterQuicknoteHotkey(shortcut);
   }
 }

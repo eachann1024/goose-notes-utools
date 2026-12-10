@@ -1,11 +1,4 @@
-import { usePages } from "../usePages";
-import { useNotebooks } from "../useNotebooks";
 import { effectiveSingleTabMode } from "@/lib/tabMode";
-import { isElectronRuntime } from "@/lib/electron/runtime";
-import {
-  isUnsavedLocalPage,
-  localPageHasPersistableContent,
-} from "@/lib/unsavedLocalPage";
 import type {
   TabsStoreContext,
   TabsActionHelpers,
@@ -71,36 +64,7 @@ export function createSpecialTabActions({
       // 欢迎 tab 不关联真实页面，不调用 syncNotebookForPage / scheduleSetActivePage
     },
     openNewTab: () => {
-      if (!isElectronRuntime()) {
-        get().openWelcomeTab();
-        return;
-      }
-      const notebooksStore = useNotebooks.getState();
-      const workspaceId = notebooksStore.activeNotebookId;
-      const notebook = workspaceId
-        ? notebooksStore.notebooks[workspaceId]
-        : undefined;
-      if (!workspaceId || notebook?.source !== "local-folder") {
-        get().openWelcomeTab();
-        return;
-      }
-      const pages = usePages.getState().pages;
-      const existingEmpty = Object.values(pages).find(
-        (page) =>
-          page.workspaceId === workspaceId &&
-          isUnsavedLocalPage(page) &&
-          !localPageHasPersistableContent(page.content),
-      );
-      if (existingEmpty) {
-        get().openTab(existingEmpty.id);
-        return;
-      }
-      const pageId = usePages.getState().createUnsavedLocalPage(workspaceId);
-      if (!pageId) {
-        get().openWelcomeTab();
-        return;
-      }
-      get().openTab(pageId);
+      get().openWelcomeTab();
     },
     findNotebookAiTab: (notebookId: string) =>
       findNotebookAiTabInList(get().openTabs, notebookId),

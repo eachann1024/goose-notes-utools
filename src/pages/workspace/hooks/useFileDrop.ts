@@ -138,13 +138,6 @@ export function useFileDrop() {
       : null;
     const isLocalFolder = currentNotebook?.source === "local-folder";
 
-    if (__HOST_TARGET__ === "electron" && !isLocalFolder) {
-      toast.error("请先打开文件夹", {
-        description: "Electron 桌面端仅支持本地文件夹仓库。",
-      });
-      return;
-    }
-
     if (isLocalFolder && currentNotebookId) {
       const chooseTarget = e.altKey || files.length > 3;
       if (chooseTarget) {

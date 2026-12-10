@@ -1,7 +1,3 @@
-import {
-  FALLBACK_WINDOW_ID,
-  tabsPersistKey,
-} from "@/lib/electron/windowContext";
 import type {
   TabsPersistenceState,
   TabsPersistenceHelpers,
@@ -10,6 +6,7 @@ import type {
 } from "./types";
 
 const LEGACY_TABS_PERSIST_KEY = "goose-note:open-tabs:v1";
+const TABS_PERSIST_KEY = "goose-note:open-tabs:v1:main";
 
 export function createTabsPersistence(
   persistenceState: TabsPersistenceState,
@@ -48,19 +45,12 @@ export function createTabsPersistence(
   };
 
   const loadPersistedTabs = (): PersistedTabs | null => {
-    if (!persistenceState.persistReady) return null;
-    const keyed = readPersistedTabsRaw(
-      tabsPersistKey(persistenceState.tabsWindowId),
-    );
+    const keyed = readPersistedTabsRaw(TABS_PERSIST_KEY);
     if (keyed) return keyed;
-    if (persistenceState.tabsWindowId !== FALLBACK_WINDOW_ID) return null;
     const legacy = readPersistedTabsRaw(LEGACY_TABS_PERSIST_KEY);
     if (!legacy || typeof window === "undefined") return legacy;
     try {
-      window.localStorage.setItem(
-        tabsPersistKey(FALLBACK_WINDOW_ID),
-        JSON.stringify(legacy),
-      );
+      window.localStorage.setItem(TABS_PERSIST_KEY, JSON.stringify(legacy));
       window.localStorage.removeItem(LEGACY_TABS_PERSIST_KEY);
     } catch {
       // 忽略存储异常（隐私模式 / 配额）
@@ -70,7 +60,6 @@ export function createTabsPersistence(
 
   const persistTabs = (state: TabsState) => {
     if (typeof window === "undefined") return;
-    if (!persistenceState.persistReady) return;
     persistenceState.pendingPersistState = state;
     if (persistenceState.persistScheduled) return;
     persistenceState.persistScheduled = true;
@@ -93,14 +82,11 @@ export function createTabsPersistence(
             : (persistableTabs[persistableTabs.length - 1]?.id ?? null),
           recentlyClosedPageIds: latestState.recentlyClosedPageIds.slice(0, 10),
         };
-        window.localStorage.setItem(
-          tabsPersistKey(persistenceState.tabsWindowId),
-          JSON.stringify(payload),
-        );
+        window.localStorage.setItem(TABS_PERSIST_KEY, JSON.stringify(payload));
       } catch {
         // 忽略存储异常（隐私模式 / 配额）
       }
     });
   };
-  return { readPersistedTabsRaw, loadPersistedTabs, persistTabs };
+  return { loadPersistedTabs, persistTabs };
 }

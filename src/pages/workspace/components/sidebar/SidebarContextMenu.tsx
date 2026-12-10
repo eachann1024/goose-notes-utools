@@ -15,7 +15,6 @@ import { formatLocalFolderOpenAppName } from "@/lib/local-folder-open-apps";
 import { toast } from "@/components/ui/sonner";
 import { closeNotebookAiIfFullscreen } from "@/pages/workspace/components/notebook-ai/useNotebookAiPanel";
 import { openPageFromSidebar } from "@/lib/sidebarPageNavigation";
-import { isElectronHost } from "@/lib/local-vault";
 import { useLocalFolderTargetPicker } from "@/stores/useLocalFolderTargetPicker";
 
 const _platform = navigator.platform || navigator.userAgent;
@@ -197,9 +196,7 @@ export function SidebarContextMenu({
               !isTrashed &&
               !!page.localFilePath &&
               (!!onCreateLocalFile || !!onCreateLocalFolder);
-            const showOpenTab =
-              !singleTabMode &&
-              !(isElectronHost && isLocalFolder && page.isFolder);
+            const showOpenTab = !singleTabMode;
             const showLocalOpen =
               isLocalFolder && !isTrashed && !!page.localFilePath;
             const showOpen = showOpenTab || showLocalOpen;

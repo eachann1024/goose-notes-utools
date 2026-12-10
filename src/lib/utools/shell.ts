@@ -69,14 +69,6 @@ export const shell = {
     const utools = getUToolsApi();
     if (utools && typeof utools.copyImage === "function") {
       utools.copyImage(dataUrl);
-      return;
-    }
-    const api =
-      typeof window !== "undefined"
-        ? (window as Window).gooseDesktop ?? null
-        : null;
-    if (api?.writeImage) {
-      void api.writeImage(dataUrl).catch(() => {});
     }
   },
 
@@ -88,22 +80,12 @@ export const shell = {
 
   openUrl: (url: string, useInternalBrowser = true): void => {
     const utools = getUToolsApi();
-    if (utools) {
-      if (useInternalBrowser && typeof utools?.ubrowser?.goto === "function") {
-        utools.ubrowser.goto(url).run();
-        return;
-      }
-      utools.shellOpenExternal?.(url);
+    if (!utools) return;
+    if (useInternalBrowser && typeof utools?.ubrowser?.goto === "function") {
+      utools.ubrowser.goto(url).run();
       return;
     }
-    // Electron 桌面端没有 utools API，改用 gooseDesktop.openUrl。
-    const desktop =
-      typeof window !== "undefined"
-        ? (window as Window & { gooseDesktop?: { openUrl?: (u: string) => Promise<void> } }).gooseDesktop
-        : null;
-    if (desktop?.openUrl) {
-      void desktop.openUrl(url).catch(() => {});
-    }
+    utools.shellOpenExternal?.(url);
   },
 
   openPath: async (targetPath: string): Promise<boolean> => {
@@ -117,19 +99,6 @@ export const shell = {
         return false;
       }
     }
-    // Electron 桌面端没有 utools API，改用 gooseDesktop.openPath。
-    const desktop =
-      typeof window !== "undefined"
-        ? (window as Window & { gooseDesktop?: { openPath?: (p: string) => Promise<void> } }).gooseDesktop
-        : null;
-    if (desktop?.openPath) {
-      try {
-        await desktop.openPath(targetPath);
-        return true;
-      } catch {
-        return false;
-      }
-    }
     return false;
   },
 
@@ -138,19 +107,6 @@ export const shell = {
     if (utools && typeof utools.shellShowItemInFolder === "function") {
       try {
         await Promise.resolve(utools.shellShowItemInFolder(targetPath));
-        return true;
-      } catch {
-        return false;
-      }
-    }
-    // Electron 桌面端没有 utools API，改用 gooseDesktop.showItemInFolder。
-    const desktop =
-      typeof window !== "undefined"
-        ? (window as Window & { gooseDesktop?: { showItemInFolder?: (p: string) => Promise<void> } }).gooseDesktop
-        : null;
-    if (desktop?.showItemInFolder) {
-      try {
-        await desktop.showItemInFolder(targetPath);
         return true;
       } catch {
         return false;
@@ -294,22 +250,6 @@ export const shell = {
         if (typeof dir === "string" && dir.trim()) return dir;
       } catch {
         /* ignore */
-      }
-    }
-    const desktop =
-      typeof window !== "undefined"
-        ? (
-            window as Window & {
-              gooseDesktop?: { getDownloadsPath?: () => Promise<string> };
-            }
-          ).gooseDesktop
-        : null;
-    if (desktop?.getDownloadsPath) {
-      try {
-        const dir = await desktop.getDownloadsPath();
-        return typeof dir === "string" && dir.trim() ? dir : null;
-      } catch {
-        return null;
       }
     }
     return null;

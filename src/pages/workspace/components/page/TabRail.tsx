@@ -15,8 +15,6 @@ import {
   useSensors,
   closestCenter,
   type DragEndEvent,
-  type DragMoveEvent,
-  type DragStartEvent,
 } from "@dnd-kit/core";
 import {
   SortableContext,
@@ -28,32 +26,18 @@ import { AiGradientIcon } from "@/components/ui/ai-gradient-icon";
 import { useAiStatus } from "@/stores/useAiStatus";
 import { useSidebarView } from "@/stores/useSidebarView";
 import { getPageTitle } from "@/components/editor/utils/page-title";
-import { isElectronRuntime } from "@/lib/electron/runtime";
-import {
-  cancelTabDragPreview,
-  createDesktopWindow,
-  finishTabDrag,
-  previewTabDrag,
-  tabToSnapshot,
-} from "@/lib/electron/windowContext";
-import {
-  canDragTabBetweenWindows,
-  tabDragEnabled,
-} from "@/lib/electron/tabTearOff";
 import { cn, formatShortcut } from "@/lib/utils";
 import { SingleTabTitle } from "./SingleTabTitle";
 import {
   tabRailItemClassName,
   tabRailListClassName,
 } from "./tabRailLayout";
-import { useTabDocking } from "./useTabDocking";
 import {
   listVisibleWorkspaceTabs,
   shouldEditTitleInTabPill,
 } from "./visibleTabs";
 import { useEditorSplitSelector } from "@/stores/useEditorSplit";
 import { focusedPageIdOf } from "@/lib/editor-split/tree";
-import { detachTabFromThisWindow } from "@/lib/electron/detachTab";
 
 function sameFocusedPageMap(
   a: Record<string, string>,
@@ -72,43 +56,10 @@ function tabRailPageId(
   return focusedByTabId[tab.id] ?? tab.pageId;
 }
 
-function readDragPointer(event: Event | undefined): {
-  screenX: number;
-  screenY: number;
-  clientX: number;
-  clientY: number;
-} | null {
-  if (!event || typeof event !== "object") return null;
-  const rec = event as Partial<PointerEvent>;
-  if (
-    typeof rec.screenX !== "number" ||
-    typeof rec.screenY !== "number" ||
-    typeof rec.clientX !== "number" ||
-    typeof rec.clientY !== "number"
-  ) {
-    return null;
-  }
-  return {
-    screenX: rec.screenX,
-    screenY: rec.screenY,
-    clientX: rec.clientX,
-    clientY: rec.clientY,
-  };
-}
-
-function dragDelta(event: DragStartEvent | DragMoveEvent): {
-  x: number;
-  y: number;
-} {
-  if (!("delta" in event)) return { x: 0, y: 0 };
-  return event.delta;
-}
-
 interface SortableTabItemProps {
   tab: TabItem;
   tabPage?: Page;
   tabCount: number;
-  variant: TabRailVariant;
   isActive: boolean;
   isDirty: boolean;
   hasLeftTabs: boolean;
@@ -125,14 +76,12 @@ interface SortableTabItemProps {
   onTogglePin: () => void;
   onPromotePreview: () => void;
   onLocateInTree?: () => void;
-  onOpenInNewWindow?: () => void;
 }
 
 function SortableTabItem({
   tab,
   tabPage,
   tabCount,
-  variant,
   isActive,
   isDirty,
   hasLeftTabs,
@@ -149,7 +98,6 @@ function SortableTabItem({
   onTogglePin,
   onPromotePreview,
   onLocateInTree,
-  onOpenInNewWindow,
 }: SortableTabItemProps) {
   const {
     attributes,
@@ -169,7 +117,6 @@ function SortableTabItem({
       : tabPage
         ? getPageTitle(tabPage)
         : "";
-  const electronNoDrag = variant === "electron-titlebar";
 
   return (
     <ContextMenu>
@@ -187,7 +134,6 @@ function SortableTabItem({
           data-tab-page-id={tab.pageId}
           data-tab-preview={tab.preview || undefined}
           data-tab-pinned={tab.pinned || undefined}
-          data-electron-no-drag={electronNoDrag ? "" : undefined}
           onClick={onActivate}
           onDoubleClick={(event) => {
             if (!tab.preview) return;
@@ -234,7 +180,6 @@ function SortableTabItem({
               key={`${tabPage.id}:${tabPage.localFilePath ?? ""}:${getPageTitle(tabPage)}`}
               page={tabPage}
               surface="tab-pill"
-              idleWindowDrag={variant === "electron-titlebar"}
             />
           ) : (
             <span
@@ -294,11 +239,6 @@ function SortableTabItem({
             <ContextMenuSeparator />
           </>
         )}
-        {onOpenInNewWindow ? (
-          <ContextMenuItem onSelect={onOpenInNewWindow}>
-            在新窗口打开
-          </ContextMenuItem>
-        ) : null}
         <ContextMenuItem onSelect={onTogglePin}>
           {tab.pinned ? "取消固定" : "固定标签"}
         </ContextMenuItem>
@@ -325,10 +265,7 @@ function SortableTabItem({
   );
 }
 
-export type TabRailVariant = "page-header" | "electron-titlebar";
-
 interface TabRailProps {
-  variant: TabRailVariant;
   page?: Page;
   onOpenSearch: () => void;
   onBeforeActivateTab?: () => void;
@@ -342,7 +279,6 @@ const actionButtonClass =
   "inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-muted-foreground/75 transition-colors duration-150 hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)] aria-pressed:bg-[var(--goose-interactive-selected)] aria-pressed:text-[var(--goose-interactive-selected-fg)] aria-pressed:hover:bg-[var(--goose-interactive-selected)] aria-pressed:hover:text-[var(--goose-interactive-selected-fg)]";
 
 export function TabRail({
-  variant,
   page,
   onOpenSearch,
   onBeforeActivateTab,
@@ -392,80 +328,11 @@ export function TabRail({
   }, sameFocusedPageMap);
   const [isOverflowing, setIsOverflowing] = useState(false);
   const tabsScrollerRef = useRef<HTMLDivElement>(null);
-  const lastCursorRef = useRef<{
-    x: number;
-    y: number;
-    clientX: number;
-    clientY: number;
-  } | null>(null);
-  const grabOffsetXRef = useRef(80);
-  const previewFrameRef = useRef(0);
-  const canDockTabs = canDragTabBetweenWindows({
-    isElectron: isElectronRuntime(),
-    variant,
-  });
-  const dragEnabled = tabDragEnabled({
-    isElectron: isElectronRuntime(),
-    variant,
-    tabCount: visibleTabs.length,
-  });
-  const { insertLeft } = useTabDocking({
-    enabled: canDockTabs,
-    scrollerRef: tabsScrollerRef,
-  });
+  const dragEnabled = visibleTabs.length >= 2;
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
   );
-  const updateDragCursor = (event: DragStartEvent | DragMoveEvent) => {
-    const pointer = readDragPointer(event.activatorEvent);
-    if (!pointer) return;
-    const delta = dragDelta(event);
-    lastCursorRef.current = {
-      x: pointer.screenX + delta.x,
-      y: pointer.screenY + delta.y,
-      clientX: pointer.clientX + delta.x,
-      clientY: pointer.clientY + delta.y,
-    };
-  };
-  const pointerInsideSourceWindow = (cursor: {
-    clientX: number;
-    clientY: number;
-  }) =>
-    cursor.clientX >= -8 &&
-    cursor.clientY >= -8 &&
-    cursor.clientX <= window.innerWidth + 8 &&
-    cursor.clientY <= window.innerHeight + 8;
-  const handleTabDragStart = (event: DragStartEvent) => {
-    updateDragCursor(event);
-    const pointer = readDragPointer(event.activatorEvent);
-    const el = document.querySelector<HTMLElement>(
-      `[data-tab-id="${String(event.active.id)}"]`,
-    );
-    if (el && pointer) {
-      grabOffsetXRef.current = pointer.clientX - el.getBoundingClientRect().left;
-    }
-  };
-  const handleTabDragMove = (event: DragMoveEvent) => {
-    updateDragCursor(event);
-    const cursor = lastCursorRef.current;
-    if (!canDockTabs || !cursor || pointerInsideSourceWindow(cursor)) return;
-    if (previewFrameRef.current) return;
-    previewFrameRef.current = window.requestAnimationFrame(() => {
-      previewFrameRef.current = 0;
-      const latest = lastCursorRef.current;
-      if (!latest || pointerInsideSourceWindow(latest)) return;
-      previewTabDrag(latest);
-    });
-  };
-  const handleTabDragCancel = () => {
-    lastCursorRef.current = null;
-    if (previewFrameRef.current) {
-      window.cancelAnimationFrame(previewFrameRef.current);
-      previewFrameRef.current = 0;
-    }
-    if (canDockTabs) cancelTabDragPreview();
-  };
-  const reorderFromEvent = (event: DragEndEvent) => {
+  const handleTabDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
     const from = openTabs.findIndex((tab) => tab.id === active.id);
@@ -473,47 +340,12 @@ export function TabRail({
     if (from === -1 || to === -1) return;
     reorderTabs(from, to);
   };
-  const handleTabDragEnd = (event: DragEndEvent) => {
-    const cursor = lastCursorRef.current;
-    lastCursorRef.current = null;
-    if (previewFrameRef.current) {
-      window.cancelAnimationFrame(previewFrameRef.current);
-      previewFrameRef.current = 0;
-    }
-    const tab = openTabs.find((item) => item.id === event.active.id);
-    const stayInside =
-      !canDockTabs ||
-      !tab ||
-      !cursor ||
-      pointerInsideSourceWindow(cursor);
-    if (stayInside) {
-      if (canDockTabs) cancelTabDragPreview();
-      reorderFromEvent(event);
-      return;
-    }
-    void (async () => {
-      const result = await finishTabDrag({
-        tab: tabToSnapshot(tab),
-        cursor,
-        sourceTabCount: visibleTabs.length,
-        grabOffsetX: grabOffsetXRef.current,
-      });
-      if (result.action === "none" || (result.action === "tearOff" && !result.windowId)) {
-        reorderFromEvent(event);
-        return;
-      }
-      detachTabFromThisWindow(tab.id, result.windowId);
-    })();
-  };
   const closeTabShortcutLabel = closeTabShortcut
     ? formatShortcut(closeTabShortcut)
-    : isElectronRuntime()
-      ? formatShortcut("Mod+W")
-      : "";
+    : "";
   const toggleAiPanelShortcutLabel = appShortcuts.toggleAIPanel
     ? formatShortcut(appShortcuts.toggleAIPanel)
     : "";
-  const canOpenInNewWindow = isElectronRuntime();
   const editTitleInPill = shouldEditTitleInTabPill(visibleTabs);
 
   useEffect(() => {
@@ -561,20 +393,6 @@ export function TabRail({
     });
   };
 
-  const openTabInNewWindow = async (tab: TabItem) => {
-    const created = await createDesktopWindow({
-      mode: "currentTab",
-      tab: {
-        id: tab.id,
-        pageId: tab.pageId,
-        type: tab.type,
-        pinned: tab.pinned,
-        workspaceId: tab.workspaceId,
-      },
-    });
-    if (created?.windowId) detachTabFromThisWindow(tab.id, created.windowId);
-  };
-
   const tabItems = (
     <>
       {visibleTabs.map((tab) => {
@@ -589,7 +407,6 @@ export function TabRail({
             tab={{ ...tab, pageId: displayPageId }}
             tabPage={tabPage}
             tabCount={visibleTabs.length}
-            variant={variant}
             isActive={
               activeTabId === tab.id &&
               !(aiPanelOpen && isFullscreenAiLayout(aiLayoutMode))
@@ -624,9 +441,6 @@ export function TabRail({
             onTogglePin={() => togglePinTab(tab.id)}
             onPromotePreview={() => promotePreviewTab(tab.id)}
             onLocateInTree={() => locateInTree(displayPageId)}
-            onOpenInNewWindow={
-              canOpenInNewWindow ? () => void openTabInNewWindow(tab) : undefined
-            }
           />
         );
       })}
@@ -646,7 +460,6 @@ export function TabRail({
         onWheel={handleTabsWheel}
         onKeyDown={handleTabListKeyDown}
         onDoubleClick={(e) => {
-          if (variant === "electron-titlebar") return;
           if (e.target === e.currentTarget) {
             onBeforeActivateTab?.();
             useTabs.getState().openNewTab();
@@ -693,9 +506,6 @@ export function TabRail({
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
-        onDragStart={handleTabDragStart}
-        onDragMove={handleTabDragMove}
-        onDragCancel={handleTabDragCancel}
         onDragEnd={handleTabDragEnd}
       >
         <SortableContext
@@ -705,13 +515,6 @@ export function TabRail({
           {tabItems}
         </SortableContext>
       </DndContext>
-      {insertLeft != null && (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute top-1 bottom-1 z-20 w-0.5 rounded-full bg-primary motion-reduce:transition-none"
-          style={{ left: insertLeft }}
-        />
-      )}
 
       {openTabs.length === 0 && page && (
         <span className="truncate text-sm text-foreground/80">
@@ -721,12 +524,7 @@ export function TabRail({
     </div>
 
       {!page?.trashedAt && (
-        <div
-          className="flex shrink-0 items-center gap-0.5"
-          data-electron-no-drag={
-            variant === "electron-titlebar" ? "" : undefined
-          }
-        >
+        <div className="flex shrink-0 items-center gap-0.5">
           <TooltipProvider delayDuration={600}>
             <Tooltip>
               <TooltipTrigger asChild>

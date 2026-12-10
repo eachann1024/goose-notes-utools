@@ -84,9 +84,8 @@ const SAVE_TO_NOTES_TIMEOUT_MS = 8_000;
  */
 export function QuickNoteApp() {
   // 不看窗口类型标志：真实 uTools 里 getWindowType() 不一定是 "browser"。
-  // 有 redirect + 写临时文件的能力，且不是 Electron 桌面端，就可以存到主插件。
+  // 有 redirect + 写临时文件的能力，就可以存到主插件。
   const canSaveToNotes =
-    __HOST_TARGET__ !== "electron" &&
     typeof window.utools?.redirect === "function" &&
     typeof window.__gooseQuickNoteWriteSaveFile === "function";
   const editorRef = useRef<EditorRef>(null);

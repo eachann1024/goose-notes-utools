@@ -2,7 +2,6 @@ import { toast } from "@/components/ui/sonner";
 import { isPathInsideNotebookRoot, pageDirectory } from "@/lib/currentLocalPagePath";
 import { activateNotebook } from "@/lib/notebookNavigation";
 import { closeNotebookAiIfFullscreen } from "@/pages/workspace/components/notebook-ai/useNotebookAiPanel";
-import { getGooseDesktop } from "@/lib/electron/runtime";
 import type { Notebook } from "@/stores/useNotebooks";
 import { useNotebooks } from "@/stores/useNotebooks";
 import { usePages } from "@/stores/usePages";
@@ -115,46 +114,4 @@ export async function openAssociatedMarkdownFile(
 
   await openPageInNotebook(notebook.id, pageId);
   return true;
-}
-
-export async function openAssociatedMarkdownFiles(
-  filePaths: string[],
-): Promise<number> {
-  const unique = [...new Set(filePaths.filter((value) => value.trim()))];
-  if (unique.length === 0) return 0;
-
-  let opened = 0;
-  let firstPageId: string | null = null;
-  let firstNotebookId: string | null = null;
-
-  for (const filePath of unique) {
-    const beforeActive = usePages.getState().activePageId;
-    const ok = await openAssociatedMarkdownFile(filePath);
-    if (!ok) continue;
-    opened += 1;
-    const afterActive = usePages.getState().activePageId;
-    if (afterActive && afterActive !== beforeActive && !firstPageId) {
-      firstPageId = afterActive;
-      firstNotebookId = usePages.getState().pages[afterActive]?.workspaceId ?? null;
-    }
-  }
-
-  if (opened > 1 && firstPageId && firstNotebookId) {
-    await openPageInNotebook(firstNotebookId, firstPageId);
-  }
-
-  return opened;
-}
-
-export async function consumePendingAssociatedMarkdownFiles(): Promise<number> {
-  const api = getGooseDesktop();
-  if (!api?.takePendingOpenMarkdownFiles) return 0;
-  try {
-    const files = await api.takePendingOpenMarkdownFiles();
-    if (!Array.isArray(files) || files.length === 0) return 0;
-    return openAssociatedMarkdownFiles(files);
-  } catch (error) {
-    console.error("[open-md] 读取待打开文件失败", error);
-    return 0;
-  }
 }

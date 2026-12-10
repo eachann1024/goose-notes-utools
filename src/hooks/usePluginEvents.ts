@@ -15,7 +15,6 @@ import {
   clearWorkspaceStartupSelection,
   restoreLastNoteIfNeeded,
 } from "@/lib/workspaceStartup";
-import { getGooseDesktop } from "@/lib/electron/runtime";
 
 type UToolsPluginEnterDetail = {
   code?: string;
@@ -75,18 +74,6 @@ export function usePluginEvents() {
       const text = customEvent.detail?.text ?? "";
 
       const pagesStore = usePages.getState();
-      // Electron 仅本地文件夹模式：无活跃仓库时 new_page 入口 no-op（不回落内置本）
-      const activeNotebook = useNotebooks.getState().activeNotebookId
-        ? useNotebooks.getState().notebooks[
-            useNotebooks.getState().activeNotebookId!
-          ]
-        : undefined;
-      if (
-        __HOST_TARGET__ === "electron" &&
-        activeNotebook?.source !== "local-folder"
-      ) {
-        return;
-      }
       const nbId =
         useNotebooks.getState().activeNotebookId ?? DEFAULT_NOTEBOOK;
 
@@ -248,20 +235,6 @@ export function usePluginEvents() {
         handleOpenMarkdown as EventListener,
       );
     };
-  }, []);
-
-  useEffect(() => {
-    if (__HOST_TARGET__ !== "electron") return;
-    const api = getGooseDesktop();
-    if (!api?.onOpenMarkdownFiles) return;
-    return api.onOpenMarkdownFiles((files) => {
-      if (!Array.isArray(files) || files.length === 0) return;
-      void import("@/lib/openAssociatedMarkdown").then(
-        ({ openAssociatedMarkdownFiles }) => {
-          void openAssociatedMarkdownFiles(files);
-        },
-      );
-    });
   }, []);
 
   // 监控本地文件夹的变更和存活状态

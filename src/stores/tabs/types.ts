@@ -78,14 +78,11 @@ export interface TabsActionHelpers {
 }
 
 export interface TabsPersistenceState {
-  tabsWindowId: string;
-  persistReady: boolean;
   persistScheduled: boolean;
   pendingPersistState: TabsState | null;
 }
 
 export interface TabsPersistenceHelpers {
-  readPersistedTabsRaw: (key: string) => PersistedTabs | null;
   loadPersistedTabs: () => PersistedTabs | null;
   persistTabs: (state: TabsState) => void;
 }

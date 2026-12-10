@@ -1,56 +1,13 @@
-import { v4 as uuidv4 } from "uuid";
-import type { Page } from "@/types";
-import { useNotebooks } from "../../../useNotebooks";
-import type { StoreSet, StoreGet } from "../hydrate";
-import { flushEditorContent } from "../flushEditor";
-import { useSettings } from "@/stores/useSettings";
-import { pickRandomPageIcon } from "@/lib/randomPageIcon";
 import { isUnsavedLocalPage } from "@/lib/unsavedLocalPage";
-import { cloneLocalPageContent } from "./content";
-import { isElectronHostTarget, focusNewPage } from "./hostFocus";
+import type { StoreSet, StoreGet } from "../hydrate";
 
 export const createUnsavedLocalPageAction = (
-  set: StoreSet,
-  get: StoreGet,
-  workspaceId: string,
-  parentId?: string,
+  _set: StoreSet,
+  _get: StoreGet,
+  _workspaceId: string,
+  _parentId?: string,
 ): string => {
-  if (isElectronHostTarget()) {
-    const target = useNotebooks.getState().notebooks[workspaceId];
-    if (target?.source !== "local-folder") return "";
-  } else {
-    return "";
-  }
-  flushEditorContent();
-
-  const icon = useSettings.getState().randomIconOnCreate
-    ? pickRandomPageIcon()
-    : undefined;
-  const finalId = uuidv4();
-  const now = Date.now();
-  const newPage: Page = {
-    id: finalId,
-    workspaceId,
-    parentId,
-    content: cloneLocalPageContent(),
-    isFolder: false,
-    isLocked: false,
-    fontSize: "default",
-    fontFamily: "default",
-    localUnsaved: true,
-    createdAt: now,
-    updatedAt: now,
-    order: now,
-    ...(icon ? { icon } : {}),
-  };
-
-  set((state) => ({
-    pages: { ...state.pages, [finalId]: newPage },
-    activePageId: finalId,
-  }));
-  useNotebooks.getState().setLastActivePage(workspaceId, finalId);
-  focusNewPage(finalId);
-  return finalId;
+  return "";
 };
 
 export const discardUnsavedLocalPageAction = (

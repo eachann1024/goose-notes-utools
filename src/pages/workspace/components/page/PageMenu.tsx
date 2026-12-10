@@ -22,10 +22,6 @@ import { deletePageWithUndo } from "@/lib/page-delete-actions";
 import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/sonner";
 import { closeNotebookAiIfFullscreen } from "@/pages/workspace/components/notebook-ai/useNotebookAiPanel";
-import { isElectronRuntime } from "@/lib/electron/runtime";
-import { createDesktopWindow } from "@/lib/electron/windowContext";
-import { detachTabFromThisWindow } from "@/lib/electron/detachTab";
-import { useTabs } from "@/stores/useTabs";
 
 function captureEditorSelectedBlocks(): BlockNoteContent {
   return getEditorSelectedBlocksForExport(getActiveGooseNoteEditor());
@@ -58,10 +54,6 @@ export function PageMenu() {
     activePageId ? Boolean(s.activePageIds[activePageId]) : false,
   );
   const setSourceMode = useLocalSourceView((s) => s.setSourceMode);
-  const activeTab = useTabs((s) =>
-    s.openTabs.find((tab) => tab.id === s.activeTabId),
-  );
-  const canOpenInNewWindow = isElectronRuntime();
 
   const handleToggleSourceMode = (checked: boolean) => {
     if (!activePageId || !page || page.isFolder || !page.localFilePath) return;
@@ -100,12 +92,6 @@ export function PageMenu() {
       }
 
       closeNotebookAiIfFullscreen();
-      if (__HOST_TARGET__ === "electron" && !activeNotebookId) {
-        toast.error("请先打开文件夹", {
-          description: "Electron 桌面端仅支持本地文件夹仓库。",
-        });
-        return;
-      }
 
       if (isLocalFolderNotebook && activeNotebookId) {
         const pageId = await createLocalPageRecord({
@@ -369,32 +355,6 @@ export function PageMenu() {
               </div>
             ) : null}
           </section>
-
-          {canOpenInNewWindow && activeTab ? (
-            <PopoverAction
-              className="group grid min-h-[32px] grid-cols-[18px_minmax(0,1fr)] gap-x-1.5 px-2 text-xs"
-              onSelect={() => {
-                void (async () => {
-                  const created = await createDesktopWindow({
-                    mode: "currentTab",
-                    tab: {
-                      id: activeTab.id,
-                      pageId: activeTab.pageId,
-                      type: activeTab.type,
-                      pinned: activeTab.pinned,
-                      workspaceId: activeTab.workspaceId,
-                    },
-                  });
-                  if (created?.windowId) {
-                    detachTabFromThisWindow(activeTab.id, created.windowId);
-                  }
-                })();
-              }}
-            >
-              <LucideIcons.AppWindow className="h-3.5 w-3.5 text-muted-foreground group-focus:text-[var(--goose-interactive-selected-fg)]" />
-              <span className="min-w-0 truncate">在新窗口打开</span>
-            </PopoverAction>
-          ) : null}
 
           {/* Import */}
           <div>

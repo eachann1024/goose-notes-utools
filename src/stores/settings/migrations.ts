@@ -38,13 +38,6 @@ export function migrateSettingsPersistedState(
       state.appShortcuts = { ...shortcuts, openSearch: "Mod+K" };
     }
   }
-  const desktop = state.desktop;
-  if (desktop && typeof desktop === "object") {
-    const desktopSettings = desktop as Record<string, unknown>;
-    if (desktopSettings.searchHotkey === "CmdOrCtrl+Shift+K") {
-      state.desktop = { ...desktopSettings, searchHotkey: "CmdOrCtrl+K" };
-    }
-  }
 
   return state;
 }

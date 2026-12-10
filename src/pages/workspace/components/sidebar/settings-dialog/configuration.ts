@@ -19,5 +19,3 @@ export const BLOCK_APP = {
 export const FEEDBACK_URL = "https://wj.qq.com/s2/25958121/2d2e/";
 
 export const SETTINGS_APPS_BANNER_ID = "settings:recommended-apps-banner";
-
-export const isElectronHost = __HOST_TARGET__ === "electron";

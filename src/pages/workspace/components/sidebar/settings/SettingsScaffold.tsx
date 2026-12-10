@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Settings as SettingsIcon, X } from "lucide-react";
 import type { SettingsTab, SettingsTabConfig } from "./types";
-import { isElectronRuntime } from "@/lib/electron/runtime";
 
 interface SettingsScaffoldProps {
   activeTab: SettingsTab;
@@ -55,13 +54,7 @@ export function SettingsScaffold({
 
   return (
     <div className="workspace-shell flex h-full flex-col bg-[hsl(var(--goose-shell-bg))] text-foreground">
-      <div
-        className={
-          isElectronRuntime()
-            ? "electron-titlebar flex w-full items-center justify-between gap-8 bg-[hsl(var(--goose-shell-bg))] pl-[calc(var(--electron-traffic-inset,78px)+0.75rem)] pr-6"
-            : "flex h-14 w-full items-center justify-between gap-8 bg-[hsl(var(--goose-shell-bg))] px-6"
-        }
-      >
+      <div className="flex h-14 w-full items-center justify-between gap-8 bg-[hsl(var(--goose-shell-bg))] px-6">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[hsl(var(--goose-selected-bg))]">
             <SettingsIcon className="h-4 w-4 text-foreground/80" />

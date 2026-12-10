@@ -32,17 +32,13 @@
  }
 }
 
-/* 全屏叠层：Electron 在 PageHeader 下方；Electron 主区已不含顶栏 */
+/* 全屏叠层：在 PageHeader 下方 */
 .notebook-ai-fullscreen-host {
  top: 3rem;
 }
 
 body[data-goose-ai-fullscreen] .notebook-ai-fullscreen-host {
  top: 4.5rem;
-}
-
-html.is-electron .notebook-ai-fullscreen-host {
- top: 0;
 }
 
 .notebook-ai-page-header-stack {
@@ -54,11 +50,6 @@ html.is-electron .notebook-ai-fullscreen-host {
 .workspace-divider[data-ai-conversation-header] {
  height: auto;
  min-height: 3rem;
-}
-
-/* Electron AI 会话沿用笔记标签的一行顶栏和系统拖动区域。 */
-html.is-electron .electron-titlebar[data-ai-conversation-header] {
- height: var(--electron-titlebar-height, 2.75rem);
 }
 
 /*

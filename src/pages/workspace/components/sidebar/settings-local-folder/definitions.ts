@@ -1,5 +1,3 @@
-export const isElectronHost = __HOST_TARGET__ === "electron";
-
 export interface SettingsLocalFolderProps {
   localFolderFileManager: string;
   setLocalFolderFileManager: (value: string) => void;

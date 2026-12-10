@@ -4,7 +4,6 @@ import {
   splitRight,
   toggleZoom,
 } from "@/lib/editor-split/commands";
-import { isElectronRuntime } from "@/lib/electron/runtime";
 
 export type SplitPaletteAction = {
   id: "split-right" | "split-down" | "split-zoom" | "split-close";
@@ -15,8 +14,7 @@ export type SplitPaletteAction = {
 };
 
 /**
- * 命令面板分屏动作。空查询不出现，避免盖住「输入关键词开始搜索」空态。
- * 均分：useEditorSplit 没有 equalize API（仅分隔条双击均分当前组），不暴露。
+ * 命令面板分屏动作。uTools 插件不提供分屏，返回空列表。
  */
 export const SPLIT_PALETTE_ACTIONS: SplitPaletteAction[] = [
   {
@@ -56,15 +54,9 @@ export const SPLIT_PALETTE_ACTIONS: SplitPaletteAction[] = [
 ];
 
 export function matchingSplitPaletteActions(
-  query: string,
+  _query: string,
 ): SplitPaletteAction[] {
-  if (!isElectronRuntime()) return [];
-  const q = query.trim().toLowerCase();
-  if (!q) return [];
-  return SPLIT_PALETTE_ACTIONS.filter((action) => {
-    const hay = `${action.label} ${action.keywords}`.toLowerCase();
-    return hay.includes(q);
-  });
+  return [];
 }
 
 export function splitPaletteItemValue(action: SplitPaletteAction): string {

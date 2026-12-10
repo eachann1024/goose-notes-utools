@@ -18,8 +18,6 @@ import { Sidebar } from "./components/sidebar/Sidebar";
 import { PageEmptyState } from "./components/page/PageEmptyState";
 import { FolderHomePage } from "./components/page/FolderHomePage";
 import { PageHeader } from "./components/page/PageHeader";
-import { DesktopTitleBar } from "./components/page/DesktopTitleBar";
-import { useDesktopWindowTitleSync } from "@/hooks/useDesktopWindowTitle";
 import { CommandPalette } from "./components/command/CommandPalette";
 import { LocalFolderTargetPicker } from "./components/sidebar/LocalFolderTargetPicker";
 import { AIFeatureNotice } from "./components/AIFeatureNotice";
@@ -56,12 +54,7 @@ import {
 } from "./components/notebook-ai/useNotebookAiPanel";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { subscribePageTitleFocus } from "@/lib/page-title-focus";
-import { isElectronRuntime } from "@/lib/electron/runtime";
 import { effectiveSingleTabMode } from "@/lib/tabMode";
-
-// Electron 桌面端 chrome：全宽 overlay 顶栏挂在 .workspace-shell 顶部（覆盖侧栏+主区），
-// 主区内不再重复渲染 PageHeader/HistoryToolbar。uTools 构建保持现状，一行不挪。
-const isElectronChrome = isElectronRuntime();
 
 // AI 面板与会话运行时（AI SDK、Streamdown、ECharts、导出序列化）不进首屏 bundle。
 const NotebookAiPanel = lazy(() =>
@@ -179,18 +172,8 @@ export function WorkspaceLayout({
   const inHistoryMode =
     !!historyActivePageId && historyActivePageId === activePageId;
 
-  const activeNotebook = activeNotebookId
-    ? notebooks[activeNotebookId]
-    : undefined;
-  const isLocalFolderRepo = activeNotebook?.source === "local-folder";
-  const showElectronLocalImportHint =
-    __HOST_TARGET__ === "electron" &&
-    isLocalFolderRepo &&
-    dragIntent === "text-file";
   const page = activePageId ? getPage(activePageId) : undefined;
   const pageNotebook = page ? notebooks[page.workspaceId] : undefined;
-  // Electron：订阅 activePage 标题，防抖同步系统窗口 title（uTools 构建内部 no-op）。
-  useDesktopWindowTitleSync();
   // 以页面本身是否带本地路径为准（比 notebook.source 更贴合「正文无 H1 标题块」）
   const isLocalFolderPage =
     Boolean(page?.localFilePath) || pageNotebook?.source === "local-folder";
@@ -354,37 +337,11 @@ export function WorkspaceLayout({
     <HistoryViewProvider>
       <div
         className="workspace-shell window-shell-safe-top flex overflow-hidden bg-background text-foreground"
-        data-electron-chrome={isElectronChrome || undefined}
         onDragEnter={onDragEnter}
         onDragOver={onDragOver}
         onDragLeave={onDragLeave}
         onDrop={onDrop}
       >
-        {isElectronChrome && (
-          <DesktopTitleBar
-            page={page}
-            isWelcomeTab={isWelcomeTab}
-            inHistoryMode={inHistoryMode}
-            onOpenSearch={() => {
-              if (showFullscreenAi) closeAiPanel();
-              openNewTab();
-            }}
-            onBeforeActivateTab={showFullscreenAi ? closeAiPanel : undefined}
-            onRestore={
-              activePageId
-                ? () => restorePageWithToast(activePageId)
-                : undefined
-            }
-            onDelete={
-              activePageId
-                ? () => void permanentlyDeletePageWithCleanup(activePageId)
-                : undefined
-            }
-            aiPanelOpen={aiAvailableForNotebook && aiPanelOpen}
-            aiLayoutMode={aiLayoutMode}
-            onToggleAiPanel={aiAvailableForNotebook ? toggleAiPanel : undefined}
-          />
-        )}
         {isDragging && (
           <div className="fixed inset-0 z-[25000] flex items-center justify-center bg-[hsl(var(--goose-editor-bg)/0.96)] animate-in fade-in duration-150">
             <div className="flex min-h-[188px] min-w-[312px] flex-col items-center justify-center rounded-[14px] border border-border/70 bg-[hsl(var(--goose-shell-bg)/0.98)] px-10 py-8 text-center shadow-[0_18px_42px_rgba(15,23,42,0.12),0_1px_3px_rgba(15,23,42,0.06)] dark:border-white/10 dark:shadow-[0_18px_42px_rgba(0,0,0,0.32)]">
@@ -399,9 +356,7 @@ export function WorkspaceLayout({
                 {dragIntent === "folder"
                   ? "松手打开文件夹"
                   : dragIntent === "text-file"
-                    ? showElectronLocalImportHint
-                      ? "松开以导入到当前文件夹 · 按住 ⌥ 选择位置"
-                      : "松手导入文本文件"
+                    ? "松手导入文本文件"
                     : "松手后检查文件"}
               </p>
               <p className="mt-2 text-sm text-muted-foreground">
@@ -573,19 +528,17 @@ function NotebookEditorSplitColumn({
         className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-[12px] bg-[hsl(var(--goose-editor-bg))]"
         data-editor-split-column=""
       >
-        {!isElectronChrome && (
-          <PageHeader
-            page={page}
-            onOpenSearch={handleOpenSearch}
-            onBeforeActivateTab={handleBeforeActivateTab}
-            onRestore={() => restorePageWithToast(activePageId)}
-            onDelete={() => void permanentlyDeletePageWithCleanup(activePageId)}
-            aiPanelOpen={aiAvailableForNotebook && aiPanelOpen}
-            aiLayoutMode={aiLayoutMode}
-            onToggleAiPanel={aiAvailableForNotebook ? toggleAiPanel : undefined}
-            hideDocumentTitle={isSplit}
-          />
-        )}
+        <PageHeader
+          page={page}
+          onOpenSearch={handleOpenSearch}
+          onBeforeActivateTab={handleBeforeActivateTab}
+          onRestore={() => restorePageWithToast(activePageId)}
+          onDelete={() => void permanentlyDeletePageWithCleanup(activePageId)}
+          aiPanelOpen={aiAvailableForNotebook && aiPanelOpen}
+          aiLayoutMode={aiLayoutMode}
+          onToggleAiPanel={aiAvailableForNotebook ? toggleAiPanel : undefined}
+          hideDocumentTitle={isSplit}
+        />
         <div className="min-h-0 flex-1">
           <EditorSplitSurface
             tabId={activeTabId}
@@ -673,8 +626,6 @@ function NotebookAiWorkspaceBody({
       }
     : openNewTabHandler;
   const handleBeforeActivateTab = showFullscreenAi ? closeAiPanel : undefined;
-  const hideFolderHome =
-    isElectronChrome && Boolean(page?.isFolder) && isLocalFolderPage;
 
   return (
     <>
@@ -685,17 +636,15 @@ function NotebookAiWorkspaceBody({
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         {isWelcomeTab ? (
           <>
-            {!isElectronChrome && (
-              <PageHeader
-                onOpenSearch={handleOpenSearch}
-                onBeforeActivateTab={handleBeforeActivateTab}
-                aiPanelOpen={aiAvailableForNotebook && aiPanelOpen}
-                aiLayoutMode={aiLayoutMode}
-                onToggleAiPanel={
-                  aiAvailableForNotebook ? toggleAiPanel : undefined
-                }
-              />
-            )}
+            <PageHeader
+              onOpenSearch={handleOpenSearch}
+              onBeforeActivateTab={handleBeforeActivateTab}
+              aiPanelOpen={aiAvailableForNotebook && aiPanelOpen}
+              aiLayoutMode={aiLayoutMode}
+              onToggleAiPanel={
+                aiAvailableForNotebook ? toggleAiPanel : undefined
+              }
+            />
             <div className="relative ml-0 mt-0 flex min-h-0 flex-1 flex-row gap-2 overflow-hidden !bg-[hsl(var(--goose-shell-bg))]">
               <div
                 className={cn(
@@ -723,7 +672,7 @@ function NotebookAiWorkspaceBody({
           </>
         ) : activePageId && page && inHistoryMode ? (
           <>
-            {!isElectronChrome && <HistoryToolbar />}
+            <HistoryToolbar />
             <div className="workspace-editor-surface relative ml-0 mt-0 flex-1 min-h-0 overflow-hidden">
               <div
                 className={cn(
@@ -736,28 +685,26 @@ function NotebookAiWorkspaceBody({
               </div>
             </div>
           </>
-        ) : activePageId && page && !hideFolderHome ? (
+        ) : activePageId && page ? (
           page.isFolder && isLocalFolderPage ? (
             /* uTools 本地文件夹目录页：主区渲染 FolderHomePage，不挂编辑器 */
             <>
               <div className="workspace-editor-surface relative ml-0 mt-0 flex min-h-0 flex-1 flex-row gap-2 overflow-hidden !bg-[hsl(var(--goose-shell-bg))]">
                 <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[12px] bg-[hsl(var(--goose-editor-bg))]">
-                  {!isElectronChrome && (
-                    <PageHeader
-                      page={page}
-                      onOpenSearch={handleOpenSearch}
-                      onBeforeActivateTab={handleBeforeActivateTab}
-                      onRestore={() => restorePageWithToast(activePageId)}
-                      onDelete={() =>
-                        void permanentlyDeletePageWithCleanup(activePageId)
-                      }
-                      aiPanelOpen={aiAvailableForNotebook && aiPanelOpen}
-                      aiLayoutMode={aiLayoutMode}
-                      onToggleAiPanel={
-                        aiAvailableForNotebook ? toggleAiPanel : undefined
-                      }
-                    />
-                  )}
+                  <PageHeader
+                    page={page}
+                    onOpenSearch={handleOpenSearch}
+                    onBeforeActivateTab={handleBeforeActivateTab}
+                    onRestore={() => restorePageWithToast(activePageId)}
+                    onDelete={() =>
+                      void permanentlyDeletePageWithCleanup(activePageId)
+                    }
+                    aiPanelOpen={aiAvailableForNotebook && aiPanelOpen}
+                    aiLayoutMode={aiLayoutMode}
+                    onToggleAiPanel={
+                      aiAvailableForNotebook ? toggleAiPanel : undefined
+                    }
+                  />
                   <FolderHomePage page={page} />
                 </div>
                 {showSideAiPanel && aiNotebookId ? (

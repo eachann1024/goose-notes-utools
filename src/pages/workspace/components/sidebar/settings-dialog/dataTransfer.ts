@@ -4,7 +4,6 @@ import { useTabs } from "@/stores/useTabs";
 import { closeNotebookAiIfFullscreen } from "@/pages/workspace/components/notebook-ai/useNotebookAiPanel";
 import { toast } from "@/components/ui/sonner";
 import type { ExportOptions } from "@/lib/export";
-import { isElectronHost } from "./configuration";
 
 const recordPreOverwriteHistory = async (id: string | undefined) => {
   if (!id) return;
@@ -72,10 +71,6 @@ export function createSettingsDataTransferActions({
   };
 
   const handleImport = async () => {
-    if (isElectronHost) {
-      toast.info("桌面端仅管理本地文件夹，不支持导入内置记事本 ZIP");
-      return;
-    }
     const input = document.createElement("input");
     input.type = "file";
     input.accept = ".zip,.mdzip";

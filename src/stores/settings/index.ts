@@ -9,7 +9,6 @@ import type {
   CodeStyle,
   AISettings,
   UToolsSettings,
-  DesktopSettings,
 } from "./types";
 import {
   normalizeCodeStyle,
@@ -20,7 +19,6 @@ import {
   normalizeSidebarFontSize,
   normalizeAutoCloseInactiveTabsHours,
   normalizeAISettings,
-  mergeDesktopSettings,
   mergeSearchProvidersWithDefaults,
   normalizeCustomActions,
   UTOOLS_WINDOW_HEIGHT_MIN,
@@ -85,23 +83,12 @@ function applyTheme(theme: Theme) {
     root.classList.remove("dark");
   }
 
-  void applyNativeWindowTheme(theme);
-
   // Re-apply code style when theme changes (because light/dark mode changed)
   const state = useSettings.getState();
   if (state) {
     applyCodeStyle(state.codeStyle);
     // 明暗切换后重刷 accent 运行时 token（含行内代码色）。
     applyAccentColor(state.accentColor);
-  }
-}
-
-async function applyNativeWindowTheme(theme: Theme) {
-  if (typeof window === "undefined") return;
-  try {
-    await window.gooseDesktop?.setNativeTheme?.(theme);
-  } catch {
-    // ignore
   }
 }
 
@@ -392,15 +379,6 @@ export const useSettings = createSelectorStore<SettingsState>()(
             useSettings.setState({ appShortcuts: mergedAppShortcuts });
           }
 
-          const storedDesktop = state.desktop as
-            | Partial<DesktopSettings>
-            | undefined;
-          const mergedDesktop: DesktopSettings =
-            mergeDesktopSettings(storedDesktop);
-          if (JSON.stringify(state.desktop) !== JSON.stringify(mergedDesktop)) {
-            useSettings.setState({ desktop: mergedDesktop });
-          }
-
           const mergedWatermark = normalizeWatermarkConfig(
             state.imageExportWatermark,
           );
@@ -578,9 +556,6 @@ export type {
   CodeStyle,
   UToolsSettings,
   AISettings,
-  DesktopHotkeyStatusState,
-  DesktopHotkeyStatus,
-  DesktopSettings,
   PrivacySettings,
   FontConfig,
   CustomFonts,
@@ -595,9 +570,6 @@ export {
   SIDEBAR_FONT_SIZE_MIN,
   SIDEBAR_FONT_SIZE_MAX,
   SIDEBAR_FONT_SIZE_DEFAULT,
-  DEFAULT_WAKE_HOTKEY,
-  DEFAULT_SEARCH_HOTKEY,
-  DEFAULT_QUICKNOTE_HOTKEY,
   DEFAULT_CLOSE_TAB_SHORTCUT,
   DEFAULT_SEARCH_PANEL_CLOSE_SHORTCUT,
   AUTO_CLOSE_INACTIVE_TABS_HOURS_MIN,

@@ -525,15 +525,6 @@
     margin-top: var(--goose-top-safe-area);
   }
 
-  /* Electron 桌面端：顶栏在文档流里（overlay 融合条），无额外安全区。 */
-  html.is-electron {
-    --goose-top-safe-area: 0px;
-    /* 正文区顶边距 pt-1 + 代码块工具栏 top:8px，与 YAML 元数据行对齐。 */
-    --goose-toast-offset-top: calc(
-      var(--electron-titlebar-height, 2.75rem) + 12px
-    );
-  }
-
   /* 收紧 Modal 打开/关闭动画与 Tabs 切换过渡，避免弹层发闷。 */
   .modal__backdrop[data-entering="true"] {
     animation-duration: 110ms !important;
@@ -819,12 +810,6 @@
 [cmdk-overlay][data-state="open"],
 [cmdk-overlay][data-state="closed"] {
   animation: none;
-}
-
-/* Electron 全屏 backdrop-filter 会强制把编辑器栅成纹理，⌘K 打开明显卡一帧 */
-.is-electron [cmdk-overlay] {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 
 /* 径向渐变工具类 */

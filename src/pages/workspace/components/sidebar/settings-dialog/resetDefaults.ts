@@ -24,7 +24,6 @@ import { setTelemetryEnabled } from "@/lib/telemetry";
 import { applyAppearanceScaleVariables } from "@/lib/appearance";
 import { applyFontVariables } from "@/lib/fontLoader";
 import { clearLocalSkillsCache } from "@/lib/notebook-ai/localContext";
-import { isElectronHost } from "./configuration";
 
 export const createDefaultNotebook = () => {
   const now = Date.now();
@@ -33,16 +32,6 @@ export const createDefaultNotebook = () => {
       ([, notebook]) => notebook.source === "local-folder",
     ),
   );
-  // Electron 仅本地文件夹模式：重置后不种回内置本，保持空态
-  if (isElectronHost) {
-    useNotebooks.setState({
-      notebooks: localNotebooks,
-      activeNotebookId: Object.keys(localNotebooks)[0] ?? null,
-      lastActivePageByNotebook: {},
-      localFolderLoadStates: {},
-    });
-    return;
-  }
   useNotebooks.setState({
     notebooks: {
       ...localNotebooks,

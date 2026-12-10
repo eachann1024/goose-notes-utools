@@ -168,7 +168,6 @@ export function PageHeader({
           )
         ) : (
           <TabRail
-            variant="page-header"
             page={page}
             onOpenSearch={onOpenSearch}
             onBeforeActivateTab={onBeforeActivateTab}

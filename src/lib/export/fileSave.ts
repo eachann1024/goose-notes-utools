@@ -5,12 +5,6 @@ type HostWindow = Window & {
     getPath?: (name: string) => string | null;
     shellShowItemInFolder?: (targetPath: string) => boolean | Promise<boolean>;
   };
-  gooseDesktop?: {
-    getDownloadsPath?: () => Promise<string>;
-    joinPath?: (...parts: string[]) => Promise<string>;
-    saveToDownloads?: (filename: string, data: Uint8Array) => Promise<string>;
-    showItemInFolder?: (targetPath: string) => Promise<void>;
-  };
   gooseFs?: GooseFs & {
     revealItemInFolder?: (targetPath: string) => boolean | Promise<boolean>;
   };
@@ -29,13 +23,6 @@ function joinWithSeparator(dir: string, name: string): string {
 async function resolveDownloadsDir(): Promise<string | null> {
   const w = hostWindow();
   if (!w) return null;
-
-  try {
-    const dir = await w.gooseDesktop?.getDownloadsPath?.();
-    if (typeof dir === "string" && dir.trim()) return dir;
-  } catch {
-    /* ignore */
-  }
 
   try {
     const dir = w.utools?.getPath?.("downloads");
@@ -87,13 +74,6 @@ async function resolveDownloadsDir(): Promise<string | null> {
 }
 
 async function joinDownloadPath(dir: string, name: string): Promise<string> {
-  const w = hostWindow();
-  try {
-    const joined = await w?.gooseDesktop?.joinPath?.(dir, name);
-    if (typeof joined === "string" && joined.trim()) return joined;
-  } catch {
-    /* ignore */
-  }
   return joinWithSeparator(dir, name);
 }
 
@@ -160,15 +140,6 @@ async function revealSavedFile(targetPath: string): Promise<void> {
     }
   }
 
-  if (w.gooseDesktop?.showItemInFolder) {
-    try {
-      await w.gooseDesktop.showItemInFolder(targetPath);
-      return;
-    } catch {
-      /* ignore */
-    }
-  }
-
   if (w.utools?.shellShowItemInFolder) {
     try {
       await Promise.resolve(w.utools.shellShowItemInFolder(targetPath));
@@ -176,20 +147,6 @@ async function revealSavedFile(targetPath: string): Promise<void> {
       /* ignore */
     }
   }
-}
-
-async function trySaveViaElectron(
-  blob: Blob,
-  filename: string,
-): Promise<boolean> {
-  const api = hostWindow()?.gooseDesktop;
-  if (!api?.saveToDownloads) return false;
-
-  const bytes = new Uint8Array(await blob.arrayBuffer());
-  const targetPath = await api.saveToDownloads(filename, bytes);
-  if (typeof targetPath !== "string" || !targetPath.trim()) return false;
-  await revealSavedFile(targetPath);
-  return true;
 }
 
 async function trySaveViaGooseFs(
@@ -256,12 +213,6 @@ export async function saveBlobAndReveal(
   blob: Blob,
   filename: string,
 ): Promise<boolean> {
-  try {
-    if (await trySaveViaElectron(blob, filename)) return true;
-  } catch (error) {
-    console.error("[export] Electron 保存到下载目录失败:", error);
-  }
-
   try {
     if (await trySaveViaGooseFs(blob, filename)) return true;
   } catch (error) {
