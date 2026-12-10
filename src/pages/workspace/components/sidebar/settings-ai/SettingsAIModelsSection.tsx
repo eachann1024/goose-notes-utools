@@ -17,7 +17,10 @@ import {
 } from "@/components/ui/tooltip";
 import type { AIModelOption } from "@/lib/ai-provider";
 import { cn } from "@/lib/utils";
-import { SettingsSectionCard } from "../settings/SettingsSectionCard";
+import {
+  SettingsIconWell,
+  SettingsSectionCard,
+} from "../settings/SettingsSectionCard";
 import { SETTINGS_OPTION_ROW_CLASS } from "./styles";
 
 interface SettingsAIModelsSectionProps {
@@ -101,17 +104,16 @@ export function SettingsAIModelsSection({
         <div className="space-y-3">
           <div
             className={cn(
-              "flex items-center justify-between gap-4 p-4",
+              "flex items-center justify-between gap-6 px-4 py-3.5",
               SETTINGS_OPTION_ROW_CLASS,
             )}
           >
             <div className="flex items-center gap-3">
-              <LucideIcons.Cpu
-                className="h-4 w-4 shrink-0 text-muted-foreground"
-                strokeWidth={1.75}
-              />
+              <SettingsIconWell>
+                <LucideIcons.Cpu className="h-4 w-4" strokeWidth={1.75} />
+              </SettingsIconWell>
               <div className="space-y-1">
-                <Label className="text-sm font-medium text-foreground">
+                <Label className="text-[14px] font-medium leading-[1.35] text-foreground">
                   默认模型
                 </Label>
               </div>

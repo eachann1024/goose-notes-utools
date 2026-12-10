@@ -2,7 +2,10 @@ import { useRef } from "react";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import * as LucideIcons from "lucide-react";
-import { SettingsSectionCard } from "./settings/SettingsSectionCard";
+import {
+  SettingsIconWell,
+  SettingsSectionCard,
+} from "./settings/SettingsSectionCard";
 import {
   SYSTEM_FILE_MANAGER_IDS,
   SYSTEM_TERMINAL_IDS,
@@ -83,15 +86,15 @@ export function SettingsLocalFolder({
   };
 
   return (
-    <div className="space-y-6">
-      <h3 className="text-xl font-semibold tracking-tight text-foreground">
+    <div className="space-y-5">
+      <h3 className="text-[20px] font-semibold leading-[1.25] tracking-[-0.01em] text-foreground">
         本地文件夹
       </h3>
 
       <SettingsSectionCard title="打开方式">
-        <div className="space-y-3">
+        <div className="space-y-2">
           {detectionError && (
-            <div className="flex items-center justify-between gap-3 rounded-[12px] bg-destructive/10 px-4 py-2.5 text-xs text-destructive">
+            <div className="flex items-center justify-between gap-3 rounded-[12px] border border-[var(--goose-color-danger)]/20 bg-[var(--goose-color-danger-subtle-bg)] px-4 py-2.5 text-xs text-[var(--goose-color-danger)]">
               <div className="flex min-w-0 items-center gap-2">
                 <LucideIcons.AlertCircle className="h-4 w-4 shrink-0" />
                 <span className="truncate">应用检测失败：{detectionError}</span>
@@ -100,7 +103,7 @@ export function SettingsLocalFolder({
                 type="button"
                 size="sm"
                 variant="ghost"
-                className="h-7 shrink-0 px-2 text-xs text-destructive hover:bg-destructive/15 hover:text-destructive"
+                className="h-7 shrink-0 px-2 text-xs text-[var(--goose-color-danger)] hover:bg-[var(--goose-color-danger-subtle-bg)] hover:text-[var(--goose-color-danger)]"
                 disabled={detecting}
                 onClick={() => void redetect()}
               >
@@ -168,20 +171,21 @@ export function SettingsLocalFolder({
 
       <SettingsSectionCard title="存储维护">
         <div
-          className={`flex items-center justify-between gap-4 p-4 ${SETTINGS_OPTION_ROW_CLASS}`}
+          className={`flex items-center justify-between gap-6 px-4 py-3.5 ${SETTINGS_OPTION_ROW_CLASS}`}
         >
-          <div>
-            <div className="flex items-center gap-3">
-              <LucideIcons.Trash2
-                className="h-4 w-4 text-muted-foreground"
-                strokeWidth={1.75}
-              />
-              <Label>清理未引用静态资源</Label>
+          <div className="flex min-w-0 items-center gap-3">
+            <SettingsIconWell>
+              <LucideIcons.Trash2 className="h-4 w-4" strokeWidth={1.75} />
+            </SettingsIconWell>
+            <div className="min-w-0">
+              <Label className="block text-[14px] font-medium leading-[1.35] text-foreground">
+                清理未引用静态资源
+              </Label>
+              <p className="mt-0.5 text-[12px] leading-[1.4] text-muted-foreground">
+                扫描页面同级 assets 目录及根 assets 兼容目录。会读取全部
+                Markdown（含隐藏目录中的笔记），避免把仍在使用的图片标成未引用。
+              </p>
             </div>
-            <p className="mt-1 pl-7 text-xs text-muted-foreground">
-              扫描页面同级 assets 目录及根 assets 兼容目录。会读取全部
-              Markdown（含隐藏目录中的笔记），避免把仍在使用的图片标成未引用。
-            </p>
           </div>
           <Button
             type="button"

@@ -49,10 +49,7 @@ interface ProviderCardProps {
 }
 
 const PROVIDER_ITEM_CLASS =
-  "border-transparent bg-[hsl(var(--goose-selected-bg)/0.58)] dark:bg-[hsl(var(--foreground)/0.08)]";
-
-const PROVIDER_SWITCH_CLASS =
-  "data-[state=unchecked]:bg-[hsl(var(--foreground)/0.12)]";
+  "border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] hover:border-[var(--goose-clay-card-hover-border)] hover:bg-[var(--goose-clay-card-hover-bg)]";
 
 function ProviderCard({
   provider,
@@ -86,7 +83,7 @@ function ProviderCard({
       ref={setNodeRef}
       style={style}
       className={cn(
-        "flex items-center justify-between gap-2 rounded-lg border px-3 py-2.5 transition-colors duration-100",
+        "flex items-center justify-between gap-2 rounded-[12px] border px-3 py-2.5 transition-[background-color,border-color] duration-150",
         provider.isEnabled
           ? "border-transparent bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)]"
           : PROVIDER_ITEM_CLASS,
@@ -96,7 +93,7 @@ function ProviderCard({
       <div className="flex items-center gap-2 min-w-0">
         <button
           type="button"
-          className="h-7 w-7 shrink-0 cursor-grab rounded-md bg-[hsl(var(--goose-selected-bg)/0.78)] text-muted-foreground transition-colors hover:bg-[var(--goose-icon-chip-on-selected)] hover:text-[var(--goose-interactive-selected-fg)] active:cursor-grabbing dark:bg-[hsl(var(--foreground)/0.1)] dark:hover:bg-[var(--goose-interactive-hover)]"
+          className="h-7 w-7 shrink-0 cursor-grab rounded-[7px] border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] text-muted-foreground shadow-[var(--goose-icon-well-shadow)] transition-none hover:bg-[var(--goose-surface-hover)] hover:text-foreground active:cursor-grabbing"
           {...attributes}
           {...listeners}
           aria-label={`拖拽调整 ${provider.name} 排序`}
@@ -142,7 +139,6 @@ function ProviderCard({
           id={`provider-${provider.id}`}
           checked={provider.isEnabled ?? false}
           onCheckedChange={() => onToggle(provider.id)}
-          className={PROVIDER_SWITCH_CLASS}
         />
       </div>
     </div>
@@ -307,7 +303,7 @@ export function SearchProviderSortableGrid({
       {formOpen ? (
         <form
           onSubmit={handleSubmit}
-          className="mt-3 rounded-[12px] bg-[hsl(var(--goose-selected-bg)/0.58)] p-4 dark:bg-[hsl(var(--foreground)/0.08)]"
+          className="mt-3 rounded-[12px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] p-4"
         >
           <div className="mb-3">
             <p className="text-sm font-medium text-foreground">
@@ -400,7 +396,7 @@ export function SearchProviderSortableGrid({
           variant="ghost"
           size="sm"
           onClick={startAdding}
-          className="mt-3 text-muted-foreground hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)]"
+          className="mt-3 text-muted-foreground hover:bg-[var(--goose-surface-hover)] hover:text-foreground"
         >
           <Plus className="h-4 w-4" />
           添加自定义搜索

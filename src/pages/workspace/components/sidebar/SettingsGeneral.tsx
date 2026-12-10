@@ -8,7 +8,11 @@ import {
   type SearchProvider,
 } from "@/stores/useSettings";
 import { SearchProviderSortableGrid } from "./SearchProviderSortableGrid";
-import { SettingsSectionCard } from "./settings/SettingsSectionCard";
+import {
+  SETTINGS_ROW_CLASS,
+  SettingsIconWell,
+  SettingsSectionCard,
+} from "./settings/SettingsSectionCard";
 
 interface SettingsGeneralProps {
   searchProviders: SearchProvider[];
@@ -39,11 +43,7 @@ interface SettingsGeneralProps {
   removeCustomAction?: (id: string) => void;
 }
 
-const SETTINGS_OPTION_ROW_CLASS =
-  "rounded-[12px] bg-[hsl(var(--goose-selected-bg)/0.58)] dark:bg-[hsl(var(--foreground)/0.08)]";
-
-const SETTINGS_SWITCH_CLASS =
-  "data-[state=unchecked]:bg-[hsl(var(--foreground)/0.12)]";
+const SETTINGS_OPTION_ROW_CLASS = SETTINGS_ROW_CLASS;
 
 export function SettingsGeneral({
   searchProviders,
@@ -66,109 +66,113 @@ export function SettingsGeneral({
   removeCustomAction = () => {},
 }: SettingsGeneralProps) {
   return (
-    <div className="space-y-6">
-      <h3 className="text-xl font-semibold tracking-tight text-foreground">
+    <div className="space-y-5">
+      <h3 className="text-[20px] font-semibold leading-[1.25] tracking-[-0.01em] text-foreground">
         通用
       </h3>
 
       <SettingsSectionCard title="行为设置">
         <div
-          className={`flex items-center justify-between gap-4 p-4 ${SETTINGS_OPTION_ROW_CLASS}`}
+          className={`flex items-center justify-between gap-6 px-4 py-3.5 ${SETTINGS_OPTION_ROW_CLASS}`}
         >
-          <div>
-            <div className="flex items-center gap-3">
-              <LucideIcons.PanelTop
-                className="h-4 w-4 shrink-0 text-muted-foreground"
-                strokeWidth={1.75}
-              />
-              <Label htmlFor="single-tab-mode" className="cursor-pointer">
+          <div className="flex min-w-0 items-center gap-3">
+            <SettingsIconWell>
+              <LucideIcons.PanelTop className="h-4 w-4" strokeWidth={1.75} />
+            </SettingsIconWell>
+            <div className="min-w-0">
+              <Label
+                htmlFor="single-tab-mode"
+                className="block cursor-pointer text-[14px] font-medium leading-[1.35] text-foreground"
+              >
                 极简工作区
               </Label>
+              <p className="mt-0.5 text-[12px] leading-[1.4] text-muted-foreground">
+                只保留当前笔记；关闭后可使用多个工作区标签。
+              </p>
             </div>
-            <p className="mt-1 pl-7 text-xs text-muted-foreground">
-              只保留当前笔记；关闭后可使用多个工作区标签。
-            </p>
           </div>
           <Switch
             id="single-tab-mode"
             checked={singleTabMode}
             onCheckedChange={setSingleTabMode}
-            className={SETTINGS_SWITCH_CLASS}
           />
         </div>
         <div
-          className={`flex items-center justify-between gap-4 p-4 mt-2 ${SETTINGS_OPTION_ROW_CLASS}`}
+          className={`flex items-center justify-between gap-6 px-4 py-3.5 ${SETTINGS_OPTION_ROW_CLASS}`}
         >
-          <div>
-            <div className="flex items-center gap-3">
-              <LucideIcons.FileClock
-                className="h-4 w-4 shrink-0 text-muted-foreground"
-                strokeWidth={1.75}
-              />
-              <Label htmlFor="auto-open-last-note" className="cursor-pointer">
+          <div className="flex min-w-0 items-center gap-3">
+            <SettingsIconWell>
+              <LucideIcons.FileClock className="h-4 w-4" strokeWidth={1.75} />
+            </SettingsIconWell>
+            <div className="min-w-0">
+              <Label
+                htmlFor="auto-open-last-note"
+                className="block cursor-pointer text-[14px] font-medium leading-[1.35] text-foreground"
+              >
                 自动打开上次笔记
               </Label>
+              <p className="mt-0.5 text-[12px] leading-[1.4] text-muted-foreground">
+                打开应用就直接跳到你上次编辑的那篇笔记，省去再点一次的麻烦。
+              </p>
             </div>
-            <p className="mt-1 pl-7 text-xs text-muted-foreground">
-              打开应用就直接跳到你上次编辑的那篇笔记，省去再点一次的麻烦。
-            </p>
           </div>
           <Switch
             id="auto-open-last-note"
             checked={autoOpenLastNote}
             onCheckedChange={setAutoOpenLastNote}
-            className={SETTINGS_SWITCH_CLASS}
           />
         </div>
         <div
-          className={`flex items-center justify-between gap-4 p-4 mt-2 ${SETTINGS_OPTION_ROW_CLASS}`}
+          className={`flex items-center justify-between gap-6 px-4 py-3.5 ${SETTINGS_OPTION_ROW_CLASS}`}
         >
-          <div>
-            <div className="flex items-center gap-3">
-              <LucideIcons.MousePointer2
-                className="h-4 w-4 shrink-0 text-muted-foreground"
-                strokeWidth={1.75}
-              />
-              <Label htmlFor="notebook-hover-expand" className="cursor-pointer">
+          <div className="flex min-w-0 items-center gap-3">
+            <SettingsIconWell>
+              <LucideIcons.MousePointer2 className="h-4 w-4" strokeWidth={1.75} />
+            </SettingsIconWell>
+            <div className="min-w-0">
+              <Label
+                htmlFor="notebook-hover-expand"
+                className="block cursor-pointer text-[14px] font-medium leading-[1.35] text-foreground"
+              >
                 悬停展开笔记本切换
               </Label>
+              <p className="mt-0.5 text-[12px] leading-[1.4] text-muted-foreground">
+                鼠标停在笔记本名称上就自动弹出切换菜单，不用点击。
+              </p>
             </div>
-            <p className="mt-1 pl-7 text-xs text-muted-foreground">
-              鼠标停在笔记本名称上就自动弹出切换菜单，不用点击。
-            </p>
           </div>
           <Switch
             id="notebook-hover-expand"
             checked={notebookDropdownHoverExpand}
             onCheckedChange={setNotebookDropdownHoverExpand}
-            className={SETTINGS_SWITCH_CLASS}
           />
         </div>
       </SettingsSectionCard>
 
       <SettingsSectionCard title="搜索设置">
         <div
-          className={`flex items-center justify-between gap-4 p-4 ${SETTINGS_OPTION_ROW_CLASS}`}
+          className={`flex items-center justify-between gap-6 px-4 py-3.5 ${SETTINGS_OPTION_ROW_CLASS}`}
         >
-          <div>
-            <div className="flex items-center gap-3">
-              <LucideIcons.History
-                className="h-4 w-4 shrink-0 text-muted-foreground"
-                strokeWidth={1.75}
-              />
-              <Label htmlFor="show-recent-in-search" className="cursor-pointer">
+          <div className="flex min-w-0 items-center gap-3">
+            <SettingsIconWell>
+              <LucideIcons.History className="h-4 w-4" strokeWidth={1.75} />
+            </SettingsIconWell>
+            <div className="min-w-0">
+              <Label
+                htmlFor="show-recent-in-search"
+                className="block cursor-pointer text-[14px] font-medium leading-[1.35] text-foreground"
+              >
                 搜索框显示最近访问
               </Label>
+              <p className="mt-0.5 text-[12px] leading-[1.4] text-muted-foreground">
+                关闭后搜索框里不再出现「最近访问」分组，只显示搜索结果。
+              </p>
             </div>
-            <p className="mt-1 pl-7 text-xs text-muted-foreground">
-              关闭后搜索框里不再出现「最近访问」分组，只显示搜索结果。
-            </p>
           </div>
           <Switch
             id="show-recent-in-search"
             checked={showRecentInSearch}
             onCheckedChange={setShowRecentInSearch}
-            className={SETTINGS_SWITCH_CLASS}
           />
         </div>
       </SettingsSectionCard>
@@ -279,7 +283,6 @@ export function SettingsGeneral({
                     onCheckedChange={(checked) =>
                       updateCustomAction(action.id, { isEnabled: checked })
                     }
-                    className={SETTINGS_SWITCH_CLASS}
                   />
                   <Button
                     variant="ghost"

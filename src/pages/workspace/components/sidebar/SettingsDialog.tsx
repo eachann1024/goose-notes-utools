@@ -20,7 +20,11 @@ import { SettingsLocalFolder } from "./SettingsLocalFolder";
 import { SettingsDataPanel } from "./settings/SettingsDataPanel";
 import { SettingsAI } from "./SettingsAI";
 import { SettingsScaffold } from "./settings/SettingsScaffold";
-import { SettingsSectionCard } from "./settings/SettingsSectionCard";
+import {
+  SETTINGS_ROW_CLASS,
+  SettingsIconWell,
+  SettingsSectionCard,
+} from "./settings/SettingsSectionCard";
 import type { SettingsTab } from "./settings/types";
 import {
   isTelemetryEnabled,
@@ -138,20 +142,24 @@ function GeneralTabPanel({
           </Button>
         }
       >
-        <div className="flex items-center justify-between gap-4 rounded-[12px] bg-[hsl(var(--goose-selected-bg)/0.58)] p-4 dark:bg-[hsl(var(--foreground)/0.08)]">
-          <div>
-            <div className="flex items-center gap-3">
-              <LucideIcons.BarChart2
-                className="h-4 w-4 shrink-0 text-muted-foreground"
-                strokeWidth={1.75}
-              />
-              <Label htmlFor="telemetry-enabled" className="cursor-pointer">
+        <div
+          className={`flex items-center justify-between gap-6 px-4 py-3.5 ${SETTINGS_ROW_CLASS}`}
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <SettingsIconWell>
+              <LucideIcons.BarChart2 className="h-4 w-4" strokeWidth={1.75} />
+            </SettingsIconWell>
+            <div className="min-w-0">
+              <Label
+                htmlFor="telemetry-enabled"
+                className="block cursor-pointer text-[14px] font-medium leading-[1.35] text-foreground"
+              >
                 发送匿名使用统计
               </Label>
+              <p className="mt-0.5 text-[12px] leading-[1.4] text-muted-foreground">
+                {TELEMETRY_DISCLOSURE.summary}
+              </p>
             </div>
-            <p className="mt-1 pl-7 text-xs text-muted-foreground">
-              {TELEMETRY_DISCLOSURE.summary}
-            </p>
           </div>
           <Switch
             id="telemetry-enabled"
@@ -159,10 +167,9 @@ function GeneralTabPanel({
             onCheckedChange={(checked) => {
               setTelemetryEnabled(checked);
             }}
-            className="data-[state=unchecked]:bg-[hsl(var(--foreground)/0.12)]"
           />
         </div>
-        <details className="mt-3 rounded-[12px] border border-border/60 bg-muted/30 p-3 text-xs leading-relaxed text-muted-foreground">
+        <details className="mt-2 rounded-[12px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] px-4 py-3 text-xs leading-relaxed text-muted-foreground">
           <summary className="cursor-pointer select-none font-medium text-foreground">
             发送的内容
           </summary>

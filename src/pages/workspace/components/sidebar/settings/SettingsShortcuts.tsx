@@ -13,7 +13,10 @@ import {
   DEFAULT_SEARCH_PANEL_CLOSE_SHORTCUT,
   DEFAULT_APP_SHORTCUTS,
 } from "@/stores/useSettings"
-import { SettingsSectionCard } from "./SettingsSectionCard"
+import {
+  SETTINGS_ROW_CLASS,
+  SettingsSectionCard,
+} from "./SettingsSectionCard"
 import { ShortcutField } from "./ShortcutField"
 import { getFixedAppShortcuts } from "@/lib/fixed-app-shortcuts"
 
@@ -27,8 +30,7 @@ interface SettingsShortcutsProps {
   resetAppShortcuts: () => void
   singleTabMode: boolean
 }
-const SETTINGS_OPTION_ROW_CLASS =
-  "rounded-[12px] bg-[hsl(var(--goose-selected-bg)/0.58)] dark:bg-[hsl(var(--foreground)/0.08)]"
+const SETTINGS_OPTION_ROW_CLASS = SETTINGS_ROW_CLASS
 
 const FIXED_APP_SHORTCUTS = getFixedAppShortcuts()
 
@@ -304,9 +306,9 @@ export function SettingsShortcuts({
   )
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex items-center justify-between gap-4">
-        <h3 className="text-xl font-semibold tracking-tight text-foreground">
+        <h3 className="text-[20px] font-semibold leading-[1.25] tracking-[-0.01em] text-foreground">
           快捷键
         </h3>
         <Button

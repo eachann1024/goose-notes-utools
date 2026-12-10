@@ -22,7 +22,10 @@ import {
 import { getCustomAIBaseURLError } from "@/lib/ai-provider/modelCatalog";
 import { clearLocalSkillsCache } from "@/lib/notebook-ai/localContext";
 import { useSettings, type AISettings } from "@/stores/useSettings";
-import { SettingsSectionCard } from "./settings/SettingsSectionCard";
+import {
+  SettingsIconWell,
+  SettingsSectionCard,
+} from "./settings/SettingsSectionCard";
 import { cn } from "@/lib/utils";
 import { SettingsAIModelsSection } from "./settings-ai/SettingsAIModelsSection";
 import { SettingsAIProviderSection } from "./settings-ai/SettingsAIProviderSection";
@@ -400,30 +403,32 @@ export function SettingsAI({
   };
 
   return (
-    <div className="space-y-6">
-      <h3 className="text-xl font-semibold tracking-tight text-foreground">
+    <div className="space-y-5">
+      <h3 className="text-[20px] font-semibold leading-[1.25] tracking-[-0.01em] text-foreground">
         AI 助手
       </h3>
 
       <SettingsSectionCard>
         <div
           className={cn(
-            "flex items-center justify-between gap-4 p-4",
+            "flex items-center justify-between gap-6 px-4 py-3.5",
             SETTINGS_OPTION_ROW_CLASS,
           )}
         >
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-3">
+            <SettingsIconWell>
               <AiGradientIcon className="h-4 w-4 text-foreground" />
+            </SettingsIconWell>
+            <div className="min-w-0">
               <Label
                 htmlFor="ai-enabled"
-                className="cursor-pointer text-sm font-medium text-foreground"
+                className="block cursor-pointer text-[14px] font-medium leading-[1.35] text-foreground"
               >
                 启用 AI 写作助手
               </Label>
-            </div>
-            <div className="text-xs leading-5 text-muted-foreground">
-              关闭后隐藏所有 AI 入口，并停止当前生成。
+              <div className="mt-0.5 text-[12px] leading-[1.4] text-muted-foreground">
+                关闭后隐藏所有 AI 入口，并停止当前生成。
+              </div>
             </div>
           </div>
           <Switch

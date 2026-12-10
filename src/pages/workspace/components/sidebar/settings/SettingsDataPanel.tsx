@@ -43,10 +43,10 @@ interface SettingsDataPanelProps {
 }
 
 const DATA_BADGE_CLASS =
-  "rounded-full bg-[hsl(var(--goose-selected-bg)/0.9)] px-2 py-0.5 text-[11px] text-foreground/75 dark:bg-[hsl(var(--foreground)/0.1)]";
+  "rounded-full border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] px-2 py-0.5 text-[11px] text-foreground/75";
 
 const DATA_UNSELECTED_CARD_CLASS =
-  "border-transparent bg-[hsl(var(--goose-selected-bg)/0.58)] hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)] dark:bg-[hsl(var(--foreground)/0.08)]";
+  "border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] hover:border-[var(--goose-clay-card-hover-border)] hover:bg-[var(--goose-clay-card-hover-bg)] hover:text-foreground";
 
 function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -386,13 +386,13 @@ export function SettingsDataPanel({
   const visibleRemoteFiles = showAllRemote ? remoteFiles : remoteFiles.slice(0, 3);
 
   return (
-    <div className="space-y-6">
-      <h3 className="text-xl font-semibold tracking-tight text-foreground">
+    <div className="space-y-5">
+      <h3 className="text-[20px] font-semibold leading-[1.25] tracking-[-0.01em] text-foreground">
         数据管理
       </h3>
 
       <Tabs defaultValue="webdav" className="w-full">
-        <TabsList className="flex w-full mb-2 bg-muted/60 p-1 rounded-[12px]">
+        <TabsList className="mb-2 flex w-full rounded-[12px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] p-1">
           <TabsTrigger value="webdav" className="flex-1 rounded-[10px] py-1.5 text-sm font-medium">WebDAV备份</TabsTrigger>
           <TabsTrigger value="local" className="flex-1 rounded-[10px] py-1.5 text-sm font-medium">本地备份</TabsTrigger>
         </TabsList>
@@ -599,10 +599,10 @@ export function SettingsDataPanel({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between rounded-[12px] border border-muted/20 p-3 bg-muted/10">
+              <div className="flex items-center justify-between rounded-[12px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] px-4 py-3">
                 <div className="space-y-0.5 pr-4">
-                  <Label className="text-xs font-medium text-foreground/80">自动云备份</Label>
-                  <p className="text-[11px] text-muted-foreground">
+                  <Label className="text-[14px] font-medium text-foreground">自动云备份</Label>
+                  <p className="text-[12px] text-muted-foreground">
                     应用启动空闲时，若距离上次同步超过24小时，自动静默生成并上传备份
                   </p>
                 </div>
@@ -618,7 +618,7 @@ export function SettingsDataPanel({
                 />
               </div>
 
-              <div className="rounded-[12px] border border-transparent bg-[hsl(var(--goose-selected-bg)/0.58)] p-3 text-xs text-foreground/80 dark:bg-[hsl(var(--foreground)/0.08)]">
+              <div className="rounded-[12px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] px-4 py-3 text-xs text-foreground/80">
                 <div className="flex flex-col gap-1.5">
                   <div>
                     <strong>最近上传：</strong>

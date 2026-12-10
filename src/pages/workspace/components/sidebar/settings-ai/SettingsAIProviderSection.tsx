@@ -24,7 +24,10 @@ import {
   type CustomAIProtocol,
 } from "@/lib/ai-provider";
 import { cn } from "@/lib/utils";
-import { SettingsSectionCard } from "../settings/SettingsSectionCard";
+import {
+  SettingsIconWell,
+  SettingsSectionCard,
+} from "../settings/SettingsSectionCard";
 import { SETTINGS_OPTION_ROW_CLASS } from "./styles";
 
 interface SettingsAIProviderSectionProps {
@@ -71,7 +74,7 @@ function ProviderIconTile({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-[8px] bg-[var(--goose-block-subtle-bg)] text-muted-foreground",
+        "inline-flex shrink-0 items-center justify-center rounded-[8px] border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] text-muted-foreground shadow-[var(--goose-icon-well-shadow)]",
         isSm ? "h-6 w-6 rounded-[7px]" : "h-8 w-8",
       )}
       aria-hidden
@@ -156,7 +159,7 @@ export function SettingsAIProviderSection({
                       className={cn(
                         "cursor-pointer gap-2.5 rounded-[10px] px-2 py-2",
                         selected &&
-                          "bg-[var(--goose-interactive-selected)] text-foreground",
+                          "bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)]",
                       )}
                     >
                       <ProviderIconTile providerId={option.id} />
@@ -279,15 +282,14 @@ export function SettingsAIProviderSection({
             )}
           >
             <div className="flex items-center gap-3">
-              <LucideIcons.Download
-                className="h-4 w-4 shrink-0 text-muted-foreground"
-                strokeWidth={1.75}
-              />
-              <div className="space-y-1">
-                <Label className="text-sm font-medium text-foreground">
+              <SettingsIconWell>
+                <LucideIcons.Download className="h-4 w-4" strokeWidth={1.75} />
+              </SettingsIconWell>
+              <div className="space-y-0.5">
+                <Label className="text-[14px] font-medium leading-[1.35] text-foreground">
                   保存配置
                 </Label>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-[12px] leading-[1.4] text-muted-foreground">
                   {allowCustomBaseURL
                     ? "保存 Base URL 与 API Key，并自动拉取可用模型列表。"
                     : "保存 API Key，并自动拉取可用模型列表。"}

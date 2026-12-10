@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { parseHiddenFolderRule } from "@/lib/local-folder-hidden-rules";
 import * as LucideIcons from "lucide-react";
+import { SettingsIconWell } from "../settings/SettingsSectionCard";
 import {
   DEFAULT_HIDDEN_FOLDERS,
   SETTINGS_OPTION_ROW_CLASS,
@@ -64,26 +65,28 @@ export function HiddenFoldersField({
     : DESCRIPTION_ID;
 
   return (
-    <div className={`space-y-3 p-4 ${SETTINGS_OPTION_ROW_CLASS}`}>
-      <div>
-        <div className="flex items-center gap-3">
-          <LucideIcons.EyeOff
-            className="h-4 w-4 shrink-0 text-muted-foreground"
-            strokeWidth={1.75}
-          />
-          <Label htmlFor={INPUT_ID} className="cursor-pointer text-sm">
+    <div className={`space-y-3 px-4 py-3.5 ${SETTINGS_OPTION_ROW_CLASS}`}>
+      <div className="flex items-center gap-3">
+        <SettingsIconWell>
+          <LucideIcons.EyeOff className="h-4 w-4" strokeWidth={1.75} />
+        </SettingsIconWell>
+        <div className="min-w-0">
+          <Label
+            htmlFor={INPUT_ID}
+            className="block cursor-pointer text-[14px] font-medium leading-[1.35] text-foreground"
+          >
             隐藏文件夹
           </Label>
+          <p
+            id={DESCRIPTION_ID}
+            className="mt-0.5 text-[12px] leading-[1.4] text-muted-foreground"
+          >
+            匹配的文件夹将隐藏，支持正则。
+          </p>
         </div>
-        <p
-          id={DESCRIPTION_ID}
-          className="mt-1 pl-7 text-sm text-muted-foreground"
-        >
-          匹配的文件夹将隐藏，支持正则。
-        </p>
       </div>
 
-      <div className="flex flex-wrap gap-2 pl-7">
+      <div className="flex flex-wrap gap-2 pl-11">
         {folders.length === 0 && (
           <span className="text-sm text-muted-foreground">
             未隐藏任何文件夹
@@ -114,7 +117,7 @@ export function HiddenFoldersField({
         })}
       </div>
 
-      <div className="space-y-1.5 pl-7">
+      <div className="space-y-1.5 pl-11">
         <div className="flex items-center gap-2">
           <Input
             id={INPUT_ID}
@@ -158,7 +161,7 @@ export function HiddenFoldersField({
       </div>
 
       {!isDefault && (
-        <div className="pl-7">
+        <div className="pl-11">
           <Button
             type="button"
             variant="ghost"

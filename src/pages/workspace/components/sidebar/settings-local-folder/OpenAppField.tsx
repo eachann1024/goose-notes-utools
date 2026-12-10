@@ -1,12 +1,12 @@
-import { useMemo, type ComponentType } from "react";
+import { useMemo, useState, type ComponentType } from "react";
 import { Label } from "@/components/ui/label";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuFooterSection,
   DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -14,7 +14,9 @@ import {
   isCustomOpenAppValue,
   type LocalFolderOpenAppCandidate,
 } from "@/lib/local-folder-open-apps";
+import { cn } from "@/lib/utils";
 import * as LucideIcons from "lucide-react";
+import { SettingsIconWell } from "../settings/SettingsSectionCard";
 import { SETTINGS_OPTION_ROW_CLASS } from "./definitions";
 
 export interface OpenAppFieldProps {
@@ -48,6 +50,7 @@ export function OpenAppField({
   onRedetect,
   onSelectOtherApp,
 }: OpenAppFieldProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
   const trimmedValue = value.trim();
 
   const displayOptions = useMemo(() => {
@@ -97,38 +100,52 @@ export function OpenAppField({
   };
 
   return (
-    <div className={`space-y-3 p-4 ${SETTINGS_OPTION_ROW_CLASS}`}>
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <div className="flex items-center gap-3">
-            <Icon
-              className="h-4 w-4 shrink-0 text-muted-foreground"
-              strokeWidth={1.75}
-            />
-            <Label htmlFor={id} className="cursor-pointer">
+    <div className={`px-4 py-3.5 ${SETTINGS_OPTION_ROW_CLASS}`}>
+      <div className="flex items-center justify-between gap-6">
+        <div className="flex min-w-0 items-center gap-3">
+          <SettingsIconWell active={menuOpen}>
+            <Icon className="h-4 w-4" strokeWidth={1.75} />
+          </SettingsIconWell>
+          <div className="min-w-0">
+            <Label
+              htmlFor={id}
+              className="block cursor-pointer text-[14px] font-medium leading-[1.35] text-foreground"
+            >
               {title}
             </Label>
+            <p className="mt-0.5 text-[12px] leading-[1.4] text-muted-foreground">
+              {description}
+            </p>
           </div>
-          <p className="mt-1 pl-7 text-xs text-muted-foreground">
-            {description}
-          </p>
         </div>
-        <DropdownMenu>
+        <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
           <DropdownMenuTrigger asChild>
             <button
               id={id}
               type="button"
-              className="flex h-9 min-w-36 max-w-56 shrink-0 items-center justify-between gap-2 rounded-[10px] bg-[hsl(var(--background))] px-3 text-left text-sm text-foreground shadow-[inset_0_0_0_1px_hsl(var(--input))] transition-colors hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)] focus:bg-[var(--goose-interactive-selected)] data-[state=open]:bg-[var(--goose-interactive-hover)]"
+              className={cn(
+                "flex h-9 w-[200px] shrink-0 items-center justify-between gap-2 rounded-[10px] border bg-[var(--goose-icon-well-bg)] px-3 text-left text-[13px] text-foreground shadow-[var(--goose-icon-well-shadow)] transition-none",
+                menuOpen
+                  ? "border-[var(--goose-accent-focus)] font-medium shadow-[0_0_0_1px_var(--goose-accent-focus),0_2px_6px_rgba(15,23,42,0.08)]"
+                  : "border-border hover:border-[var(--goose-clay-card-hover-border)] hover:bg-[var(--goose-icon-well-bg)]",
+              )}
             >
               <span className="truncate">{selectedLabel}</span>
               {detecting ? (
-                <LucideIcons.Loader2 className="h-4 w-4 shrink-0 animate-spin text-muted-foreground" />
+                <LucideIcons.Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-primary" />
               ) : (
-                <LucideIcons.ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
+                <LucideIcons.ChevronDown
+                  className={cn(
+                    "h-4 w-4 shrink-0 transition-transform duration-150",
+                    menuOpen
+                      ? "rotate-180 text-[var(--goose-accent-focus)]"
+                      : "text-muted-foreground",
+                  )}
+                />
               )}
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-64">
+          <DropdownMenuContent align="end" className="w-[236px]">
             <DropdownMenuRadioGroup
               value={selectedValue}
               onValueChange={handleSelect}
@@ -144,41 +161,49 @@ export function OpenAppField({
             </DropdownMenuRadioGroup>
             {detecting && (
               <DropdownMenuItem disabled>
-                <LucideIcons.Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                <LucideIcons.Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
                 <span className="truncate">正在检测已安装应用…</span>
               </DropdownMenuItem>
             )}
             {detectionError && (
-              <DropdownMenuItem disabled className="text-destructive opacity-100">
-                <LucideIcons.AlertCircle className="h-4 w-4 shrink-0" />
+              <DropdownMenuItem
+                disabled
+                className="text-[var(--goose-color-danger)] opacity-100"
+              >
+                <LucideIcons.AlertCircle className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">{detectionError}</span>
               </DropdownMenuItem>
             )}
-            {(onSelectOtherApp || onRedetect) && <DropdownMenuSeparator />}
-            {onSelectOtherApp && (
-              <DropdownMenuItem
-                onSelect={() => {
-                  window.setTimeout(() => onSelectOtherApp(), 0);
-                }}
-              >
-                <LucideIcons.FolderSearch className="h-4 w-4 text-muted-foreground" />
-                <span>选择其他应用…</span>
-              </DropdownMenuItem>
-            )}
-            {onRedetect && (
-              <DropdownMenuItem
-                disabled={detecting}
-                onSelect={() => onRedetect()}
-              >
-                <LucideIcons.RefreshCw
-                  className={
-                    detecting
-                      ? "h-4 w-4 animate-spin text-muted-foreground"
-                      : "h-4 w-4 text-muted-foreground"
-                  }
-                />
-                <span>{detecting ? "正在检测…" : "重新检测"}</span>
-              </DropdownMenuItem>
+            {(onSelectOtherApp || onRedetect) && (
+              <DropdownMenuFooterSection>
+                {onRedetect && (
+                  <DropdownMenuItem
+                    disabled={detecting}
+                    className="rounded-[9px] py-1.5 text-muted-foreground hover:text-foreground [&_svg]:size-3.5"
+                    onSelect={() => onRedetect()}
+                  >
+                    <LucideIcons.RefreshCw
+                      className={
+                        detecting
+                          ? "h-3.5 w-3.5 animate-spin text-muted-foreground"
+                          : "h-3.5 w-3.5 text-muted-foreground"
+                      }
+                    />
+                    <span>{detecting ? "正在检测…" : "重新检测"}</span>
+                  </DropdownMenuItem>
+                )}
+                {onSelectOtherApp && (
+                  <DropdownMenuItem
+                    className="rounded-[9px] py-1.5 text-muted-foreground hover:text-foreground [&_svg]:size-3.5"
+                    onSelect={() => {
+                      window.setTimeout(() => onSelectOtherApp(), 0);
+                    }}
+                  >
+                    <LucideIcons.FolderSearch className="h-3.5 w-3.5 text-muted-foreground" />
+                    <span>选择其他应用…</span>
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuFooterSection>
             )}
           </DropdownMenuContent>
         </DropdownMenu>

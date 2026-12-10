@@ -7,9 +7,12 @@ import { cn } from "@/lib/utils"
 import { formatShortcut, getPlatformKind } from "@/lib/utils"
 import { canonicalizeRecordedShortcut } from "@/lib/shortcut-platform"
 import { getShortcutFromMouseEvent } from "@/lib/shortcut-match"
+import {
+  SETTINGS_ROW_CLASS,
+  SettingsIconWell,
+} from "./SettingsSectionCard"
 
-const SETTINGS_OPTION_ROW_CLASS =
-  "rounded-[12px] bg-[hsl(var(--goose-selected-bg)/0.58)] dark:bg-[hsl(var(--foreground)/0.08)]"
+const SETTINGS_OPTION_ROW_CLASS = SETTINGS_ROW_CLASS
 
 const MODIFIER_KEYS = new Set(["control", "ctrl", "meta", "alt", "shift"])
 const MODIFIER_ORDER = ["Ctrl", "Meta", "Alt", "Shift"]
@@ -104,15 +107,22 @@ export function ShortcutField({
   }
 
   return (
-    <div className={`space-y-2 p-4 ${SETTINGS_OPTION_ROW_CLASS}`}>
-      <div>
-        <div className="flex items-center gap-3">
-          <LucideIcons.Keyboard className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
-          <Label htmlFor={id} className="cursor-pointer">
+    <div className={`space-y-2.5 px-4 py-3.5 ${SETTINGS_OPTION_ROW_CLASS}`}>
+      <div className="flex items-center gap-3">
+        <SettingsIconWell>
+          <LucideIcons.Keyboard className="h-4 w-4" strokeWidth={1.75} />
+        </SettingsIconWell>
+        <div className="min-w-0">
+          <Label
+            htmlFor={id}
+            className="block cursor-pointer text-[14px] font-medium leading-[1.35] text-foreground"
+          >
             {title}
           </Label>
+          <p className="mt-0.5 text-[12px] leading-[1.4] text-muted-foreground">
+            {description}
+          </p>
         </div>
-        <p className="mt-1 pl-7 text-xs text-muted-foreground">{description}</p>
       </div>
       <div className="flex items-center gap-2">
         <Input

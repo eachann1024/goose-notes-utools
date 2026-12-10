@@ -7,7 +7,11 @@ import {
   SIDEBAR_FONT_SIZE_MIN,
 } from "@/stores/useSettings";
 import { SelectableCard } from "@/components/ui/selectable-card";
-import { SettingsSectionCard } from "./settings/SettingsSectionCard";
+import {
+  SETTINGS_ROW_CLASS,
+  SettingsIconWell,
+  SettingsSectionCard,
+} from "./settings/SettingsSectionCard";
 import { formatShortcut } from "@/lib/utils";
 
 interface SettingsAppearanceProps {
@@ -192,11 +196,7 @@ const fontPreviewText = {
   mono: "Monospace Preview: const releaseTag = 'build_2026_Q1_rc07'; function renderPreview(){ return 'AaBbCc 0123456789'; }",
 };
 
-const APPEARANCE_OPTION_ROW_CLASS =
-  "rounded-[12px] bg-[hsl(var(--goose-selected-bg)/0.58)] dark:bg-[hsl(var(--foreground)/0.08)]";
-
-const APPEARANCE_SWITCH_CLASS =
-  "data-[state=unchecked]:bg-[hsl(var(--foreground)/0.12)]";
+const APPEARANCE_OPTION_ROW_CLASS = SETTINGS_ROW_CLASS;
 
 function FontSizeStepper({
   label,
@@ -219,16 +219,20 @@ function FontSizeStepper({
 }) {
   return (
     <div
-      className={`flex items-center justify-between gap-4 p-4 ${APPEARANCE_OPTION_ROW_CLASS}`}
+      className={`flex items-center justify-between gap-6 px-4 py-3.5 ${APPEARANCE_OPTION_ROW_CLASS}`}
     >
-      <div>
-        <div className="flex items-center gap-3">
-          {icon}
-          <Label>{label}</Label>
+      <div className="flex min-w-0 items-center gap-3">
+        <SettingsIconWell>{icon}</SettingsIconWell>
+        <div className="min-w-0">
+          <Label className="block text-[14px] font-medium leading-[1.35] text-foreground">
+            {label}
+          </Label>
+          <p className="mt-0.5 text-[12px] leading-[1.4] text-muted-foreground">
+            {description}
+          </p>
         </div>
-        <p className="mt-1 pl-7 text-xs text-muted-foreground">{description}</p>
       </div>
-      <div className="flex items-center gap-1 rounded-full bg-[hsl(var(--goose-selected-bg)/0.76)] p-1">
+      <div className="flex items-center gap-1 rounded-full border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] p-1 shadow-[var(--goose-icon-well-shadow)]">
         <Button
           size="icon"
           variant="ghost"
@@ -330,8 +334,8 @@ export function SettingsAppearance({
   };
 
   return (
-    <div className="space-y-6">
-      <h3 className="text-xl font-semibold tracking-tight text-foreground">
+    <div className="space-y-5">
+      <h3 className="text-[20px] font-semibold leading-[1.25] tracking-[-0.01em] text-foreground">
         外观
       </h3>
 
@@ -339,15 +343,21 @@ export function SettingsAppearance({
         title="主题设置"
         description="选择深浅模式，并分别调整侧栏与编辑器字号。"
       >
-        <div className="flex items-center justify-between gap-4">
+        <div
+          className={`flex items-center justify-between gap-6 px-4 py-3.5 ${APPEARANCE_OPTION_ROW_CLASS}`}
+        >
           <div className="flex items-center gap-3">
-            <LucideIcons.SunMoon
-              className="h-4 w-4 shrink-0 text-muted-foreground"
-              strokeWidth={1.75}
-            />
-            <Label htmlFor="dark-mode">深色模式</Label>
+            <SettingsIconWell>
+              <LucideIcons.SunMoon className="h-4 w-4" strokeWidth={1.75} />
+            </SettingsIconWell>
+            <Label
+              htmlFor="dark-mode"
+              className="text-[14px] font-medium leading-[1.35] text-foreground"
+            >
+              深色模式
+            </Label>
           </div>
-          <div className="flex items-center gap-1 rounded-full bg-[hsl(var(--goose-selected-bg)/0.76)] p-1">
+          <div className="flex items-center gap-1 rounded-full border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] p-1 shadow-[var(--goose-icon-well-shadow)]">
             <TooltipProvider delayDuration={600}>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -407,20 +417,19 @@ export function SettingsAppearance({
           </div>
         </div>
 
-        <div className={`p-4 ${APPEARANCE_OPTION_ROW_CLASS}`}>
-          <div className="mb-3 flex items-start gap-3">
-            <LucideIcons.Palette
-              className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
-              strokeWidth={1.75}
-            />
+        <div className={`px-4 py-3.5 ${APPEARANCE_OPTION_ROW_CLASS}`}>
+          <div className="mb-3 flex items-center gap-3">
+            <SettingsIconWell>
+              <LucideIcons.Palette className="h-4 w-4" strokeWidth={1.75} />
+            </SettingsIconWell>
             <div>
               <div
                 id="appearance-accent-color-label"
-                className="text-sm font-medium text-foreground"
+                className="text-[14px] font-medium leading-[1.35] text-foreground"
               >
                 强调色
               </div>
-              <p className="mt-1 text-xs text-muted-foreground">
+              <p className="mt-0.5 text-[12px] leading-[1.4] text-muted-foreground">
                 用于按钮、链接、选中项和焦点状态
               </p>
             </div>
@@ -522,28 +531,29 @@ export function SettingsAppearance({
         />
 
         <div
-          className={`flex items-center justify-between gap-4 p-4 ${APPEARANCE_OPTION_ROW_CLASS}`}
+          className={`flex items-center justify-between gap-6 px-4 py-3.5 ${APPEARANCE_OPTION_ROW_CLASS}`}
         >
-          <div>
-            <div className="flex items-center gap-3">
-              <LucideIcons.AppWindow
-                className="h-4 w-4 shrink-0 text-muted-foreground"
-                strokeWidth={1.75}
-              />
-              <Label>界面缩放</Label>
+          <div className="flex min-w-0 items-center gap-3">
+            <SettingsIconWell>
+              <LucideIcons.AppWindow className="h-4 w-4" strokeWidth={1.75} />
+            </SettingsIconWell>
+            <div className="min-w-0">
+              <Label className="block text-[14px] font-medium leading-[1.35] text-foreground">
+                界面缩放
+              </Label>
+              <p className="mt-0.5 text-[12px] leading-[1.4] text-muted-foreground">
+                调整标题栏、设置等整体界面，不影响侧栏树和编辑器正文。
+              </p>
             </div>
-            <p className="mt-1 pl-7 text-xs text-muted-foreground">
-              调整标题栏、设置等整体界面，不影响侧栏树和编辑器正文。
-            </p>
           </div>
-          <div className="flex items-center gap-1 rounded-full bg-[hsl(var(--goose-selected-bg)/0.76)] p-1">
+          <div className="flex items-center gap-1 rounded-full border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] p-1 shadow-[var(--goose-icon-well-shadow)]">
             <Button
               size="sm"
               variant="ghost"
               className={cn(
-                "h-7 rounded-full px-3 text-xs transition-colors duration-100",
+                "h-7 rounded-full px-3 text-xs transition-none",
                 uiFontSize === "small" &&
-                  "bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)] shadow-sm",
+                  "bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)]",
               )}
               onClick={() => setUIFontSize("small")}
             >
@@ -553,9 +563,9 @@ export function SettingsAppearance({
               size="sm"
               variant="ghost"
               className={cn(
-                "h-7 rounded-full px-3 text-xs transition-colors duration-100",
+                "h-7 rounded-full px-3 text-xs transition-none",
                 uiFontSize === "normal" &&
-                  "bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)] shadow-sm",
+                  "bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)]",
               )}
               onClick={() => setUIFontSize("normal")}
             >
@@ -570,51 +580,53 @@ export function SettingsAppearance({
         description="调整折叠标题、新建笔记图标等显示方式。"
       >
         <div
-          className={`flex items-center justify-between gap-4 p-4 ${APPEARANCE_OPTION_ROW_CLASS}`}
+          className={`flex items-center justify-between gap-6 px-4 py-3.5 ${APPEARANCE_OPTION_ROW_CLASS}`}
         >
-          <div>
-            <div className="flex items-center gap-3">
-              <LucideIcons.ChevronsDownUp
-                className="h-4 w-4 shrink-0 text-muted-foreground"
-                strokeWidth={1.75}
-              />
-              <Label htmlFor="hide-expand-arrows" className="cursor-pointer">
+          <div className="flex min-w-0 items-center gap-3">
+            <SettingsIconWell>
+              <LucideIcons.ChevronsDownUp className="h-4 w-4" strokeWidth={1.75} />
+            </SettingsIconWell>
+            <div className="min-w-0">
+              <Label
+                htmlFor="hide-expand-arrows"
+                className="block cursor-pointer text-[14px] font-medium leading-[1.35] text-foreground"
+              >
                 隐藏展开箭头
               </Label>
+              <p className="mt-0.5 text-[12px] leading-[1.4] text-muted-foreground">
+                默认以图标下方短线提示可展开项；悬停该行时显示箭头，可点击展开或收起。
+              </p>
             </div>
-            <p className="mt-1 pl-7 text-xs text-muted-foreground">
-              默认以图标下方短线提示可展开项；悬停该行时显示箭头，可点击展开或收起。
-            </p>
           </div>
           <Switch
             id="hide-expand-arrows"
             checked={hideExpandArrows}
             onCheckedChange={setHideExpandArrows}
-            className={APPEARANCE_SWITCH_CLASS}
           />
         </div>
         <div
-          className={`mt-3 flex items-center justify-between gap-4 p-4 ${APPEARANCE_OPTION_ROW_CLASS}`}
+          className={`flex items-center justify-between gap-6 px-4 py-3.5 ${APPEARANCE_OPTION_ROW_CLASS}`}
         >
-          <div>
-            <div className="flex items-center gap-3">
-              <LucideIcons.Sparkles
-                className="h-4 w-4 shrink-0 text-muted-foreground"
-                strokeWidth={1.75}
-              />
-              <Label htmlFor="random-icon-on-create" className="cursor-pointer">
+          <div className="flex min-w-0 items-center gap-3">
+            <SettingsIconWell>
+              <LucideIcons.Sparkles className="h-4 w-4" strokeWidth={1.75} />
+            </SettingsIconWell>
+            <div className="min-w-0">
+              <Label
+                htmlFor="random-icon-on-create"
+                className="block cursor-pointer text-[14px] font-medium leading-[1.35] text-foreground"
+              >
                 新建笔记随机图标
               </Label>
+              <p className="mt-0.5 text-[12px] leading-[1.4] text-muted-foreground">
+                新建笔记时自动选一个图标。本地文件同样生效，文件夹不受影响。
+              </p>
             </div>
-            <p className="mt-1 pl-7 text-xs text-muted-foreground">
-              新建笔记时自动选一个图标。本地文件同样生效，文件夹不受影响。
-            </p>
           </div>
           <Switch
             id="random-icon-on-create"
             checked={randomIconOnCreate}
             onCheckedChange={setRandomIconOnCreate}
-            className={APPEARANCE_SWITCH_CLASS}
           />
         </div>
       </SettingsSectionCard>
@@ -638,10 +650,10 @@ export function SettingsAppearance({
               selected={displayedCodeStyle === t.value}
               onClick={() => setCodeStyle(t.value)}
               className={cn(
-                "flex items-center gap-3 rounded-[12px] border px-3 py-3 transition-colors duration-100",
+                "flex items-center gap-3 rounded-[12px] border px-3.5 py-3 transition-[background-color,border-color] duration-150",
                 displayedCodeStyle === t.value
                   ? "border-transparent bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)]"
-                  : "border-transparent bg-[hsl(var(--goose-selected-bg)/0.48)] hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)] dark:bg-[hsl(var(--foreground)/0.08)]",
+                  : "border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] hover:border-[var(--goose-clay-card-hover-border)] hover:bg-[var(--goose-clay-card-hover-bg)] hover:text-foreground",
               )}
             >
               <LucideIcons.Code2 className="h-5 w-5 shrink-0" />

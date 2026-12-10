@@ -54,18 +54,18 @@ export function SettingsScaffold({
 
   return (
     <div className="workspace-shell flex h-full flex-col bg-[hsl(var(--goose-shell-bg))] text-foreground">
-      <div className="flex h-14 w-full items-center justify-between gap-8 bg-[hsl(var(--goose-shell-bg))] px-6">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[hsl(var(--goose-selected-bg))]">
-            <SettingsIcon className="h-4 w-4 text-foreground/80" />
+      <div className="flex h-[52px] w-full shrink-0 items-center justify-between gap-8 border-b border-[var(--goose-divider-subtle)] bg-[var(--goose-settings-header-bg)] px-5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[var(--goose-surface-hover)] text-foreground">
+            <SettingsIcon className="h-4 w-4" strokeWidth={1.75} />
           </div>
-          <h1 className="truncate text-lg font-semibold leading-none text-foreground">
+          <h1 className="truncate text-[15px] font-semibold leading-none tracking-[-0.01em] text-foreground">
             设置
           </h1>
         </div>
         <button
           type="button"
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:bg-[var(--goose-icon-chip-on-selected)] hover:text-[var(--goose-interactive-selected-fg)] dark:hover:bg-[var(--goose-interactive-hover)]"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-muted-foreground transition-none hover:bg-[var(--goose-interactive-hover)] hover:text-foreground"
           aria-label="关闭"
           onClick={onClose}
         >
@@ -73,52 +73,52 @@ export function SettingsScaffold({
         </button>
       </div>
 
-      <div className="workspace-stage min-h-0 flex-1 flex-col overflow-hidden p-3 md:flex-row">
-        <div className="workspace-main-sheet flex w-full shrink-0 flex-col md:w-60 overflow-hidden rounded-[16px] bg-[hsl(var(--goose-shell-bg))]">
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden p-3 md:flex-row">
+        <aside className="flex w-full shrink-0 flex-col py-1 md:w-[224px]">
           <nav
             aria-label="设置分类"
-            className="flex gap-1 overflow-x-auto p-3 md:block md:flex-1 md:space-y-1"
+            className="flex gap-1 overflow-x-auto md:block md:flex-1 md:space-y-1"
           >
             {tabs.map((tab) => {
               const Icon = tab.icon;
+              const isSelected = activeTab === tab.id;
               return (
-                <Button
+                <button
                   key={tab.id}
                   type="button"
-                  variant="ghost"
-                  size="sm"
                   onClick={() => handleTabChange(tab.id)}
                   className={cn(
-                    "h-auto w-auto shrink-0 justify-start gap-3 md:w-full rounded-[10px] px-3 py-2.5 text-sm transition-colors duration-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                    activeTab === tab.id
-                      ? "bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)]"
-                      : "text-muted-foreground hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)]",
+                    "flex h-auto w-auto shrink-0 cursor-pointer items-center justify-start gap-2.5 rounded-[10px] px-3 py-2.5 text-[14px] transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:w-full",
+                    isSelected
+                      ? "bg-[var(--goose-interactive-selected)] font-medium text-[var(--goose-interactive-selected-fg)]"
+                      : "font-normal text-muted-foreground hover:bg-[var(--goose-interactive-hover)] hover:text-foreground",
                   )}
                 >
-                  <Icon className="h-4 w-4" />
-                  <span className="font-medium">{tab.label}</span>
-                </Button>
+                  <Icon
+                    className="h-4 w-4 shrink-0"
+                    strokeWidth={isSelected ? 1.85 : 1.75}
+                  />
+                  <span>{tab.label}</span>
+                </button>
               );
             })}
           </nav>
 
           {feedbackBanner || appsBanner ? (
-            <div className="space-y-3 p-3">
+            <div className="mt-3 space-y-3">
               {feedbackBanner}
               {appsBanner}
             </div>
           ) : null}
-        </div>
+        </aside>
 
-        <div className="workspace-main-sheet min-h-0 min-w-0 flex-1 overflow-hidden rounded-[18px]">
-          <div className="workspace-editor-surface h-full overflow-hidden rounded-[16px]">
-            <div
-              ref={scrollContainerRef}
-              onScroll={handleScroll}
-              className="h-full overflow-y-auto p-4 md:p-6"
-            >
-              <div className="mx-auto w-full max-w-5xl">{children}</div>
-            </div>
+        <div className="min-h-0 min-w-0 flex-1 overflow-hidden rounded-[16px] bg-[hsl(var(--goose-editor-bg))] shadow-[var(--goose-main-sheet-shadow)]">
+          <div
+            ref={scrollContainerRef}
+            onScroll={handleScroll}
+            className="h-full overflow-y-auto px-5 pt-5 pb-8 md:px-9 md:pt-6"
+          >
+            <div className="mx-auto w-full max-w-[740px]">{children}</div>
           </div>
         </div>
       </div>
