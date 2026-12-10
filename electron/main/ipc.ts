@@ -23,7 +23,18 @@ import {
   userDataRoot,
 } from "./allowlist";
 import { registerOpenMarkdownIpc } from "./openMarkdownFiles";
-import { listOpenApps, openTerminalAtPath, openWithApp } from "./apps";
+import {
+  listAvailableOpenApps,
+  listCustomOpenApps,
+  listOpenApps,
+  openTerminalAtPath,
+  openWithApp,
+  selectCustomOpenApp,
+} from "./apps";
+import type {
+  LocalFolderOpenAppCandidate,
+  LocalFolderOpenAppKind,
+} from "../../src/lib/local-folder-open-apps";
 import { registerHotkeys, pauseGlobalHotkeys, resumeGlobalHotkeys } from "./hotkeys";
 import {
   getAccessibilityStatus,
@@ -469,21 +480,48 @@ export function registerIpcHandlers(): void {
     shell.showItemInFolder(target);
   });
 
-  ipcMain.handle("desktop:listOpenApps", async () => listOpenApps());
+  ipcMain.handle("desktop:listOpenApps", async (_event, forceRefresh?: boolean) =>
+    listOpenApps(Boolean(forceRefresh)),
+  );
+
+  ipcMain.handle(
+    "desktop:listAvailableOpenApps",
+    async (
+      _event,
+      candidates: LocalFolderOpenAppCandidate[],
+      options?: { forceRefresh?: boolean },
+    ) => listAvailableOpenApps(candidates, options),
+  );
+
+  ipcMain.handle(
+    "desktop:listCustomOpenApps",
+    async (_event, kind: LocalFolderOpenAppKind) => listCustomOpenApps(kind),
+  );
+
+  ipcMain.handle(
+    "desktop:selectOpenApp",
+    async (event, kind: LocalFolderOpenAppKind) => {
+      const win = senderWindow(event) ?? getMainWindow();
+      return selectCustomOpenApp(win, kind);
+    },
+  );
 
   ipcMain.handle("desktop:openWithApp", async (_event, appName: string, p: string) => {
     const target = assertAllowed(p);
-    if (!openWithApp(appName, target)) {
+    if (!(await openWithApp(appName, target))) {
       throw new Error("无法用指定应用打开");
     }
   });
 
-  ipcMain.handle("desktop:openTerminalAtPath", async (_event, p: string) => {
-    const target = assertAllowed(p);
-    if (!openTerminalAtPath(target)) {
-      throw new Error("无法在该路径打开终端");
-    }
-  });
+  ipcMain.handle(
+    "desktop:openTerminalAtPath",
+    async (_event, p: string, terminal?: string) => {
+      const target = assertAllowed(p);
+      if (!(await openTerminalAtPath(target, terminal))) {
+        throw new Error("无法在该路径打开终端");
+      }
+    },
+  );
 
   ipcMain.handle("desktop:writeText", async (_event, t: string) => {
     clipboard.writeText(t ?? "");

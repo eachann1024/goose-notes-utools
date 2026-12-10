@@ -8,6 +8,7 @@ export {}
 declare global {
   const ACCENT_COLORS: typeof import('./stores/settings/index').ACCENT_COLORS
   const AI_PROVIDER_PRESETS: typeof import('./lib/ai-provider/index').AI_PROVIDER_PRESETS
+  const ALL_LOCAL_FOLDER_OPEN_APP_CANDIDATES: typeof import('./lib/local-folder-open-apps').ALL_LOCAL_FOLDER_OPEN_APP_CANDIDATES
   const AUTO_CLOSE_INACTIVE_TABS_HOURS_DEFAULT: typeof import('./stores/settings/index').AUTO_CLOSE_INACTIVE_TABS_HOURS_DEFAULT
   const AUTO_CLOSE_INACTIVE_TABS_HOURS_MAX: typeof import('./stores/settings/index').AUTO_CLOSE_INACTIVE_TABS_HOURS_MAX
   const AUTO_CLOSE_INACTIVE_TABS_HOURS_MIN: typeof import('./stores/settings/index').AUTO_CLOSE_INACTIVE_TABS_HOURS_MIN
@@ -18,6 +19,7 @@ declare global {
   const Button: typeof import('./components/ui/button').Button
   const CARD_THEMES: typeof import('./lib/imageExport/index').CARD_THEMES
   const CONVERSATION_STALE_MS: typeof import('./stores/useNotebookAiChats').CONVERSATION_STALE_MS
+  const CUSTOM_OPEN_APP_PREFIX: typeof import('./lib/local-folder-open-apps').CUSTOM_OPEN_APP_PREFIX
   const Command: typeof import('./components/ui/command').Command
   const CommandDialog: typeof import('./components/ui/command').CommandDialog
   const CommandEmpty: typeof import('./components/ui/command').CommandEmpty
@@ -285,6 +287,7 @@ declare global {
   const extractClipboardImageFiles: typeof import('./components/editor/utils/pasteClipboardImage').extractClipboardImageFiles
   const extractFirstHeadingText: typeof import('./lib/local-title-binding').extractFirstHeadingText
   const extractFrontmatter: typeof import('./lib/markdown-raw-guard').extractFrontmatter
+  const extractOpenAppNameFromPath: typeof import('./lib/local-folder-open-apps').extractOpenAppNameFromPath
   const extractPlainText: typeof import('./components/editor/utils/blocknote-content/index').extractPlainText
   const extractStructureSummary: typeof import('./components/editor/utils/content-text-extractor').extractStructureSummary
   const extractTextFromContent: typeof import('./components/editor/utils/content-text-extractor').extractTextFromContent
@@ -328,6 +331,7 @@ declare global {
   const getContentSignature: typeof import('./components/editor/utils/blocknote-content/index').getContentSignature
   const getCustomAIApiKey: typeof import('./lib/ai-provider/index').getCustomAIApiKey
   const getCustomAIBaseURL: typeof import('./lib/ai-provider/index').getCustomAIBaseURL
+  const getCustomOpenAppPath: typeof import('./lib/local-folder-open-apps').getCustomOpenAppPath
   const getDbStorageItem: typeof import('./lib/storage').getDbStorageItem
   const getDefaultCustomAIBaseURL: typeof import('./lib/ai-provider/index').getDefaultCustomAIBaseURL
   const getEditorFontFamilies: typeof import('./lib/fontLoader').getEditorFontFamilies
@@ -393,6 +397,7 @@ declare global {
   const isBackupFileName: typeof import('./lib/webdavSync').isBackupFileName
   const isBlockNoteContent: typeof import('./components/editor/utils/blocknote-content/index').isBlockNoteContent
   const isBottomEditorBlankClick: typeof import('./components/editor/utils/selection').isBottomEditorBlankClick
+  const isCustomOpenAppValue: typeof import('./lib/local-folder-open-apps').isCustomOpenAppValue
   const isDeepSeekProModel: typeof import('./lib/ai-provider/index').isDeepSeekProModel
   const isDescendantPage: typeof import('./lib/local-folder-target').isDescendantPage
   const isDiskContentMatchingSnapshot: typeof import('./lib/local-md-snapshot').isDiskContentMatchingSnapshot
@@ -450,6 +455,7 @@ declare global {
   const looksLikeBlockStructure: typeof import('./components/editor/utils/clipboard').looksLikeBlockStructure
   const looksLikeMarkdownFragment: typeof import('./components/editor/utils/clipboard').looksLikeMarkdownFragment
   const looksLikeMermaidDiagram: typeof import('./components/editor/utils/clipboard').looksLikeMermaidDiagram
+  const makeCustomOpenAppId: typeof import('./lib/local-folder-open-apps').makeCustomOpenAppId
   const markSelfWrite: typeof import('./lib/local-md-snapshot').markSelfWrite
   const markStartupSettling: typeof import('./lib/appearance').markStartupSettling
   const markUserInteraction: typeof import('./lib/editor-interaction-signal').markUserInteraction

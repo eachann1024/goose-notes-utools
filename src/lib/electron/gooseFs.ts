@@ -394,23 +394,45 @@ export const electronGooseFs = {
     }
   },
 
-  listAvailableOpenApps: async <T extends { appName: string; aliases?: string[] }>(
+  listAvailableOpenApps: async <
+    T extends {
+      id: string;
+      appName: string;
+      aliases?: string[];
+      bundleIds?: string[];
+      commands?: string[];
+      kind: string;
+    },
+  >(
     candidates: T[],
+    options?: { forceRefresh?: boolean },
   ): Promise<T[]> => {
     const api = getGooseDesktop();
-    if (!api) return [];
-    try {
-      const installed = await api.listOpenApps();
-      const names = new Set(installed.map((app) => normalizeAppName(app.name)));
-      return candidates.filter((candidate) => {
-        const aliases = candidate.aliases ?? [];
-        const options = [candidate.appName, ...aliases].map(normalizeAppName);
-        return options.some((name) => names.has(name));
-      });
-    } catch (err) {
-      console.warn("[electron-gooseFs] listAvailableOpenApps 失败", err);
-      return [];
+    if (!api) {
+      throw new Error("desktop bridge 不可用");
     }
+    if (typeof api.listAvailableOpenApps === "function") {
+      return await api.listAvailableOpenApps(candidates, options);
+    }
+    const installed = await api.listOpenApps(options?.forceRefresh);
+    const names = new Set(installed.map((app) => normalizeAppName(app.name)));
+    return candidates.filter((candidate) => {
+      const aliases = candidate.aliases ?? [];
+      const opts = [candidate.appName, ...aliases].map(normalizeAppName);
+      return opts.some((name) => names.has(name));
+    });
+  },
+  listCustomOpenApps: async (kind: "file-manager" | "editor" | "terminal") => {
+    const api = getGooseDesktop();
+    if (!api?.listCustomOpenApps) return [];
+    return await api.listCustomOpenApps(kind);
+  },
+  selectCustomOpenApp: async (kind: "file-manager" | "editor" | "terminal") => {
+    const api = getGooseDesktop();
+    if (!api?.selectOpenApp) {
+      throw new Error("当前环境不支持选择应用");
+    }
+    return await api.selectOpenApp(kind);
   },
   openWithApp: async (path: string, app: string) => {
     const api = getGooseDesktop();
@@ -422,11 +444,11 @@ export const electronGooseFs = {
       return false;
     }
   },
-  openTerminalAtPath: async (path: string, _terminal?: string) => {
+  openTerminalAtPath: async (path: string, terminal?: string) => {
     const api = getGooseDesktop();
     if (!api) return false;
     try {
-      await api.openTerminalAtPath(path);
+      await api.openTerminalAtPath(path, terminal);
       return true;
     } catch {
       return false;
