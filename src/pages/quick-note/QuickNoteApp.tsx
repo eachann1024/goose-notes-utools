@@ -7,14 +7,7 @@ import {
   type CSSProperties,
 } from "react";
 import { useShallow } from "zustand/react/shallow";
-import {
-  ArrowDownToLine,
-  ArrowUpRight,
-  CircleHelp,
-  Pencil,
-  Sparkles,
-  X,
-} from "lucide-react";
+import { ArrowDownToLine, CircleHelp, X } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 import {
   useQuickNote,
@@ -56,20 +49,12 @@ import {
 } from "./quickNoteShortcuts";
 import { isImeKeyboardEvent } from "@/hooks/useImeInput";
 import { formatShortcut, getPlatformKind } from "@/lib/utils";
-import { openExternalUrl } from "@/lib/openExternalUrl";
-import {
-  readPersistentDismissState,
-  writePersistentDismissState,
-} from "@/lib/dismiss-state";
 import { useSettings, EDITOR_FONT_SIZE_DEFAULT } from "@/stores/settings";
 import {
   computeEditorUiScale,
   EDITOR_UI_SCALE_CHANGE_EVENT,
 } from "@/lib/appearance";
 import { applyFontVariables } from "@/lib/fontLoader";
-
-const QUICKNOTE_STORE_HINT_ID = "quicknote-note-store-hint";
-const GOOSE_NOTE_STORE_URL = "https://block.cooool.top/";
 
 const POSITION_POLL_IDLE_MS = 500;
 const POSITION_POLL_DRAG_MS = 120;
@@ -152,9 +137,6 @@ export function QuickNoteApp() {
    */
   const [previewSlot, setPreviewSlot] = useState<QuickNoteSlot | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [showStoreHint, setShowStoreHint] = useState(
-    () => !readPersistentDismissState(QUICKNOTE_STORE_HINT_ID),
-  );
   const [renamingSlot, setRenamingSlot] = useState<QuickNoteSlot | null>(null);
   const [renameValue, setRenameValue] = useState("");
   const renameInputRef = useRef<HTMLInputElement>(null);
@@ -175,7 +157,6 @@ export function QuickNoteApp() {
           ? `${formatShortcut("Mod+Plus", platform)} / -`
           : "Ctrl + +/-",
       close: formatShortcut("Esc", platform),
-      saveToNotes: formatShortcut("Mod+S", platform),
     };
   }, []);
 
@@ -387,16 +368,6 @@ export function QuickNoteApp() {
     [flushEditor, setActiveSlot],
   );
 
-  const handleHelpOpenChange = useCallback(
-    (open: boolean) => {
-      setHelpOpen(open);
-      if (open || !showStoreHint) return;
-      writePersistentDismissState(QUICKNOTE_STORE_HINT_ID, true);
-      setShowStoreHint(false);
-    },
-    [showStoreHint],
-  );
-
   /** 拖动预览：只改显示槽，不写 activeSlot。 */
   const handlePreviewSlot = useCallback(
     (slot: QuickNoteSlot | null) => {
@@ -452,7 +423,7 @@ export function QuickNoteApp() {
   // 强制置顶（无失焦自动隐藏）：小窗常驻最前层，置顶由主窗 preload 在创建时设定，
   // 失焦不再触发隐藏——点窗外不会收起，只能 Esc / 关闭按钮收起。
 
-  // 键盘：Esc 收起；macOS Cmd / Windows Alt+1~5 切换便签；Cmd/Ctrl+S 存到笔记；
+  // 键盘：Esc 收起；macOS Cmd / Windows Alt+1~5 切换便签；
   // Cmd/Ctrl+Z 超长期撤销；Cmd/Ctrl+Shift+Z / Cmd/Ctrl+Y 重做；Cmd/Ctrl +/- 缩放（0 复位）。
   useEffect(() => {
     const onShortcutKeyDown = (e: KeyboardEvent) => {
@@ -472,18 +443,10 @@ export function QuickNoteApp() {
         return;
       }
 
-      // 仅在按下 Cmd（macOS）/ Ctrl 时处理保存、缩放与撤销。
+      // 仅在按下 Cmd（macOS）/ Ctrl 时处理缩放与撤销。
       if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
 
       const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-
-      // Mod+S 在小窗未被占用（删除线是 Mod+Shift+S）。跟随 canSaveToNotes。
-      if (canSaveToNotes && !e.shiftKey && !e.repeat && key === "s") {
-        e.preventDefault();
-        e.stopPropagation();
-        handleSaveToNotes();
-        return;
-      }
 
       // 超长期撤销/重做：未被浮层消费时拦截默认行为，走持久化栈。
       if (key === "z") {
@@ -539,8 +502,6 @@ export function QuickNoteApp() {
       window.removeEventListener("keydown", onEscapeKeyDown);
     };
   }, [
-    canSaveToNotes,
-    handleSaveToNotes,
     handleSwitchSlot,
     handleUndo,
     handleRedo,
@@ -688,12 +649,11 @@ export function QuickNoteApp() {
           <button
             type="button"
             aria-label="修改标签名称"
-            title={`${displaySlotName} · 修改标签名称`}
+            title={`${displaySlotName} · 点击修改名称`}
             className="quicknote-slot-name-display quicknote-titlebar-btn"
             style={{ WebkitAppRegion: "no-drag" } as CSSProperties}
             onClick={() => startRename(activeSlot)}
           >
-            <span className="quicknote-slot-name-dot" aria-hidden="true" />
             <span
               key={`${displaySlot}-${displaySlotName}`}
               className="quicknote-slot-name-text"
@@ -738,12 +698,10 @@ export function QuickNoteApp() {
                     />
                   </button>
                 </TooltipTrigger>
-                <TooltipContent side="bottom">
-                  存到笔记（{helpShortcuts.saveToNotes}）
-                </TooltipContent>
+                <TooltipContent side="bottom">存入主笔记</TooltipContent>
               </Tooltip>
             ) : null}
-            <Popover open={helpOpen} onOpenChange={handleHelpOpenChange}>
+            <Popover open={helpOpen} onOpenChange={setHelpOpen}>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <PopoverTrigger asChild>
@@ -766,24 +724,9 @@ export function QuickNoteApp() {
                 align="end"
                 side="bottom"
                 collisionPadding={8}
-                className="quicknote-help-popover w-[248px] rounded-[14px] border-[var(--goose-menu-ring)] p-2.5 text-xs"
+                className="quicknote-help-popover w-[236px] rounded-[14px] border-[var(--goose-menu-ring)] px-3 py-2.5 text-xs"
                 onCloseAutoFocus={(event) => event.preventDefault()}
               >
-                <button
-                  type="button"
-                  className="quicknote-help-rename flex w-full items-center gap-2 text-left text-xs text-foreground"
-                  onClick={() => startRename(activeSlot)}
-                >
-                  <span className="quicknote-help-rename-icon">
-                    <Pencil className="h-3 w-3 shrink-0" />
-                  </span>
-                  <span className="min-w-0 flex-1 truncate font-medium">
-                    重命名便签
-                  </span>
-                  <span className="max-w-20 truncate text-[11px] text-muted-foreground">
-                    {getQuickNoteSlotName(activeSlot, slotNames)}
-                  </span>
-                </button>
                 <div className="quicknote-help-shortcuts">
                   <div
                     className="quicknote-help-shortcut-row"
@@ -798,12 +741,20 @@ export function QuickNoteApp() {
                       {helpShortcuts.switchSlots}
                     </kbd>
                   </div>
+                  <div className="quicknote-help-shortcut-row">
+                    <span>重命名便签</span>
+                    <span className="quicknote-help-hint">点击左上角名称</span>
+                  </div>
                   {canSaveToNotes ? (
                     <div className="quicknote-help-shortcut-row">
                       <span>存入主笔记</span>
-                      <kbd className="quicknote-help-kbd">
-                        {helpShortcuts.saveToNotes}
-                      </kbd>
+                      <span className="quicknote-help-hint">
+                        <span>点击右上角</span>
+                        <ArrowDownToLine
+                          className="h-[11px] w-[11px] shrink-0"
+                          strokeWidth={1.9}
+                        />
+                      </span>
                     </div>
                   ) : null}
                   <div className="quicknote-help-shortcut-row">
@@ -817,32 +768,6 @@ export function QuickNoteApp() {
                     </kbd>
                   </div>
                 </div>
-                {showStoreHint ? (
-                  <div className="quicknote-help-store">
-                    <button
-                      type="button"
-                      className="quicknote-help-store-btn"
-                      onClick={() => openExternalUrl(GOOSE_NOTE_STORE_URL)}
-                    >
-                      <span
-                        className="quicknote-help-store-badge"
-                        aria-hidden="true"
-                      >
-                        <Sparkles
-                          className="h-[11px] w-[11px]"
-                          strokeWidth={2}
-                        />
-                      </span>
-                      <span className="min-w-0 flex-1 truncate text-left font-medium">
-                        鹅的笔记 完整版
-                      </span>
-                      <ArrowUpRight
-                        className="h-[13px] w-[13px] shrink-0"
-                        strokeWidth={1.8}
-                      />
-                    </button>
-                  </div>
-                ) : null}
               </PopoverContent>
             </Popover>
             <Tooltip>
