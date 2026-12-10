@@ -171,9 +171,11 @@ export function resolveAccentRuntimeTokens(
     ACCENT_RUNTIME_TOKENS[accentColor] ?? ACCENT_RUNTIME_TOKENS.ocean;
   const theme = isDark ? tokens.dark : tokens.light;
   const selected = theme["--goose-interactive-selected"];
+  // 方案三：悬停暖灰与选中强调色彻底分离，不随强调色变成同色。
+  const hover = isDark ? "#2c2c2a" : "#e9e9e6";
   return {
     ...theme,
-    "--goose-interactive-hover": selected,
+    "--goose-interactive-hover": hover,
     "--goose-icon-chip-on-selected": selected,
   };
 }

@@ -299,7 +299,7 @@ function PopoverAction({
       {...props}
       type="button"
       className={cn(
-        "relative flex w-full cursor-default select-none items-center gap-2 rounded-[10px] px-2 py-1.5 text-left text-[13px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)] disabled:pointer-events-none disabled:opacity-50",
+        "relative flex w-full cursor-default select-none items-center gap-2 rounded-[9px] px-2.5 py-1.5 text-left text-[13px] outline-none transition-none focus-visible:ring-2 focus-visible:ring-ring hover:bg-[var(--goose-surface-hover)] hover:text-foreground active:bg-[var(--goose-surface-active)] disabled:pointer-events-none disabled:opacity-50",
         className,
       )}
       onClick={(event) => {

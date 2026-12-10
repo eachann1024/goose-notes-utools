@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Toaster as Sonner, toast as sonnerToast } from "sonner";
 import type { ExternalToast } from "sonner";
-import { X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
@@ -17,23 +17,31 @@ const defaultToastClassNames = {
   //    toast（data-visible=false），强制不透明会让"幽灵 toast"留在屏幕上且点不动。
   // 3. 宽度由 goose-toast.css 控制：max-content + max-width，避免固定宽。
   toast:
-    // uTools 旧内核不支持 hsl(var(--x)/alpha)，避免 bg-*/95、border-*/70 退化成实色
-    "group goose-toast !bg-[rgba(255,255,255,0.95)] dark:!bg-[rgba(18,18,20,0.92)] !text-foreground !border !border-[rgba(15,23,42,0.12)] dark:!border-[rgba(255,255,255,0.14)] !shadow-[0_10px_26px_rgba(2,6,23,0.14)] dark:!shadow-[0_10px_28px_rgba(2,6,23,0.42)] backdrop-blur-md !rounded-xl !px-3.5 !py-2 !font-medium !text-sm !overflow-visible",
-  title: "!text-foreground !opacity-100 !font-semibold",
-  description: "!text-muted-foreground",
+    // 方案三：白纸（深色暖深纸）+ 细描边 + 柔投影，实色兼容 Electron 旧内核
+    "group goose-toast !bg-[hsl(var(--popover))] !text-foreground !border !border-[hsl(var(--border))] !shadow-[0_12px_28px_rgba(15,23,42,0.13),0_2px_6px_rgba(15,23,42,0.06)] dark:!shadow-[0_12px_28px_rgba(0,0,0,0.42),0_2px_6px_rgba(0,0,0,0.24)] !rounded-[12px] !py-2.5 !pl-3 !pr-2.5 !font-medium !text-[13px] !overflow-visible",
+  title: "!text-foreground !opacity-100 !font-medium !text-[13px]",
+  description: "!text-muted-foreground !text-xs",
   actionButton:
-    "!bg-primary !text-primary-foreground hover:!brightness-95 !rounded-md !px-2.5 !h-7 !text-xs !font-semibold !border !border-[rgba(15,23,42,0.12)] transition-[background-color,filter,opacity] duration-100",
+    "!bg-primary !text-primary-foreground hover:!brightness-95 !rounded-[8px] !px-2.5 !h-7 !text-xs !font-medium !border !border-transparent transition-[background-color,filter,opacity] duration-100",
   cancelButton:
-    "!bg-muted !text-muted-foreground hover:!brightness-95 !rounded-md !px-2.5 !h-7 !text-xs !font-medium transition-[background-color,filter,opacity] duration-100",
-  // 轻量关闭：无粗边框，默认细 X，hover 才淡底高亮
+    "!bg-muted !text-muted-foreground hover:!brightness-95 !rounded-[8px] !px-2.5 !h-7 !text-xs !font-medium transition-[background-color,filter,opacity] duration-100",
+  // 轻量关闭：默认细 X，悬停圆斑高亮
   // 不加 !bg-transparent（@layer utilities !important 会压过 goose-toast.css 的 :hover 背景）
   closeButton:
-    "goose-toast-close !absolute !left-auto !right-1.5 !top-2 !transform-none !translate-x-0 !translate-y-0 !h-[22px] !w-[22px] !rounded-full !border-0 !opacity-55 hover:!opacity-100 !text-muted-foreground hover:!text-foreground !transition-[background-color,color,opacity] !duration-100 !cursor-pointer !shadow-none",
+    "goose-toast-close !absolute !left-auto !right-2 !top-2 !transform-none !translate-x-0 !translate-y-0 !h-6 !w-6 !rounded-full !border-0 !opacity-70 hover:!opacity-100 !text-muted-foreground hover:!text-foreground !transition-none !cursor-pointer !shadow-none",
   error:
     "goose-toast-error !border-[rgba(200,25,46,0.18)] dark:!border-[rgba(255,109,125,0.18)]",
   success: "goose-toast-success",
   icon: "goose-toast-icon",
 } satisfies NonNullable<ToasterProps["toastOptions"]>["classNames"];
+
+function SuccessToastIcon() {
+  return (
+    <span className="goose-toast-success-mark" aria-hidden="true">
+      <Check className="h-3 w-3" strokeWidth={2.6} />
+    </span>
+  );
+}
 
 function ErrorToastIcon() {
   return (
@@ -44,7 +52,7 @@ function ErrorToastIcon() {
 }
 
 function CloseToastIcon() {
-  return <X className="pointer-events-none h-3 w-3" strokeWidth={2.25} />;
+  return <X className="pointer-events-none h-3.5 w-3.5" strokeWidth={2.1} />;
 }
 
 function successToast(message: ToastMessage, data?: ExternalToast) {
@@ -104,6 +112,7 @@ const Toaster = ({
         icons={{
           ...icons,
           close: <CloseToastIcon />,
+          success: <SuccessToastIcon />,
           error: <ErrorToastIcon />,
         }}
         toastOptions={{

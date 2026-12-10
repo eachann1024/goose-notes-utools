@@ -437,15 +437,17 @@
  background: var(--goose-primary-hover-bg) !important;
 }
 
-/* 成功态：勾号保持 success 语义，附带操作按钮使用产品强调色。 */
+/* 成功态：方案三白纸 + 实心强调色圆标，附带操作按钮使用产品强调色。 */
 .goose-toaster [data-sonner-toast].goose-toast-success,
 .goose-toaster [data-sonner-toast][data-type="success"],
 [data-sonner-toaster] [data-sonner-toast].goose-toast-success,
 [data-sonner-toaster] [data-sonner-toast][data-type="success"] {
- background: rgba(255, 255, 255, 0.95) !important;
- border-color: rgba(15, 23, 42, 0.12) !important;
- color: #1f1f1f !important;
- box-shadow: 0 10px 26px rgba(2, 6, 23, 0.14) !important;
+ background: hsl(var(--popover)) !important;
+ border-color: hsl(var(--border)) !important;
+ color: hsl(var(--foreground)) !important;
+ box-shadow:
+  0 12px 28px rgba(15, 23, 42, 0.13),
+  0 2px 6px rgba(15, 23, 42, 0.06) !important;
 }
 
 .dark .goose-toaster [data-sonner-toast].goose-toast-success,
@@ -456,10 +458,12 @@
  [data-sonner-toast].goose-toast-success,
 [data-sonner-toaster][data-sonner-theme="dark"]
  [data-sonner-toast][data-type="success"] {
- background: rgba(18, 18, 20, 0.92) !important;
- border-color: rgba(255, 255, 255, 0.14) !important;
- color: #f4f4f5 !important;
- box-shadow: 0 10px 28px rgba(2, 6, 23, 0.42) !important;
+ background: hsl(var(--popover)) !important;
+ border-color: hsl(var(--border)) !important;
+ color: hsl(var(--foreground)) !important;
+ box-shadow:
+  0 12px 28px rgba(0, 0, 0, 0.42),
+  0 2px 6px rgba(0, 0, 0, 0.24) !important;
 }
 
 .goose-toaster [data-sonner-toast].goose-toast-success [data-title],
@@ -477,7 +481,7 @@
 [data-sonner-toaster]
  [data-sonner-toast][data-type="success"]
  [data-description] {
- color: rgba(63, 63, 70, 0.78) !important;
+ color: hsl(var(--muted-foreground)) !important;
 }
 
 .dark .goose-toaster [data-sonner-toast].goose-toast-success [data-description],
@@ -499,60 +503,36 @@
 [data-sonner-toaster][data-sonner-theme="dark"]
  [data-sonner-toast][data-type="success"]
  [data-description] {
- color: rgba(228, 228, 231, 0.72) !important;
+ color: hsl(var(--muted-foreground)) !important;
 }
 
-/* 成功勾号不随强调色变化。 */
+/* 成功标：20px 实心强调色圆底 + 白色细勾，跟随产品强调色。 */
 .goose-toaster [data-sonner-toast].goose-toast-success [data-icon],
 .goose-toaster [data-sonner-toast][data-type="success"] [data-icon],
 [data-sonner-toaster] [data-sonner-toast].goose-toast-success [data-icon],
 [data-sonner-toaster] [data-sonner-toast][data-type="success"] [data-icon] {
- color: var(--goose-color-success) !important;
+ width: 20px !important;
+ height: 20px !important;
+ margin-top: calc((1.5em - 20px) / 2) !important;
+ margin-bottom: 0 !important;
+ margin-left: 0 !important;
+ margin-right: 0 !important;
 }
 
-.goose-toaster [data-sonner-toast].goose-toast-success [data-icon] svg,
-.goose-toaster [data-sonner-toast][data-type="success"] [data-icon] svg,
-[data-sonner-toaster] [data-sonner-toast].goose-toast-success [data-icon] svg,
-[data-sonner-toaster] [data-sonner-toast][data-type="success"] [data-icon] svg {
- color: var(--goose-color-success) !important;
- stroke: var(--goose-color-success) !important;
+.goose-toast-success-mark {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ width: 20px;
+ height: 20px;
+ border-radius: 999px;
+ background: hsl(var(--primary));
+ color: hsl(var(--primary-foreground));
 }
 
-.dark .goose-toaster [data-sonner-toast].goose-toast-success [data-icon],
-.dark .goose-toaster [data-sonner-toast][data-type="success"] [data-icon],
-.dark [data-sonner-toaster] [data-sonner-toast].goose-toast-success [data-icon],
-.dark
- [data-sonner-toaster]
- [data-sonner-toast][data-type="success"]
- [data-icon],
-[data-sonner-toaster][data-sonner-theme="dark"]
- [data-sonner-toast].goose-toast-success
- [data-icon],
-[data-sonner-toaster][data-sonner-theme="dark"]
- [data-sonner-toast][data-type="success"]
- [data-icon],
-.dark .goose-toaster [data-sonner-toast].goose-toast-success [data-icon] svg,
-.dark .goose-toaster [data-sonner-toast][data-type="success"] [data-icon] svg,
-.dark
- [data-sonner-toaster]
- [data-sonner-toast].goose-toast-success
- [data-icon]
- svg,
-.dark
- [data-sonner-toaster]
- [data-sonner-toast][data-type="success"]
- [data-icon]
- svg,
-[data-sonner-toaster][data-sonner-theme="dark"]
- [data-sonner-toast].goose-toast-success
- [data-icon]
- svg,
-[data-sonner-toaster][data-sonner-theme="dark"]
- [data-sonner-toast][data-type="success"]
- [data-icon]
- svg {
- color: var(--goose-color-success) !important;
- stroke: var(--goose-color-success) !important;
+.goose-toast-success-mark svg {
+ color: hsl(var(--primary-foreground)) !important;
+ stroke: hsl(var(--primary-foreground)) !important;
 }
 
 /* 成功操作（如「撤回」）：浅底与选中态一致。 */

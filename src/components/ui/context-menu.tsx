@@ -349,7 +349,7 @@ type MenuItemProps = Omit<
   "onSelect"
 > & { inset?: boolean; onSelect?: (event: Event) => void };
 const itemClass =
-  "goose-menu-item relative flex w-full cursor-default select-none items-center gap-2 px-2 py-0 text-left text-sm leading-5 outline-none transition-colors data-[highlighted]:text-[var(--goose-interactive-selected-fg)] disabled:pointer-events-none disabled:opacity-50";
+  "goose-menu-item relative flex w-full cursor-default select-none items-center gap-2 px-2.5 py-1.5 text-left text-[13px] leading-5 outline-none transition-none disabled:pointer-events-none disabled:opacity-50";
 const ContextMenuItem = React.forwardRef<HTMLButtonElement, MenuItemProps>(
   (
     { className, inset, disabled, onSelect, onClick, children, ...props },
@@ -462,7 +462,7 @@ const ContextMenuContent = React.forwardRef<HTMLDivElement, ContentProps>(
     );
     if (!state.open) return null;
     const surface =
-      "goose-menu-surface min-w-[9.5rem] max-h-[calc(100vh-16px)] overflow-y-auto overscroll-contain p-1 text-popover-foreground";
+      "goose-menu-surface min-w-[9.5rem] max-h-[calc(100vh-16px)] overflow-y-auto overscroll-contain p-1.5 text-popover-foreground";
     return (
       <FloatingPortal>
         <FloatingFocusManager
@@ -526,7 +526,7 @@ function ContextMenuLabel({
     <div
       {...props}
       className={cn(
-        "px-2 py-1 text-xs font-semibold tracking-wide text-muted-foreground",
+        "px-2.5 pb-1 pt-1 text-[11px] font-medium text-muted-foreground/85",
         inset && "pl-8",
         className,
       )}

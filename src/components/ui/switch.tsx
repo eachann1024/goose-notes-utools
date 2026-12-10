@@ -13,7 +13,7 @@ const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
       type="checkbox"
       role="switch"
       className={cn(
-        "peer relative inline-block h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full border-2 border-transparent bg-input transition-colors duration-100 checked:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 before:pointer-events-none before:block before:h-5 before:w-5 before:rounded-full before:bg-background before:shadow-lg before:transition-transform before:duration-100 checked:before:translate-x-5 motion-reduce:transition-none motion-reduce:before:transition-none",
+        "peer relative inline-block h-[22px] w-[40px] shrink-0 cursor-pointer appearance-none rounded-full border-2 border-transparent bg-[var(--goose-switch-unchecked-bg)] transition-colors duration-100 checked:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 before:pointer-events-none before:block before:h-[18px] before:w-[18px] before:rounded-full before:bg-white before:shadow-[0_1px_3px_rgba(15,23,42,0.2)] before:transition-transform before:duration-100 checked:before:translate-x-[18px] motion-reduce:transition-none motion-reduce:before:transition-none",
         className,
       )}
       onChange={(event) => {

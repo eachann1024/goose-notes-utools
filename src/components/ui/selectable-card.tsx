@@ -8,7 +8,7 @@ const selectableCardVariants = cva(
       selected: {
         true: "border-transparent bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)]",
         false:
-          "border-transparent hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)]",
+          "border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] hover:border-[var(--goose-clay-card-hover-border)] hover:bg-[var(--goose-clay-card-hover-bg)] hover:text-foreground",
       },
       tone: {
         default: "",

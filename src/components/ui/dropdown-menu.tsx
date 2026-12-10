@@ -96,12 +96,11 @@ const DropdownMenuContent = React.forwardRef<HTMLElement, ContentProps>(
       }
       data-goose-floating-content=""
       className={cn(
-        "z-[20000] min-w-[9.5rem] max-h-[var(--available-height)] overflow-y-auto rounded-[14px] border-0 bg-[hsl(var(--popover))] p-1.5 text-popover-foreground outline-none",
+        "z-[20000] min-w-[9.5rem] max-h-[var(--available-height)] overflow-y-auto rounded-[14px] border border-[var(--goose-menu-ring)] bg-[hsl(var(--popover))] p-1.5 text-popover-foreground outline-none",
         !editorContext && className,
       )}
       style={{
-        boxShadow:
-          "0 14px 34px rgba(15,23,42,0.16), 0 2px 8px rgba(15,23,42,0.08)",
+        boxShadow: "var(--goose-menu-shadow)",
         ...props.style,
       }}
     >
@@ -119,7 +118,7 @@ const DropdownMenuContent = React.forwardRef<HTMLElement, ContentProps>(
   ),
 );
 const itemClass =
-  "relative flex cursor-default select-none items-center gap-2 rounded-[10px] pe-2 ps-2 py-1.5 text-[13px] outline-none transition-colors hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)] focus:bg-[var(--goose-interactive-selected)] focus:text-[var(--goose-interactive-selected-fg)] data-[hovered]:bg-[var(--goose-interactive-selected)] data-[hovered]:text-[var(--goose-interactive-selected-fg)] data-[focused]:bg-[var(--goose-interactive-selected)] data-[focused]:text-[var(--goose-interactive-selected-fg)] data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0";
+  "relative flex cursor-default select-none items-center gap-2 rounded-[10px] pe-2.5 ps-2.5 py-1.5 text-[13px] outline-none transition-none hover:bg-[var(--goose-surface-hover)] hover:text-foreground focus:bg-[var(--goose-surface-hover)] focus:text-foreground active:bg-[var(--goose-surface-active)] data-[hovered]:bg-[var(--goose-surface-hover)] data-[hovered]:text-foreground data-[focused]:bg-[var(--goose-surface-hover)] data-[focused]:text-foreground data-[selected]:bg-[var(--goose-interactive-selected)] data-[selected]:font-medium data-[selected]:text-[var(--goose-interactive-selected-fg)] aria-checked:bg-[var(--goose-interactive-selected)] aria-checked:font-medium aria-checked:text-[var(--goose-interactive-selected-fg)] data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0";
 type ItemProps = Omit<
   React.ComponentPropsWithoutRef<typeof Dropdown.Item>,
   "onSelect" | "children" | "onClick"
@@ -180,8 +179,15 @@ function DropdownMenuRadioItem({
   ...props
 }: Omit<ItemProps, "value"> & { value: string }) {
   return (
-    <DropdownMenuItem {...props} id={value} className={cn("ps-8", className)}>
-      <Dropdown.ItemIndicator />
+    <DropdownMenuItem
+      {...props}
+      id={value}
+      className={cn(
+        "ps-8 py-2 data-[selected]:[&_svg]:text-[var(--goose-interactive-selected-fg)] aria-checked:[&_svg]:text-[var(--goose-interactive-selected-fg)]",
+        className,
+      )}
+    >
+      <Dropdown.ItemIndicator className="text-[var(--goose-interactive-selected-fg)] [&_svg]:size-3.5 [&_svg]:stroke-[2.2]" />
       {children}
     </DropdownMenuItem>
   );
@@ -211,6 +217,22 @@ function DropdownMenuSeparator({
       className={cn("my-1 h-px bg-border", className)}
       {...props}
     />
+  );
+}
+
+function DropdownMenuFooterSection({
+  className,
+  children,
+}: React.PropsWithChildren<{ className?: string }>) {
+  return (
+    <Dropdown.Section
+      className={cn(
+        "-mx-1.5 -mb-1.5 mt-1.5 space-y-0.5 rounded-b-[13px] border-t border-[var(--goose-divider-subtle)] bg-[var(--goose-menu-footer-bg)] p-1.5",
+        className,
+      )}
+    >
+      {children}
+    </Dropdown.Section>
   );
 }
 
@@ -296,6 +318,7 @@ export {
   DropdownMenuRadioGroup,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuFooterSection,
   DropdownMenuGroup,
   DropdownMenuPortal,
   DropdownMenuSub,

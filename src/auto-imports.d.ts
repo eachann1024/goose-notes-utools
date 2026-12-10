@@ -64,6 +64,7 @@ declare global {
   const DropdownMenu: typeof import('./components/ui/dropdown-menu').DropdownMenu
   const DropdownMenuCheckboxItem: typeof import('./components/ui/dropdown-menu').DropdownMenuCheckboxItem
   const DropdownMenuContent: typeof import('./components/ui/dropdown-menu').DropdownMenuContent
+  const DropdownMenuFooterSection: typeof import('./components/ui/dropdown-menu').DropdownMenuFooterSection
   const DropdownMenuGroup: typeof import('./components/ui/dropdown-menu').DropdownMenuGroup
   const DropdownMenuItem: typeof import('./components/ui/dropdown-menu').DropdownMenuItem
   const DropdownMenuLabel: typeof import('./components/ui/dropdown-menu').DropdownMenuLabel

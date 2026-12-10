@@ -11,11 +11,11 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline:
-          "border border-border bg-background hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)] data-[state=open]:bg-[var(--goose-interactive-selected)] data-[state=open]:text-[var(--goose-interactive-selected-fg)]",
+          "border border-border bg-[var(--goose-icon-well-bg)] text-foreground shadow-[var(--goose-icon-well-shadow)] hover:bg-[var(--goose-surface-hover)] hover:text-foreground data-[state=open]:border-[var(--goose-accent-focus)] data-[state=open]:bg-[var(--goose-icon-well-bg)]",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-[inset_0_0_0_1px_hsl(var(--input)/0.55)] hover:bg-secondary/85",
+          "bg-[var(--goose-icon-well-bg)] text-foreground border border-[var(--goose-icon-well-border)] shadow-[var(--goose-icon-well-shadow)] hover:bg-[var(--goose-surface-hover)]",
         ghost:
-          "hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)] data-[state=open]:bg-[var(--goose-interactive-selected)] data-[state=open]:text-[var(--goose-interactive-selected-fg)]",
+          "hover:bg-[var(--goose-surface-hover)] hover:text-foreground data-[state=open]:bg-[var(--goose-surface-hover)] data-[state=open]:text-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
