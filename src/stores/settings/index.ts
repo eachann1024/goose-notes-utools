@@ -85,7 +85,7 @@ function applyTheme(theme: Theme) {
     root.classList.remove("dark");
   }
 
-  void applyNativeWindowTheme(theme, isDark);
+  void applyNativeWindowTheme(theme);
 
   // Re-apply code style when theme changes (because light/dark mode changed)
   const state = useSettings.getState();
@@ -98,9 +98,13 @@ function applyTheme(theme: Theme) {
   }
 }
 
-async function applyNativeWindowTheme(theme: Theme, isDark: boolean) {
-  void theme;
-  void isDark;
+async function applyNativeWindowTheme(theme: Theme) {
+  if (typeof window === "undefined") return;
+  try {
+    await window.gooseDesktop?.setNativeTheme?.(theme);
+  } catch {
+    // ignore
+  }
 }
 
 // 应用代码主题到 DOM
@@ -198,7 +202,7 @@ export const useSettings = createSelectorStore<SettingsState>()(
         if (state && typeof state.randomIconOnCreate !== "boolean") {
           useSettings.setState({ randomIconOnCreate: true });
         }
-        if (state && state.singleTabMode !== true) {
+        if (state && typeof state.singleTabMode !== "boolean") {
           useSettings.setState({ singleTabMode: true });
         }
 
@@ -555,6 +559,17 @@ if (typeof window !== "undefined") {
   } else {
     initThemes();
   }
+
+  // 多窗口（Electron 副窗 / 速记小窗）共享 localStorage 时实时同步设置。
+  window.addEventListener("storage", (event) => {
+    if (
+      event.key !== "goose-note-settings" &&
+      event.key !== "goose-note-local-secrets"
+    ) {
+      return;
+    }
+    void useSettings.persist.rehydrate();
+  });
 }
 
 // Re-export all types from types.ts for backward compatibility

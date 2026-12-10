@@ -422,11 +422,11 @@ export const electronGooseFs = {
       return false;
     }
   },
-  openTerminalAtPath: async (path: string, _terminal?: string) => {
+  openTerminalAtPath: async (path: string, terminal?: string) => {
     const api = getGooseDesktop();
     if (!api) return false;
     try {
-      await api.openTerminalAtPath(path);
+      await api.openTerminalAtPath(path, terminal);
       return true;
     } catch {
       return false;

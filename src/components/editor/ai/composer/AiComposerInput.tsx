@@ -144,6 +144,9 @@ export const AiComposerInput = forwardRef<
   ) => {
     const { onOpenPage } = useEditorPageContext();
     const readLocalSkills = useSettings((state) => state.ai.readLocalSkills);
+    const selectedContextFiles = useSettings(
+      (state) => state.ai.selectedContextFiles,
+    );
     /**
      * contenteditable 必须命令式挂载：一旦由 React 调和 className/aria，
      * 微信输入法在字一多时必卡。host 只是空壳，真正编辑器永不走 reconcile。
@@ -334,7 +337,7 @@ export const AiComposerInput = forwardRef<
       }
       const timer = setTimeout(warm, 0);
       return () => clearTimeout(timer);
-    }, [readLocalSkills]);
+    }, [readLocalSkills, selectedContextFiles]);
 
     const {
       imagePreviewContent,

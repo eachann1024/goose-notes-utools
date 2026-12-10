@@ -5,11 +5,22 @@ import {
   dialog,
   ipcMain,
   nativeImage,
+  nativeTheme,
   Notification,
   shell,
 } from "electron";
 import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
-import { watch, type FSWatcher, type WatchEventType } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  statSync,
+  watch,
+  writeFileSync,
+  type FSWatcher,
+  type WatchEventType,
+} from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { isServiceUrlAllowed } from "../../src/lib/serviceUrl";
@@ -478,12 +489,24 @@ export function registerIpcHandlers(): void {
     }
   });
 
-  ipcMain.handle("desktop:openTerminalAtPath", async (_event, p: string) => {
-    const target = assertAllowed(p);
-    if (!openTerminalAtPath(target)) {
-      throw new Error("无法在该路径打开终端");
-    }
-  });
+  ipcMain.handle(
+    "desktop:openTerminalAtPath",
+    async (_event, p: string, terminal?: string) => {
+      const target = assertAllowed(p);
+      if (!openTerminalAtPath(target, terminal)) {
+        throw new Error("无法在该路径打开终端");
+      }
+    },
+  );
+
+  ipcMain.handle(
+    "desktop:setNativeTheme",
+    async (_event, theme: "system" | "light" | "dark") => {
+      if (theme === "light" || theme === "dark" || theme === "system") {
+        nativeTheme.themeSource = theme;
+      }
+    },
+  );
 
   ipcMain.handle("desktop:writeText", async (_event, t: string) => {
     clipboard.writeText(t ?? "");
@@ -649,6 +672,94 @@ export function registerIpcHandlers(): void {
 
   ipcMain.handle("desktop:requestAccessibility", async () => {
     return requestMacAccessibilityAccess();
+  });
+
+  const MAX_AI_CONTEXT_FILE_BYTES = 256 * 1024;
+  const aiContextAllowlistPath = () =>
+    path.join(userDataRoot(), "goose-note-ai-context-allowlist.json");
+  const loadAiContextAllowlist = (): Set<string> => {
+    const set = new Set<string>();
+    try {
+      const file = aiContextAllowlistPath();
+      if (!existsSync(file)) return set;
+      const parsed = JSON.parse(readFileSync(file, "utf8"));
+      if (Array.isArray(parsed)) {
+        for (const item of parsed) {
+          if (typeof item === "string" && item.trim()) set.add(item);
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return set;
+  };
+  const allowedAiContextFiles = loadAiContextAllowlist();
+  const persistAiContextAllowlist = () => {
+    try {
+      const file = aiContextAllowlistPath();
+      mkdirSync(path.dirname(file), { recursive: true });
+      writeFileSync(file, JSON.stringify(Array.from(allowedAiContextFiles), null, 2), {
+        encoding: "utf8",
+        mode: 0o600,
+      });
+    } catch {
+      // ignore
+    }
+  };
+
+  ipcMain.handle("desktop:selectAiContextFiles", async (event) => {
+    const win = senderWindow(event);
+    const result = await dialog.showOpenDialog(win ?? getMainWindow()!, {
+      title: "选择 AI 上下文文件",
+      filters: [{ name: "Markdown", extensions: ["md", "markdown"] }],
+      properties: ["openFile", "multiSelections"],
+    });
+    if (result.canceled || result.filePaths.length === 0) return [];
+    const selected: Array<{ path: string; name: string }> = [];
+    for (const rawPath of result.filePaths) {
+      if (typeof rawPath !== "string" || !/\.(md|markdown)$/i.test(rawPath)) {
+        continue;
+      }
+      try {
+        const real = realpathSync(rawPath);
+        const info = statSync(real);
+        if (!info.isFile() || info.size > MAX_AI_CONTEXT_FILE_BYTES) continue;
+        allowedAiContextFiles.add(real);
+        selected.push({ path: real, name: path.basename(real) });
+      } catch {
+        // skip unreadable
+      }
+    }
+    if (selected.length > 0) {
+      persistAiContextAllowlist();
+    }
+    return selected;
+  });
+
+  ipcMain.on("desktop:readAiContextFilesSync", (event, paths: unknown) => {
+    if (!Array.isArray(paths)) {
+      event.returnValue = [];
+      return;
+    }
+    const results: Array<{ path: string; content: string }> = [];
+    for (const rawPath of paths.slice(0, 50)) {
+      if (typeof rawPath !== "string" || !/\.(md|markdown)$/i.test(rawPath)) {
+        continue;
+      }
+      try {
+        const real = realpathSync(rawPath);
+        if (!allowedAiContextFiles.has(real)) continue;
+        const info = statSync(real);
+        if (!info.isFile() || info.size > MAX_AI_CONTEXT_FILE_BYTES) continue;
+        results.push({
+          path: real,
+          content: readFileSync(real, "utf8"),
+        });
+      } catch {
+        // skip unreadable
+      }
+    }
+    event.returnValue = results;
   });
 
   ipcMain.handle(

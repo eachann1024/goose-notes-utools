@@ -10,6 +10,7 @@ import {
   DEFAULT_OPENAI_BASE_URL,
   fetchCustomAIModels,
   getAIProviderPreset,
+  getProviderCredentialSlots,
   getProviderFixedBaseURL,
   getStoredAIModelOptions,
   isAIProviderId,
@@ -19,6 +20,7 @@ import {
   type CustomAIProtocol,
 } from "@/lib/ai-provider";
 import { getCustomAIBaseURLError } from "@/lib/ai-provider/modelCatalog";
+import { clearLocalSkillsCache } from "@/lib/notebook-ai/localContext";
 import { useSettings, type AISettings } from "@/stores/useSettings";
 import { SettingsSectionCard } from "./settings/SettingsSectionCard";
 import { cn } from "@/lib/utils";
@@ -341,18 +343,28 @@ export function SettingsAI({
     setProviderId(value);
 
     const nextPreset = getAIProviderPreset(value);
+    const savedSlots = getProviderCredentialSlots(ai.customProviderId);
+    const sharesSlotWithSavedProvider =
+      value !== ai.customProviderId && savedSlots.includes(nextPreset.protocol);
+
+    const fallbackBaseURL =
+      nextPreset.protocol === "claude"
+        ? DEFAULT_CLAUDE_BASE_URL
+        : DEFAULT_OPENAI_BASE_URL;
     const nextBaseURL =
       getProviderFixedBaseURL(value) ??
-      (nextPreset.protocol === "claude"
-        ? DEFAULT_CLAUDE_BASE_URL
-        : DEFAULT_OPENAI_BASE_URL);
+      (sharesSlotWithSavedProvider
+        ? fallbackBaseURL
+        : readStoredBaseURL(ai, value, nextPreset.protocol));
     setCustomBaseURL(nextBaseURL);
 
-    // 仅当切回当前已保存供应商时复用草稿 Key；否则只读该供应商在 store 中的 Key，避免串用。
+    // 仅当切回当前已保存供应商，或目标供应商使用独立协议槽位时才复用已存 Key，避免串用。
     const finalKey =
       value === ai.customProviderId
-        ? apiKeyDraft
-        : readStoredApiKey(ai, value, nextPreset.protocol);
+        ? readStoredApiKey(ai, value, nextPreset.protocol)
+        : sharesSlotWithSavedProvider
+          ? ""
+          : readStoredApiKey(ai, value, nextPreset.protocol);
     setApiKeyDraft(finalKey);
 
     if (!finalKey.trim()) {
@@ -494,10 +506,15 @@ export function SettingsAI({
                 size="sm"
                 className="shrink-0 rounded-[10px]"
                 onClick={async () => {
-                  const files =
-                    await window.gooseAiContext?.selectContextFiles?.();
+                  const picker = window.gooseAiContext?.selectContextFiles;
+                  if (!picker) {
+                    toast.error("当前环境暂不支持选择本地上下文文件");
+                    return;
+                  }
+                  const files = await picker();
                   if (files && files.length > 0) {
                     useSettings.getState().addAISelectedContextFiles(files);
+                    clearLocalSkillsCache();
                     toast.success(`已添加 ${files.length} 个上下文文件`);
                   }
                 }}
@@ -518,11 +535,12 @@ export function SettingsAI({
                     <button
                       type="button"
                       className="shrink-0 text-muted-foreground hover:text-destructive"
-                      onClick={() =>
+                      onClick={() => {
                         useSettings
                           .getState()
-                          .removeAISelectedContextFile(file.path)
-                      }
+                          .removeAISelectedContextFile(file.path);
+                        clearLocalSkillsCache();
+                      }}
                     >
                       移除
                     </button>

@@ -8,7 +8,6 @@ import {
 } from "@/stores/useSettings";
 import { SelectableCard } from "@/components/ui/selectable-card";
 import { SettingsSectionCard } from "./settings/SettingsSectionCard";
-import { DEFAULT_FONT_NAMES } from "@/lib/fontLoader";
 import { formatShortcut } from "@/lib/utils";
 
 interface SettingsAppearanceProps {
@@ -284,8 +283,6 @@ export function SettingsAppearance({
   randomIconOnCreate,
   setRandomIconOnCreate,
 }: SettingsAppearanceProps) {
-  const getFontPreview = (type: "default" | "serif" | "mono") =>
-    customFonts[type].font || DEFAULT_FONT_NAMES[type];
   const displayedCodeStyle =
     LEGACY_CODE_STYLE_DISPLAY_MAP[codeStyle] ?? codeStyle;
   const accentRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -696,7 +693,7 @@ export function SettingsAppearance({
               <div
                 className="flex h-8 min-w-0 items-center overflow-hidden rounded-md bg-[hsl(var(--goose-selected-bg)/0.58)] px-3 text-sm md:text-base"
                 style={{
-                  fontFamily: customFonts[type].font || getFontPreview(type),
+                  fontFamily: `var(--font-${type})`,
                 }}
               >
                 <span className="block min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">
