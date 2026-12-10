@@ -47,7 +47,7 @@ function applyEditorUiScale(root: HTMLElement, scale: string): void {
 }
 
 export function computeSidebarRowHeight(sidebarFontSize: number): number {
-  return Math.round(normalizeSidebarFontSize(sidebarFontSize) * 2 + 2);
+  return Math.round(normalizeSidebarFontSize(sidebarFontSize) * 2 + 4);
 }
 
 /**
