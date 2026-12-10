@@ -11,7 +11,6 @@ import {
   ArrowDownToLine,
   ArrowUpRight,
   CircleHelp,
-  Sparkles,
   X,
 } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
@@ -65,6 +64,7 @@ import {
 import { applyFontVariables } from "@/lib/fontLoader";
 
 const GOOSE_NOTE_FULL_VERSION_URL = "https://block.cooool.top/";
+const GOOSE_NOTE_FULL_VERSION_ICON = "./apps/block.png";
 
 const POSITION_POLL_IDLE_MS = 500;
 const POSITION_POLL_DRAG_MS = 120;
@@ -758,7 +758,7 @@ export function QuickNoteApp() {
                 align="end"
                 side="bottom"
                 collisionPadding={8}
-                className="quicknote-help-popover w-[236px] rounded-[14px] border-[var(--goose-menu-ring)] px-3 py-2.5 text-xs"
+                className="quicknote-help-popover w-[236px] rounded-[14px] border-[var(--goose-menu-ring)] px-3 pt-2.5 pb-3 text-xs"
                 onCloseAutoFocus={(event) => event.preventDefault()}
               >
                 <div className="quicknote-help-shortcuts">
@@ -808,22 +808,32 @@ export function QuickNoteApp() {
                     className="quicknote-help-promo-btn"
                     onClick={() => openExternalUrl(GOOSE_NOTE_FULL_VERSION_URL)}
                   >
-                    <span
-                      className="quicknote-help-promo-icon"
-                      aria-hidden="true"
-                    >
-                      <Sparkles
-                        className="h-[11px] w-[11px]"
-                        strokeWidth={2}
-                      />
+                    <span className="quicknote-help-promo-inner">
+                      <span
+                        className="quicknote-help-promo-badge"
+                        aria-hidden="true"
+                      >
+                        <img
+                          src={GOOSE_NOTE_FULL_VERSION_ICON}
+                          alt=""
+                          className="quicknote-help-promo-logo"
+                        />
+                      </span>
+                      <span className="quicknote-help-promo-title-wrap">
+                        <span className="quicknote-help-promo-title">
+                          鹅的笔记 完整版
+                        </span>
+                      </span>
+                      <span
+                        className="quicknote-help-promo-arrow-pill"
+                        aria-hidden="true"
+                      >
+                        <ArrowUpRight
+                          className="quicknote-help-promo-arrow h-[11px] w-[11px]"
+                          strokeWidth={2.2}
+                        />
+                      </span>
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-left font-medium">
-                      鹅的笔记 完整版
-                    </span>
-                    <ArrowUpRight
-                      className="quicknote-help-promo-arrow h-[13px] w-[13px] shrink-0"
-                      strokeWidth={1.8}
-                    />
                   </button>
                 </div>
               </PopoverContent>
