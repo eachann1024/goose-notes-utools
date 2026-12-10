@@ -92,7 +92,14 @@ export function createEditorOptions({
     // 原生 quote-block-shortcuts 仍禁用；引用由 markdownInputRules 认 >／＞／|／｜ + 半角空格。
     // 同时禁用 toggle-list-item-shortcuts：Enter 对非空 toggleListItem 无条件分裂，
     // 顺序先于自定义扩展；行为在 collapsedToggleEnterExtension 中按收起态重实现。
-    disableExtensions: ["quote-block-shortcuts", "toggle-list-item-shortcuts", "divider-block-shortcuts"],
+    // 速记小窗（__GOOSE_LITE__）禁用 BlockNote 内置 OverrideEscape：它会在编辑器聚焦时
+    // 截获 Escape 只做 blur 并 preventDefault，导致用户必须连按多次 Esc 才能收起小窗。
+    disableExtensions: [
+      "quote-block-shortcuts",
+      "toggle-list-item-shortcuts",
+      "divider-block-shortcuts",
+      ...(__GOOSE_LITE__ ? ["OverrideEscape"] : []),
+    ],
     extensions: [
       createGooseFirstTitleGuardExtension(usesRawEditorContentRef),
       createGooseBodyParagraphGuardExtension(usesRawEditorContentRef),

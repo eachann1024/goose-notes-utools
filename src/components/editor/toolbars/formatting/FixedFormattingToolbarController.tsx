@@ -31,6 +31,8 @@ export function FixedFormattingToolbarController({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       if (!open && !hovered) return;
+      event.preventDefault();
+      event.stopPropagation();
       formattingToolbar.store.setState(false);
       editor.focus();
     };

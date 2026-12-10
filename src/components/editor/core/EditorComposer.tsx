@@ -333,6 +333,8 @@ export function EditorComposer({
     };
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
         setLinkPopoverOpen(false);
       }
     };

@@ -229,12 +229,19 @@ const CustomSlashMenu = forwardRef<HTMLDivElement, CustomSlashMenuProps>(
     useEffect(() => {
       const handler = (e: KeyboardEvent) => {
         if (!containerRef.current || !containerRef.current.isConnected) return;
+        if (!suggestionMenu?.shown?.()) return;
         const target = e.target as HTMLElement | null;
         const inEditorScope = !!target?.closest(
           '.bn-editor, [data-content-type="blockNote"]',
         );
         if (!inEditorScope) return;
         if (e.isComposing) return;
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          suggestionMenu.closeMenu();
+          return;
+        }
         if (!selectableIndexes.length) return;
         if (e.key === "ArrowUp") {
           e.preventDefault();
@@ -268,7 +275,13 @@ const CustomSlashMenu = forwardRef<HTMLDivElement, CustomSlashMenuProps>(
       };
       window.addEventListener("keydown", handler, true);
       return () => window.removeEventListener("keydown", handler, true);
-    }, [selectedIndex, selectItem, selectableIndexes, beginKeyboardNav]);
+    }, [
+      selectedIndex,
+      selectItem,
+      selectableIndexes,
+      beginKeyboardNav,
+      suggestionMenu,
+    ]);
 
     if (items.length === 0) {
       return null;

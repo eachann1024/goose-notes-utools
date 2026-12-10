@@ -7,7 +7,13 @@ import {
   type CSSProperties,
 } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { ArrowDownToLine, CircleHelp, X } from "lucide-react";
+import {
+  ArrowDownToLine,
+  ArrowUpRight,
+  CircleHelp,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 import {
   useQuickNote,
@@ -25,6 +31,7 @@ import {
   isQuickNoteDraftEmpty,
   type QuickNoteSlot,
 } from "@/stores/useQuickNote";
+import { SuggestionMenu } from "@blocknote/core/extensions";
 import { EditorHostBridge } from "@/pages/workspace/components/editor-host/EditorHostBridge";
 import { Editor, type EditorRef } from "@/components/editor/core/Editor";
 import {
@@ -49,12 +56,15 @@ import {
 } from "./quickNoteShortcuts";
 import { isImeKeyboardEvent } from "@/hooks/useImeInput";
 import { formatShortcut, getPlatformKind } from "@/lib/utils";
+import { openExternalUrl } from "@/lib/openExternalUrl";
 import { useSettings, EDITOR_FONT_SIZE_DEFAULT } from "@/stores/settings";
 import {
   computeEditorUiScale,
   EDITOR_UI_SCALE_CHANGE_EVENT,
 } from "@/lib/appearance";
 import { applyFontVariables } from "@/lib/fontLoader";
+
+const GOOSE_NOTE_FULL_VERSION_URL = "https://block.cooool.top/";
 
 const POSITION_POLL_IDLE_MS = 500;
 const POSITION_POLL_DRAG_MS = 120;
@@ -137,6 +147,8 @@ export function QuickNoteApp() {
    */
   const [previewSlot, setPreviewSlot] = useState<QuickNoteSlot | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
+  const helpOpenRef = useRef(false);
+  helpOpenRef.current = helpOpen;
   const [renamingSlot, setRenamingSlot] = useState<QuickNoteSlot | null>(null);
   const [renameValue, setRenameValue] = useState("");
   const renameInputRef = useRef<HTMLInputElement>(null);
@@ -486,7 +498,29 @@ export function QuickNoteApp() {
       }
     };
     const onEscapeKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented || isImeKeyboardEvent(e)) {
+      if (e.key !== "Escape" || isImeKeyboardEvent(e)) {
+        return;
+      }
+      if (helpOpenRef.current) {
+        return;
+      }
+      if (editorRef.current?.editor?.getExtension(SuggestionMenu)?.shown?.()) {
+        return;
+      }
+      if (
+        document.querySelector(
+          '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], [role="menu"][data-state="open"]',
+        )
+      ) {
+        return;
+      }
+      // ProseMirror 内核的 captureKeyDown 对 contenteditable 内的 keyCode=27(Escape)
+      // 无条件调用 preventDefault()。当真正有浮层（斜杠菜单/底部格式栏/链接弹层/改名框）
+      // 消费 Esc 时会 stopPropagation 或被上方守卫拦截；此处仅放行 ProseMirror 对正文
+      // .bn-editor 的空 preventDefault，避免用户必须连按多次 Esc 才能收起小窗。
+      const target = e.target as HTMLElement | null;
+      const inEditorBody = Boolean(target?.closest?.(".bn-editor"));
+      if (e.defaultPrevented && !inEditorBody) {
         return;
       }
       e.preventDefault();
@@ -767,6 +801,30 @@ export function QuickNoteApp() {
                       {helpShortcuts.close}
                     </kbd>
                   </div>
+                </div>
+                <div className="quicknote-help-promo">
+                  <button
+                    type="button"
+                    className="quicknote-help-promo-btn"
+                    onClick={() => openExternalUrl(GOOSE_NOTE_FULL_VERSION_URL)}
+                  >
+                    <span
+                      className="quicknote-help-promo-icon"
+                      aria-hidden="true"
+                    >
+                      <Sparkles
+                        className="h-[11px] w-[11px]"
+                        strokeWidth={2}
+                      />
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-left font-medium">
+                      鹅的笔记 完整版
+                    </span>
+                    <ArrowUpRight
+                      className="quicknote-help-promo-arrow h-[13px] w-[13px] shrink-0"
+                      strokeWidth={1.8}
+                    />
+                  </button>
                 </div>
               </PopoverContent>
             </Popover>
