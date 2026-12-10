@@ -662,19 +662,6 @@ html.quicknote-slot-scrubbing * {
   text-align: center;
 }
 
-.quicknote-slot-dot {
-  position: absolute;
-  bottom: 2px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 3px;
-  height: 3px;
-  border-radius: 999px;
-  background: var(--goose-interactive-selected-fg);
-  opacity: 0.6;
-  pointer-events: none;
-}
-
 .quicknote-slot-btn:not([data-active="true"]):not([data-occupied="true"]) {
   color: hsl(var(--muted-foreground));
   opacity: 0.6;
@@ -683,14 +670,14 @@ html.quicknote-slot-scrubbing * {
 
 .quicknote-slot-btn[data-occupied="true"]:not([data-active="true"]) {
   color: hsl(var(--foreground));
-  font-weight: 500;
+  font-weight: 700;
 }
 
 /* 当前项：跟随 8 种强调色与明暗模式。 */
 .quicknote-slot-btn[data-active="true"] {
   color: var(--goose-interactive-selected-fg);
   background: var(--goose-interactive-selected);
-  font-weight: 600;
+  font-weight: 700;
   box-shadow: none;
 }
 

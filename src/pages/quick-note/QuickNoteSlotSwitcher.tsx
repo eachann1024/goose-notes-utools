@@ -333,9 +333,6 @@ export function QuickNoteSlotSwitcher({
             onClick={(e) => e.preventDefault()}
           >
             <span className="quicknote-slot-btn-label">{slot}</span>
-            {occupied && !active ? (
-              <span className="quicknote-slot-dot" aria-hidden="true" />
-            ) : null}
           </button>
         );
       })}
