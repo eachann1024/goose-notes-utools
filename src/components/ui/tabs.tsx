@@ -28,7 +28,7 @@ const TabsList = React.forwardRef<
     {...props}
     ref={ref}
     className={cn(
-      "inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground",
+      "inline-flex h-9 items-center justify-center gap-0.5 rounded-[11px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] p-1 text-muted-foreground",
       className,
     )}
   />
@@ -46,7 +46,7 @@ const TabsTrigger = React.forwardRef<
     isDisabled={disabled}
     ref={ref}
     className={cn(
-      "inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium text-muted-foreground ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)] data-[selected]:bg-[var(--goose-interactive-selected)] data-[selected]:text-[var(--goose-interactive-selected-fg)]",
+      "inline-flex items-center justify-center whitespace-nowrap rounded-[8px] px-3 py-1 text-sm font-medium text-muted-foreground ring-offset-background transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 hover:bg-[var(--goose-surface-hover)] hover:text-foreground data-[selected]:bg-[var(--goose-interactive-selected)] data-[selected]:text-[var(--goose-interactive-selected-fg)]",
       className,
     )}
   />

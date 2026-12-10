@@ -112,17 +112,19 @@ export function HistoryReadOnlyEditor({
 
   if (renderError) {
     return (
-      <div className="flex min-h-[260px] flex-col items-center justify-center gap-3 px-6 text-center">
-        <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[var(--goose-interactive-hover)] text-muted-foreground">
-          <LucideIcons.FileWarning className="h-5 w-5" strokeWidth={1.75} />
-        </div>
-        <div className="space-y-1">
-          <p className="text-sm font-medium text-foreground">
-            此历史版本无法显示
-          </p>
-          <p className="max-w-sm text-xs leading-relaxed text-muted-foreground">
-            这条历史记录可能来自旧版格式或包含脏数据，已阻止历史视图白屏。
-          </p>
+      <div className="flex min-h-[260px] items-center justify-center px-6 text-center">
+        <div className="flex max-w-sm flex-col items-center gap-3 rounded-[16px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] px-7 py-6">
+          <div className="flex h-11 w-11 items-center justify-center rounded-[12px] border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] text-muted-foreground shadow-[var(--goose-icon-well-shadow)]">
+            <LucideIcons.FileWarning className="h-5 w-5" strokeWidth={1.75} />
+          </div>
+          <div className="space-y-1">
+            <p className="text-sm font-medium text-foreground">
+              此历史版本无法显示
+            </p>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              这条历史记录可能来自旧版格式或包含脏数据，已阻止历史视图白屏。
+            </p>
+          </div>
         </div>
       </div>
     );

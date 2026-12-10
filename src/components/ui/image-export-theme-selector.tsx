@@ -182,12 +182,12 @@ export function ImageExportThemeSelector({
       >
         <div
           className={cn(
-            "px-6 pt-6 pb-3 shrink-0",
+            "border-b border-[var(--goose-divider-subtle)] bg-[var(--goose-settings-header-bg)] px-6 pt-5 pb-3.5 shrink-0",
             showOptionsCorner && "flex items-center justify-between gap-4 pr-12",
           )}
         >
           <DialogHeader className={cn("space-y-1", showOptionsCorner && "min-w-0 flex-1")}>
-            <DialogTitle className="text-sm font-semibold tracking-tight">
+            <DialogTitle className="text-[15px] font-semibold tracking-[-0.01em]">
               选择卡片主题
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
@@ -205,7 +205,7 @@ export function ImageExportThemeSelector({
 
         <div
           className={cn(
-            "flex flex-col flex-1 min-h-0 overflow-hidden px-6 pb-3",
+            "flex flex-col flex-1 min-h-0 overflow-hidden px-6 py-4",
             showLivePreview ? "grid grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-5" : "",
           )}
         >
@@ -225,10 +225,10 @@ export function ImageExportThemeSelector({
               <section className="mb-5">
                 <header className="flex items-center gap-2 mb-2.5 px-0.5">
                   <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary" />
-                  <span className="text-[11px] font-medium tracking-wider uppercase text-muted-foreground">
+                  <span className="text-xs font-medium text-muted-foreground">
                     当前
                   </span>
-                  <span className="ml-1 flex-1 h-px bg-border/70" />
+                  <span className="ml-1 flex-1 h-px bg-[var(--goose-divider-subtle)]" />
                 </header>
                 <div className={showLivePreview ? "grid grid-cols-2 gap-4" : "grid grid-cols-3 gap-4"}>
                   <ThemePreviewCard
@@ -249,15 +249,15 @@ export function ImageExportThemeSelector({
                 <section key={group} className="mb-5 last:mb-1">
                   <header className="flex items-center gap-2 mb-2.5 px-0.5">
                     <span
-                      className={`inline-block h-1.5 w-1.5 rounded-full ${group === "light" ? "bg-foreground/40" : "bg-foreground"}`}
+                      className={`inline-block h-1.5 w-1.5 rounded-full ${group === "light" ? "bg-muted-foreground" : "bg-foreground"}`}
                     />
-                    <span className="text-[11px] font-medium tracking-wider uppercase text-muted-foreground">
+                    <span className="text-xs font-medium text-muted-foreground">
                       {group === "light" ? "浅色" : "深色"}
                     </span>
-                    <span className="text-[10px] text-muted-foreground/60">
+                    <span className="text-[11px] tabular-nums text-muted-foreground">
                       {themes.length}
                     </span>
-                    <span className="ml-1 flex-1 h-px bg-border/70" />
+                    <span className="ml-1 flex-1 h-px bg-[var(--goose-divider-subtle)]" />
                   </header>
                   <div
                     className={
@@ -285,11 +285,11 @@ export function ImageExportThemeSelector({
         </div>
 
         {!showOptionsCorner && (
-          <div className="px-6 py-3 border-t bg-background shrink-0 max-h-[40vh] overflow-y-auto [scrollbar-width:thin]">
+          <div className="px-6 py-3 border-t border-[var(--goose-divider-subtle)] bg-[var(--goose-menu-footer-bg)] shrink-0 max-h-[40vh] overflow-y-auto [scrollbar-width:thin]">
             <button
               type="button"
               onClick={() => setConfigOpen((v) => !v)}
-              className="flex items-center justify-between w-full text-xs text-muted-foreground hover:text-[var(--goose-interactive-selected-fg)] transition-colors"
+              className="flex items-center justify-between w-full text-xs text-muted-foreground transition-none hover:text-foreground"
             >
               <span className="flex items-center gap-1.5">
                 <LucideIcons.Settings className="h-3 w-3" />
@@ -305,16 +305,16 @@ export function ImageExportThemeSelector({
           </div>
         )}
 
-        <DialogFooter className="p-4 pt-3 shrink-0 border-t bg-background">
+        <DialogFooter className="p-4 pt-3 shrink-0 border-t border-[var(--goose-divider-subtle)] bg-[var(--goose-menu-footer-bg)]">
           <Button
-            variant="ghost"
+            variant="outline"
             size="sm"
             onClick={() => onOpenChange(false)}
-            className="h-8 text-xs"
+            className="h-8 text-xs transition-none"
           >
             取消
           </Button>
-          <Button size="sm" onClick={handleConfirm} className="h-8 text-xs">
+          <Button size="sm" onClick={handleConfirm} className="h-8 text-xs transition-none">
             <LucideIcons.Image className="mr-1.5 h-3.5 w-3.5" />
             生成图片
           </Button>
@@ -357,7 +357,7 @@ function GenerationOptionsPanel({
     return (
       <section
         aria-label="生成选项"
-        className="flex flex-wrap items-center gap-x-3 gap-y-2 shrink-0 rounded-lg border bg-muted/20 px-3 py-2"
+        className="flex flex-wrap items-center gap-x-3 gap-y-2 shrink-0 rounded-[12px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] px-3 py-2"
       >
         <span className="flex items-center gap-1 text-xs text-muted-foreground">
           <LucideIcons.Settings className="h-3 w-3" />
@@ -400,7 +400,7 @@ function GenerationOptionsPanel({
             <span
               className={cn(
                 "text-xs",
-                row.indent ? "text-muted-foreground" : "text-foreground/80",
+                row.indent ? "text-muted-foreground" : "text-foreground",
               )}
             >
               {row.label}
@@ -493,13 +493,13 @@ function LivePreviewPane({
   return (
     <aside
       aria-label="图片导出预览"
-      className="min-h-0 flex flex-col overflow-hidden rounded-[12px] border bg-muted/20"
+      className="min-h-0 flex flex-col overflow-hidden rounded-[14px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)]"
     >
-      <div className="flex items-center justify-between gap-2 px-3 py-2 border-b shrink-0">
-        <span className="text-[11px] font-medium tracking-wider uppercase text-muted-foreground">
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--goose-divider-subtle)] bg-[var(--goose-icon-well-bg)] px-3.5 py-2 shrink-0">
+        <span className="text-xs font-medium text-muted-foreground">
           图片导出预览
         </span>
-        <span className="text-[10px] text-muted-foreground/80 truncate">
+        <span className="text-xs text-muted-foreground truncate">
           {theme.name}
         </span>
       </div>
@@ -660,11 +660,11 @@ function ThemePreviewCard({
       </div>
       <div className="flex items-baseline gap-2 px-0.5">
         <span
-          className={`text-[12px] font-medium leading-tight ${selected ? "text-foreground" : "text-foreground/85"}`}
+          className={`text-[12px] font-medium leading-tight ${selected ? "text-[var(--goose-interactive-selected-fg)]" : "text-foreground"}`}
         >
           {theme.name}
         </span>
-        <span className="text-[10px] text-muted-foreground/80 leading-tight tracking-wide">
+        <span className="text-[11px] text-muted-foreground leading-tight">
           {theme.nameEn}
         </span>
       </div>

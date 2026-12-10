@@ -8,17 +8,18 @@ import { Chip as HeroChip } from "@heroui/react";
  * Chip.Root 默认渲染 <span>，className/HTML span 属性照常透传。
  */
 const badgeVariants = cva(
-  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium transition-none focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
   {
     variants: {
       variant: {
         default:
-          "border-transparent bg-primary text-primary-foreground",
+          "border-transparent bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)]",
         secondary:
-          "border-transparent bg-secondary text-secondary-foreground",
+          "border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] text-foreground",
         destructive:
-          "border-transparent bg-destructive text-destructive-foreground",
-        outline: "text-foreground",
+          "border-transparent bg-[var(--goose-color-danger-subtle-bg)] text-[var(--goose-color-danger)]",
+        outline:
+          "border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] text-foreground shadow-[var(--goose-icon-well-shadow)]",
       },
     },
     defaultVariants: {

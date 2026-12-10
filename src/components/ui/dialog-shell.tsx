@@ -52,7 +52,7 @@ export function DialogShell({
         className={cn(
           "origin-center data-[state=closed]:slide-out-to-left-0 data-[state=closed]:slide-out-to-right-0 data-[state=closed]:slide-out-to-top-0 data-[state=closed]:slide-out-to-bottom-0 data-[state=open]:slide-in-from-left-0 data-[state=open]:slide-in-from-right-0 data-[state=open]:slide-in-from-top-0 data-[state=open]:slide-in-from-bottom-0",
           isFullscreen
-            ? "left-0 top-[var(--goose-top-safe-area,0px)] h-[calc(100vh-var(--goose-top-safe-area,0px))] w-screen max-w-none translate-x-0 translate-y-0 overflow-hidden rounded-none border-0 p-0 shadow-none"
+            ? "left-0 top-[var(--goose-top-safe-area,0px)] h-[calc(100vh-var(--goose-top-safe-area,0px))] w-screen max-w-none translate-x-0 translate-y-0 overflow-hidden rounded-none sm:rounded-none border-0 p-0 shadow-none"
             : "sm:max-w-lg",
           contentClassName,
         )}
@@ -61,12 +61,11 @@ export function DialogShell({
           <DialogClose
             type="button"
             className={cn(
-              "absolute z-10 inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:bg-[var(--goose-icon-chip-on-selected)] dark:hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)]",
-              isFullscreen ? "top-4 right-4" : "top-4 right-4",
+              "absolute right-4 top-4 z-10 inline-flex h-7 w-7 items-center justify-center rounded-[8px] text-muted-foreground transition-none hover:bg-[var(--goose-surface-hover)] hover:text-foreground active:bg-[var(--goose-surface-active)]",
             )}
             aria-label="关闭"
           >
-            <LucideIcons.X className="h-7 w-7" />
+            <LucideIcons.X className="h-4 w-4" />
           </DialogClose>
         )}
 

@@ -125,24 +125,24 @@ export function FolderHomePage({ page }: FolderHomePageProps) {
       <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col px-8 py-8 md:px-12 md:py-10">
         {/* 头部 */}
         <div className="mb-6 flex shrink-0 items-center gap-3.5">
-          <span className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[13px] bg-[hsl(var(--goose-selected-bg))] text-muted-foreground">
-            <FolderOpen className="h-6 w-6" />
+          <span className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[14px] border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] text-foreground shadow-[var(--goose-icon-well-shadow)]">
+            <FolderOpen className="h-6 w-6" strokeWidth={1.75} />
           </span>
           <div className="min-w-0">
-            <h1 className="truncate text-[22px] font-bold leading-tight text-foreground">
+            <h1 className="truncate text-[22px] font-semibold leading-tight tracking-[-0.015em] text-foreground">
               {folderName}
             </h1>
-            <p className="mt-1 text-xs text-muted-foreground/80">
+            <p className="mt-1 text-xs text-muted-foreground">
               {notebookName} / {folderName} · {count} 个子项
             </p>
           </div>
         </div>
 
         {/* 内容标题行 + 创建入口 */}
-        <div className="mb-2.5 flex shrink-0 items-center gap-2.5">
+        <div className="mb-3 flex shrink-0 items-center gap-2.5">
           <h2 className="text-[13px] font-semibold text-muted-foreground">
             内容
-            <span className="ml-1.5 rounded-full bg-[hsl(var(--goose-selected-bg))] px-2 py-0.5 text-[10.5px] font-semibold text-muted-foreground">
+            <span className="ml-1.5 rounded-full border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] px-2 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">
               {count}
             </span>
           </h2>
@@ -151,7 +151,7 @@ export function FolderHomePage({ page }: FolderHomePageProps) {
             type="button"
             onClick={() => void handleCreateFolder()}
             disabled={creating !== null}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs text-foreground transition-colors hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)] disabled:opacity-55"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] px-3 py-1.5 text-xs font-medium text-foreground shadow-[var(--goose-icon-well-shadow)] transition-none hover:border-[var(--goose-clay-card-hover-border)] hover:bg-[var(--goose-surface-hover)] active:bg-[var(--goose-surface-active)] disabled:opacity-55"
           >
             {creating === "folder" ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -164,7 +164,7 @@ export function FolderHomePage({ page }: FolderHomePageProps) {
             type="button"
             onClick={() => void handleCreateFile()}
             disabled={creating !== null}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs text-foreground transition-colors hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)] disabled:opacity-55"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] px-3 py-1.5 text-xs font-medium text-foreground shadow-[var(--goose-icon-well-shadow)] transition-none hover:border-[var(--goose-clay-card-hover-border)] hover:bg-[var(--goose-surface-hover)] active:bg-[var(--goose-surface-active)] disabled:opacity-55"
           >
             {creating === "file" ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -177,9 +177,9 @@ export function FolderHomePage({ page }: FolderHomePageProps) {
 
         {count === 0 ? (
           /* 空文件夹：居中空态，创建入口前置 */
-          <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 rounded-[11px] border border-dashed border-[#d2d2ce] bg-[#fbfbfa] px-5 pb-10 pt-11 text-center dark:border-border dark:bg-transparent">
-            <span className="mb-2 flex h-[46px] w-[46px] items-center justify-center rounded-[11px] bg-[hsl(var(--goose-selected-bg))] text-muted-foreground">
-              <FolderOpen className="h-5 w-5" />
+          <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1.5 rounded-[16px] border border-dashed border-[var(--goose-clay-card-hover-border)] bg-[var(--goose-clay-card-bg)] px-5 pb-10 pt-11 text-center">
+            <span className="mb-2 flex h-12 w-12 items-center justify-center rounded-[12px] border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] text-muted-foreground shadow-[var(--goose-icon-well-shadow)]">
+              <FolderOpen className="h-5 w-5" strokeWidth={1.75} />
             </span>
             <p className="m-0 text-sm font-semibold text-foreground">
               这个文件夹还是空的
@@ -187,12 +187,12 @@ export function FolderHomePage({ page }: FolderHomePageProps) {
             <p className="m-0 mb-3 text-xs text-muted-foreground">
               在「{folderName}」里创建第一个文件或子文件夹
             </p>
-            <div className="flex gap-2">
+            <div className="flex gap-2.5">
               <button
                 type="button"
                 onClick={() => void handleCreateFile()}
                 disabled={creating !== null}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs text-foreground transition-colors hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)] disabled:opacity-55"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] px-3 py-1.5 text-xs font-medium text-foreground shadow-[var(--goose-icon-well-shadow)] transition-none hover:border-[var(--goose-clay-card-hover-border)] hover:bg-[var(--goose-surface-hover)] active:bg-[var(--goose-surface-active)] disabled:opacity-55"
               >
                 <FilePlus2 className="h-3.5 w-3.5" />
                 新建文件
@@ -201,7 +201,7 @@ export function FolderHomePage({ page }: FolderHomePageProps) {
                 type="button"
                 onClick={() => void handleCreateFolder()}
                 disabled={creating !== null}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs text-foreground transition-colors hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)] disabled:opacity-55"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] px-3 py-1.5 text-xs font-medium text-foreground shadow-[var(--goose-icon-well-shadow)] transition-none hover:border-[var(--goose-clay-card-hover-border)] hover:bg-[var(--goose-surface-hover)] active:bg-[var(--goose-surface-active)] disabled:opacity-55"
               >
                 <FolderPlus className="h-3.5 w-3.5" />
                 新建子文件夹
@@ -210,26 +210,28 @@ export function FolderHomePage({ page }: FolderHomePageProps) {
           </div>
         ) : (
           /* 子项列表：撑满主区剩余高度，超出后内部滚动，头部与创建按钮始终可见 */
-          <div className="folder-home-list page-scroll-container min-h-0 flex-1 overflow-y-auto rounded-[11px] border border-border bg-background">
+          <div className="folder-home-list page-scroll-container min-h-0 flex-1 overflow-y-auto rounded-[14px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] p-1.5">
             {children.map((child) => (
               <button
                 key={child.id}
                 type="button"
                 onClick={() => handleOpenChild(child)}
-                className="flex w-full items-center gap-2.5 border-b border-border bg-background px-3.5 py-2.5 text-left text-[13px] text-foreground transition-colors last:border-b-0 hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)]"
+                className="flex w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 py-2 text-left text-[13px] text-foreground transition-none hover:bg-[var(--goose-clay-card-hover-bg)] active:bg-[var(--goose-clay-card-active-bg)]"
               >
-                {child.isFolder ? (
-                  <Folder className="h-4 w-4 shrink-0 text-muted-foreground" />
-                ) : (
-                  <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
-                )}
-                <span className="min-w-0 flex-1 truncate">
-                  {getPageTitle(child)}
-                  {!child.isFolder && (
-                    <span className="text-muted-foreground/60">.md</span>
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] text-muted-foreground shadow-[var(--goose-icon-well-shadow)]">
+                  {child.isFolder ? (
+                    <Folder className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  ) : (
+                    <FileText className="h-3.5 w-3.5" strokeWidth={1.75} />
                   )}
                 </span>
-                <span className="shrink-0 text-[11px] text-muted-foreground/70">
+                <span className="min-w-0 flex-1 truncate font-medium">
+                  {getPageTitle(child)}
+                  {!child.isFolder && (
+                    <span className="font-normal text-muted-foreground">.md</span>
+                  )}
+                </span>
+                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
                   {formatRelativeTime(child.updatedAt)}
                 </span>
               </button>

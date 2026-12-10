@@ -40,14 +40,14 @@ export function NotebookCreateDialog({
       <div ref={createDialogContentRef} className="relative mx-auto w-full max-w-md py-6">
         {/* 标题 */}
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-foreground mb-2">新建记事本</h1>
-          <p className="text-muted-foreground">创建一个新的记事本</p>
+          <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-foreground mb-1.5">新建记事本</h1>
+          <p className="text-sm text-muted-foreground">创建一个新的记事本</p>
         </div>
 
         {/* 表单卡片 */}
-        <div className="bg-card backdrop-blur-[1px] border-0 rounded-[14px] p-6 shadow-[0_12px_26px_rgba(15,23,42,0.1)] space-y-4">
+        <div className="rounded-[16px] border border-[var(--goose-clay-card-border)] bg-[hsl(var(--goose-editor-bg))] p-6 shadow-[var(--goose-main-sheet-shadow)] space-y-5">
           {error && (
-            <div className="flex items-start gap-2 rounded-[10px] bg-[var(--goose-color-danger-subtle-bg)] px-3 py-2 text-sm text-[var(--goose-color-danger)]">
+            <div className="flex items-start gap-2 rounded-[10px] bg-[var(--goose-color-danger-subtle-bg)] px-3 py-2.5 text-sm text-[var(--goose-color-danger)]">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} />
               <span className="min-w-0 leading-relaxed">{error}</span>
             </div>
@@ -64,7 +64,7 @@ export function NotebookCreateDialog({
                 >
                   <Button
                     variant="outline"
-                    className="inline-flex h-24 w-24 items-center justify-center p-0 rounded-[20px] bg-[hsl(var(--goose-selected-bg)/0.6)] hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)] transition-all duration-200 [&>span]:flex [&>span]:items-center [&>span]:justify-center"
+                    className="inline-flex h-24 w-24 items-center justify-center p-0 rounded-[20px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] text-foreground shadow-[var(--goose-icon-well-shadow)] transition-none hover:border-[var(--goose-clay-card-hover-border)] hover:bg-[var(--goose-clay-card-hover-bg)] hover:text-foreground active:bg-[var(--goose-clay-card-active-bg)] [&>span]:flex [&>span]:items-center [&>span]:justify-center"
                   >
                     {renderNotebookIcon(icon, "!h-14 !w-14 stroke-[1.4] text-[3.25rem]")}
                   </Button>
@@ -73,7 +73,7 @@ export function NotebookCreateDialog({
             </div>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <Label htmlFor="new-notebook-name" className="text-sm font-medium text-muted-foreground">
               记事本名称
             </Label>
@@ -103,7 +103,7 @@ export function NotebookCreateDialog({
             variant="outline"
             size="lg"
             onClick={() => onOpenChange(false)}
-            className="min-w-[100px] flex-1"
+            className="min-w-[100px] flex-1 transition-none"
           >
             取消
           </Button>
@@ -111,7 +111,7 @@ export function NotebookCreateDialog({
             size="lg"
             onClick={onCreate}
             disabled={!name.trim()}
-            className="min-w-[100px] flex-1"
+            className="min-w-[100px] flex-1 transition-none"
           >
             创建
           </Button>
@@ -119,7 +119,7 @@ export function NotebookCreateDialog({
 
         {/* 快捷键提示 */}
         <p className="text-center text-xs text-muted-foreground mt-4">
-          按 <Kbd shortcut="Enter" className="inline-flex rounded-[10px] text-xs" /> 快速创建
+          按 <Kbd shortcut="Enter" className="mx-0.5 inline-flex text-xs" /> 快速创建
         </p>
       </div>
     </DialogShell>

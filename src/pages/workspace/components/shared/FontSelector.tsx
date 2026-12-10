@@ -43,7 +43,12 @@ export function FontSelector({
   };
 
   return (
-    <div className={cn("flex gap-1", compact ? "p-0.5" : "p-1")}>
+    <div
+      className={cn(
+        "flex gap-1.5 rounded-[12px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)]",
+        compact ? "p-1" : "p-1.5",
+      )}
+    >
       {defaultFonts.map((font) => {
         const customFont = customFonts[font.value];
         const label = customFont.label || font.label;
@@ -66,11 +71,12 @@ export function FontSelector({
               selectFont(font.value);
             }}
             className={cn(
-              "flex-1 rounded-md shadow-none outline-none",
+              "flex-1 cursor-pointer rounded-[9px] shadow-none outline-none transition-none",
               compact ? "px-2 py-1.5" : "px-3 py-2",
-              "flex flex-col items-center justify-center border-2 border-transparent",
-              "hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)]",
-              selected && "border-primary bg-background text-primary",
+              "flex flex-col items-center justify-center border",
+              selected
+                ? "border-transparent bg-[var(--goose-interactive-selected)] font-medium text-[var(--goose-interactive-selected-fg)]"
+                : "border-transparent text-muted-foreground hover:bg-[var(--goose-surface-hover)] hover:text-foreground",
             )}
           >
             <span

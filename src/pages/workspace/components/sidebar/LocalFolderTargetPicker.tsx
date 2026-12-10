@@ -153,11 +153,14 @@ export function LocalFolderTargetPicker() {
               key={item.key}
               value={`${item.label} ${item.pathLabel}`}
               onSelect={() => void handleSelect(item.folderId)}
+              className="group"
             >
-              <LucideIcons.Folder className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] text-muted-foreground shadow-[var(--goose-icon-well-shadow)] group-aria-selected:border-transparent group-aria-selected:text-[var(--goose-interactive-selected-fg)]">
+                <LucideIcons.Folder className="h-4 w-4" strokeWidth={1.75} />
+              </span>
               <div className="min-w-0 flex-1">
-                <div className="truncate text-sm">{item.label}</div>
-                <div className="truncate text-xs text-muted-foreground">
+                <div className="truncate text-sm font-medium">{item.label}</div>
+                <div className="truncate text-xs text-muted-foreground group-aria-selected:text-[var(--goose-interactive-selected-fg)]">
                   {item.pathLabel}
                 </div>
               </div>

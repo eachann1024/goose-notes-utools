@@ -81,29 +81,29 @@ export default function ThinklyFirstRunNotice({ hidden }: { hidden: boolean }) {
     <div className="thinkly-notice-slot">
       <section
         aria-label="Block 推荐"
-        className="thinkly-notice-slip relative flex flex-col gap-2 rounded-[12px] border border-[#e6e6e6] dark:border-border bg-white dark:bg-card p-2.5 text-card-foreground"
+        className="thinkly-notice-slip relative flex flex-col gap-2.5 rounded-[14px] border border-[var(--goose-clay-card-border)] bg-[hsl(var(--goose-editor-bg))] p-3 text-card-foreground"
       >
         <button
           type="button"
           onClick={dismiss}
-          className="absolute right-1.5 top-1.5 inline-flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:bg-[var(--goose-icon-chip-on-selected)] hover:text-[var(--goose-interactive-selected-fg)] dark:hover:bg-[var(--goose-interactive-hover)]"
+          className="absolute right-2 top-2 inline-flex h-6 w-6 items-center justify-center rounded-[7px] text-muted-foreground transition-none hover:bg-[var(--goose-surface-hover)] hover:text-foreground active:bg-[var(--goose-surface-active)]"
           aria-label="关闭推荐"
         >
-          <X className="h-3 w-3" />
+          <X className="h-3.5 w-3.5" />
         </button>
 
         <button
           type="button"
           onClick={handleOpenBlock}
-          className="flex w-full cursor-pointer items-center gap-2 rounded-[8px] border-0 bg-transparent p-0 text-left outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex w-full cursor-pointer items-center gap-2.5 rounded-[8px] border-0 bg-transparent p-0 text-left outline-none transition-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring"
         >
           <img
             src={BLOCK_APP.icon}
             alt=""
-            className="h-7 w-7 shrink-0 rounded-[7px] object-cover"
+            className="h-7 w-7 shrink-0 rounded-[8px] border border-[var(--goose-icon-well-border)] object-cover shadow-[var(--goose-icon-well-shadow)]"
           />
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="whitespace-nowrap pr-3.5 text-[13px] font-semibold leading-[17px] text-foreground">
+            <span className="whitespace-nowrap pr-4 text-[13px] font-semibold leading-[17px] text-foreground">
               鹅的笔记 完全体
             </span>
             <span className="whitespace-nowrap text-xs leading-[15px] text-muted-foreground">
@@ -112,25 +112,25 @@ export default function ThinklyFirstRunNotice({ hidden }: { hidden: boolean }) {
           </div>
         </button>
 
-        <div className="grid grid-cols-3 gap-1">
-          <div className="flex flex-col items-center justify-center gap-0.5 rounded-[7px] bg-[#f4f6fa] dark:bg-[hsl(var(--goose-selected-bg))] px-0.5 py-1.5 text-center">
-            <span className="whitespace-nowrap text-[11px] font-semibold leading-[15px] tracking-[-0.02em] tabular-nums text-[#4a7be6] dark:text-[#6b9dff]">
+        <div className="grid grid-cols-3 gap-1.5">
+          <div className="flex flex-col items-center justify-center gap-0.5 rounded-[9px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] px-0.5 py-1.5 text-center">
+            <span className="whitespace-nowrap text-[11px] font-semibold leading-[15px] tracking-[-0.02em] tabular-nums text-[var(--goose-interactive-selected-fg)]">
               24.5 ms
             </span>
             <span className="whitespace-nowrap text-[11px] leading-[14px] tracking-[-0.02em] text-muted-foreground">
               瞬间打开
             </span>
           </div>
-          <div className="flex flex-col items-center justify-center gap-0.5 rounded-[7px] bg-[#f4f6fa] dark:bg-[hsl(var(--goose-selected-bg))] px-0.5 py-1.5 text-center">
-            <span className="whitespace-nowrap text-[11px] font-semibold leading-[15px] tracking-[-0.02em] tabular-nums text-[#4a7be6] dark:text-[#6b9dff]">
+          <div className="flex flex-col items-center justify-center gap-0.5 rounded-[9px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] px-0.5 py-1.5 text-center">
+            <span className="whitespace-nowrap text-[11px] font-semibold leading-[15px] tracking-[-0.02em] tabular-nums text-[var(--goose-interactive-selected-fg)]">
               117 MB
             </span>
             <span className="whitespace-nowrap text-[11px] leading-[14px] tracking-[-0.02em] text-muted-foreground">
               内存
             </span>
           </div>
-          <div className="flex flex-col items-center justify-center gap-0.5 rounded-[7px] bg-[#f4f6fa] dark:bg-[hsl(var(--goose-selected-bg))] px-0.5 py-1.5 text-center">
-            <span className="whitespace-nowrap text-[11px] font-semibold leading-[15px] tracking-[-0.02em] tabular-nums text-[#4a7be6] dark:text-[#6b9dff]">
+          <div className="flex flex-col items-center justify-center gap-0.5 rounded-[9px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] px-0.5 py-1.5 text-center">
+            <span className="whitespace-nowrap text-[11px] font-semibold leading-[15px] tracking-[-0.02em] tabular-nums text-[var(--goose-interactive-selected-fg)]">
               27 MB
             </span>
             <span className="whitespace-nowrap text-[11px] leading-[14px] tracking-[-0.02em] text-muted-foreground">
@@ -148,7 +148,7 @@ export default function ThinklyFirstRunNotice({ hidden }: { hidden: boolean }) {
         <button
           type="button"
           onClick={handleOpenBlock}
-          className="flex h-7 w-full cursor-pointer items-center justify-center rounded-[8px] bg-[#4a7be6] text-xs font-medium text-white transition-colors hover:bg-[#3563c9] active:bg-[#2c53a8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="flex h-8 w-full cursor-pointer items-center justify-center rounded-[10px] bg-primary text-xs font-medium text-primary-foreground shadow-[0_4px_12px_rgba(15,23,42,0.12)] transition-none hover:bg-[var(--goose-primary-hover-bg)] active:bg-[var(--goose-primary-active-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
           去看看
         </button>

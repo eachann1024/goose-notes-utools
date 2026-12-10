@@ -67,16 +67,16 @@ export function NotebookEditDialog({
         {/* 标题 */}
         <div className="text-center mb-8">
           {showDeleteConfirm && (
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-[14px] mb-4 bg-[var(--goose-color-danger-subtle-bg)]">
-              <AlertTriangle className="w-7 h-7 text-destructive" />
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-[14px] mb-4 bg-[var(--goose-color-danger-subtle-bg)] text-[var(--goose-color-danger)]">
+              <AlertTriangle className="w-7 h-7" />
             </div>
           )}
-          <h1 className="text-2xl font-bold text-foreground mb-2">
+          <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-foreground mb-1.5">
             {showDeleteConfirm
               ? (isLocalFolder ? "移除本地文件夹" : "永久删除记事本")
               : "编辑记事本"}
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {showDeleteConfirm
               ? (isLocalFolder ? "仅移除挂载，不会删除磁盘上的文件" : "此操作无法撤销，请谨慎操作")
               : "修改记事本的名称与图标"}
@@ -85,13 +85,13 @@ export function NotebookEditDialog({
 
         {/* 表单卡片 */}
         {showDeleteConfirm ? (
-          <div className="bg-[var(--goose-color-danger-subtle-bg)] backdrop-blur-[1px] rounded-[14px] p-6 shadow-[0_12px_26px_rgba(15,23,42,0.1)] space-y-4">
+          <div className="rounded-[16px] border border-[var(--goose-clay-card-border)] bg-[hsl(var(--goose-editor-bg))] p-6 shadow-[var(--goose-main-sheet-shadow)] space-y-4">
             <div className="space-y-3">
               <Label
                 htmlFor="confirm-delete"
-                className="select-text text-sm font-medium text-destructive"
+                className="block select-text rounded-[10px] bg-[var(--goose-color-danger-subtle-bg)] px-3.5 py-2.5 text-sm font-medium text-[var(--goose-color-danger)]"
               >
-                {isLocalFolder ? "确认移除" : "确认删除"} <span className="select-text font-bold">{confirmName}</span>
+                {isLocalFolder ? "确认移除" : "确认删除"} <span className="select-text font-bold text-foreground">{confirmName}</span>
               </Label>
               <Input
                 id="confirm-delete"
@@ -116,7 +116,7 @@ export function NotebookEditDialog({
                     setShowDeleteConfirm(false);
                   }
                 }}
-                className="flex-1"
+                className="flex-1 transition-none"
               >
                 取消
               </Button>
@@ -128,14 +128,14 @@ export function NotebookEditDialog({
                   onDelete();
                 }}
                 disabled={!isDeleteEnabled}
-                className="flex-1"
+                className="flex-1 transition-none"
               >
                 {isLocalFolder ? "确认移除" : "确认删除"}
               </Button>
             </div>
           </div>
         ) : (
-          <div className="bg-card backdrop-blur-[1px] border-0 rounded-[14px] p-6 shadow-[0_12px_26px_rgba(15,23,42,0.1)] space-y-4">
+          <div className="rounded-[16px] border border-[var(--goose-clay-card-border)] bg-[hsl(var(--goose-editor-bg))] p-6 shadow-[var(--goose-main-sheet-shadow)] space-y-5">
             <div className="space-y-3">
               <Label className="text-sm font-medium text-muted-foreground">
                 选择图标
@@ -155,7 +155,7 @@ export function NotebookEditDialog({
                   >
                     <Button
                       variant="outline"
-                      className="inline-flex h-20 w-20 items-center justify-center p-0 rounded-[16px] bg-[hsl(var(--goose-selected-bg)/0.6)] hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)] transition-all duration-200 [&>span]:flex [&>span]:items-center [&>span]:justify-center"
+                      className="inline-flex h-20 w-20 items-center justify-center p-0 rounded-[16px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] text-foreground shadow-[var(--goose-icon-well-shadow)] transition-none hover:border-[var(--goose-clay-card-hover-border)] hover:bg-[var(--goose-clay-card-hover-bg)] hover:text-foreground active:bg-[var(--goose-clay-card-active-bg)] [&>span]:flex [&>span]:items-center [&>span]:justify-center"
                     >
                       {renderNotebookIcon(icon, "!h-11 !w-11 stroke-[1.5] text-[2.75rem]")}
                     </Button>
@@ -164,7 +164,7 @@ export function NotebookEditDialog({
               </div>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               <Label
                 htmlFor="notebook-name"
                 className="text-sm font-medium text-muted-foreground"
@@ -187,7 +187,7 @@ export function NotebookEditDialog({
               />
             </div>
 
-            <div className="flex items-start justify-between gap-4 rounded-[12px] border border-border/60 bg-muted/20 px-4 py-3">
+            <div className="flex items-start justify-between gap-4 rounded-[12px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] px-4 py-3.5 transition-none hover:border-[var(--goose-clay-card-hover-border)] hover:bg-[var(--goose-clay-card-hover-bg)]">
               <div className="min-w-0 space-y-1">
                 <Label
                   htmlFor="exclude-from-global-search"
@@ -219,7 +219,7 @@ export function NotebookEditDialog({
                   variant="ghost"
                   size="lg"
                   onClick={() => setShowDeleteConfirm(true)}
-                  className="text-muted-foreground hover:text-[var(--goose-color-danger-focus)] hover:bg-[var(--goose-color-danger-subtle-bg)] w-full"
+                  className="w-full text-muted-foreground transition-none hover:bg-[var(--goose-color-danger-subtle-bg)] hover:text-[var(--goose-color-danger-focus)]"
                 >
                   {isLocalFolder ? (
                     <LucideIcons.FolderX className="mr-2 h-4 w-4" />
@@ -235,7 +235,7 @@ export function NotebookEditDialog({
                 variant="outline"
                 size="lg"
                 onClick={() => onOpenChange(false)}
-                className="h-11 w-full"
+                className="h-11 w-full transition-none"
               >
                 取消
               </Button>
@@ -243,7 +243,7 @@ export function NotebookEditDialog({
                 size="lg"
                 onClick={onSave}
                 disabled={!notebookId}
-                className="h-11 w-full"
+                className="h-11 w-full transition-none"
               >
                 <Save className="mr-2 h-4 w-4" />
                 保存

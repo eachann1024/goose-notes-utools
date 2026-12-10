@@ -420,7 +420,7 @@ export function IconSelector<T extends HTMLElement = HTMLElement>({
       )}
       <PopoverContent
         className={cn(
-          "goose-icon-selector w-[324px] min-w-[220px] max-w-[calc(100vw-20px)] overflow-hidden rounded-[14px] border border-border/40 bg-popover p-0 text-foreground shadow-[0_16px_36px_rgba(15,23,42,0.12),0_2px_8px_rgba(15,23,42,0.06)]",
+          "goose-icon-selector w-[324px] min-w-[220px] max-w-[calc(100vw-20px)] overflow-hidden rounded-[14px] border border-[var(--goose-menu-ring)] bg-[hsl(var(--popover))] p-0 text-foreground shadow-[var(--goose-menu-shadow)]",
           editorContext && "goose-editor-context-ui",
         )}
         align="start"
@@ -453,11 +453,16 @@ export function IconSelector<T extends HTMLElement = HTMLElement>({
           }
           /* 图标弹层经 portal 渲染，悬停样式不能依赖 .workspace-shell 祖先。 */
           .goose-icon-selector button:hover {
+            background: var(--goose-surface-hover);
+            color: hsl(var(--foreground));
+          }
+          .goose-icon-selector button[aria-selected="true"]:hover,
+          .goose-icon-selector button[aria-pressed="true"]:hover {
             background: var(--goose-interactive-selected);
             color: var(--goose-interactive-selected-fg);
           }
         `}</style>
-        <div className="flex flex-wrap items-center justify-between gap-1 px-2 py-1">
+        <div className="flex flex-wrap items-center justify-between gap-1 border-b border-[var(--goose-divider-subtle)] bg-[var(--goose-settings-header-bg)] px-2 py-1.5">
           <div
             className="flex min-w-0 items-center gap-0.5"
             role="tablist"
@@ -478,10 +483,10 @@ export function IconSelector<T extends HTMLElement = HTMLElement>({
                   aria-controls={panelId}
                   tabIndex={selected ? 0 : -1}
                   className={cn(
-                    "inline-flex h-9 min-w-10 items-center justify-center rounded-[8px] px-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-popover",
+                    "inline-flex h-8 min-w-10 items-center justify-center rounded-[8px] px-2.5 text-xs font-medium transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-popover",
                     selected
                       ? "bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)]"
-                      : "text-muted-foreground hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)]",
+                      : "text-muted-foreground hover:bg-[var(--goose-surface-hover)] hover:text-foreground",
                   )}
                   onClick={() => selectCategory(category.id)}
                   onKeyDown={(event) => handleCategoryKeyDown(event, index)}
@@ -498,7 +503,7 @@ export function IconSelector<T extends HTMLElement = HTMLElement>({
                 <TooltipTrigger asChild>
                   <button
                     type="button"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] text-muted-foreground transition-colors hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-popover"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-muted-foreground transition-none hover:bg-[var(--goose-surface-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-popover"
                     aria-label="随机选择图标"
                     onClick={handleRandomIcon}
                   >
@@ -510,7 +515,7 @@ export function IconSelector<T extends HTMLElement = HTMLElement>({
             </TooltipProvider>
             <button
               type="button"
-              className="inline-flex h-9 min-w-10 items-center justify-center rounded-[8px] px-2 text-xs text-muted-foreground transition-colors hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-popover"
+              className="inline-flex h-8 min-w-10 items-center justify-center rounded-[8px] px-2 text-xs text-muted-foreground transition-none hover:bg-[var(--goose-surface-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-popover"
               aria-label="移除当前图标"
               onClick={() => {
                 onChange(undefined);
@@ -522,7 +527,7 @@ export function IconSelector<T extends HTMLElement = HTMLElement>({
           </div>
         </div>
 
-        <div className="px-2 pb-2">
+        <div className="p-2">
           <ScrollArea
             key={activeCategory}
             id={panelId}
@@ -544,10 +549,10 @@ export function IconSelector<T extends HTMLElement = HTMLElement>({
                     title={label}
                     tabIndex={rovingIconName === name ? 0 : -1}
                     className={cn(
-                      "group/icon inline-flex h-[38px] w-full items-center justify-center rounded-[9px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                      "group/icon inline-flex h-[38px] w-full items-center justify-center rounded-[9px] transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
                       selected
                         ? "bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)]"
-                        : "text-muted-foreground hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)]",
+                        : "text-muted-foreground hover:bg-[var(--goose-surface-hover)] hover:text-foreground",
                     )}
                     onClick={() => {
                       onChange(name);

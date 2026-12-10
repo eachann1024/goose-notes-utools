@@ -27,7 +27,7 @@ export function FeatureToastCard({
 }: FeatureToastCardProps) {
   return (
     <div className={cn("flex max-w-[360px] gap-3", className)}>
-      <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-primary/10 text-primary">
+      <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] text-[var(--goose-interactive-selected-fg)] shadow-[var(--goose-icon-well-shadow)]">
         {icon}
       </div>
       <div className="min-w-0 flex-1">
@@ -42,7 +42,7 @@ export function FeatureToastCard({
               type="button"
               variant={action.variant}
               size="sm"
-              className={cn("h-8 rounded-[10px] px-3 text-xs", action.className)}
+              className={cn("h-8 rounded-[10px] px-3 text-xs transition-none", action.className)}
               onClick={action.onClick}
               onPointerDown={action.onPointerDown}
             >

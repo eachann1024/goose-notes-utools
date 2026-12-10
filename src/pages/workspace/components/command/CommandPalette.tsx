@@ -381,7 +381,7 @@ export function CommandPalette() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent
         hideClose
-        className="workspace-shell fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-[640px] rounded-[18px] border-0 p-0 overflow-hidden z-[101] text-popover-foreground outline-none ring-0 bg-[hsl(var(--goose-shell-bg))] shadow-none"
+        className="workspace-shell fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-[640px] rounded-[18px] border border-[var(--goose-menu-ring)] p-0 overflow-hidden z-[101] text-popover-foreground outline-none ring-0 bg-[hsl(var(--goose-editor-bg))] shadow-[var(--goose-menu-shadow)]"
         aria-describedby={descriptionId}
       >
         <Command
@@ -394,8 +394,8 @@ export function CommandPalette() {
           <DialogDescription id={descriptionId} className="sr-only">
             搜索和快速访问页面
           </DialogDescription>
-          <div className="flex items-center h-14 px-4" cmdk-input-wrapper="">
-            <Search className="mr-3 h-4 w-4 shrink-0 text-muted-foreground/60" />
+          <div className="flex items-center h-14 border-b border-[var(--goose-divider-subtle)] bg-[var(--goose-settings-header-bg)] px-4" cmdk-input-wrapper="">
+            <Search className="mr-3 h-4 w-4 shrink-0 text-muted-foreground" />
             <Command.Input
               ref={inputRef}
               value={searchQuery}
@@ -405,7 +405,7 @@ export function CommandPalette() {
                   ? "搜索所有记事本..."
                   : `搜索 "${currentNotebookName}"...`
               }
-              className="flex h-14 w-full rounded-md bg-transparent text-[15px] outline-none placeholder:text-muted-foreground/50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex h-14 w-full rounded-[8px] bg-transparent text-[15px] text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
             />
             <div
               className="flex items-center gap-2 ml-3 shrink-0"
@@ -415,12 +415,12 @@ export function CommandPalette() {
                 type="button"
                 tabIndex={-1}
                 onClick={() => setSearchAllNotebooks(!searchAllNotebooks)}
-                className={`px-2.5 py-1 rounded-[8px] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                className={`px-2.5 py-1 rounded-[8px] border text-xs font-medium transition-none cursor-pointer whitespace-nowrap ${
                   // 用实色交互变量而非 bg-foreground/8：Electron 旧内核解析不了 Tailwind 的
                   // color-mix(... var(--color-foreground) 8% ...) 透明度，会回退成纯黑实色（黑块吞字）。
                   searchAllNotebooks
-                    ? "bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)]"
-                    : "text-muted-foreground/60 hover:text-[var(--goose-interactive-selected-fg)] hover:bg-[var(--goose-interactive-hover)]"
+                    ? "border-transparent bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)]"
+                    : "border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] text-muted-foreground shadow-[var(--goose-icon-well-shadow)] hover:bg-[var(--goose-surface-hover)] hover:text-foreground"
                 }`}
               >
                 {searchAllNotebooks ? "所有记事本" : currentNotebookName}
@@ -428,14 +428,14 @@ export function CommandPalette() {
             </div>
             <Kbd
               shortcut="Tab"
-              className="ml-1 rounded-[8px] border-transparent shadow-[inset_0_0_0_1px_hsl(var(--input)/0.6)] text-muted-foreground/50"
+              className="ml-1.5"
             />
           </div>
 
           <Command.List
             ref={listRef}
             onScroll={handleListScroll}
-            className="max-h-[440px] overflow-y-auto overflow-x-hidden bg-[hsl(var(--goose-editor-bg))] px-2 py-2 [&_[cmdk-group-items]]:space-y-1 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-muted-foreground/50"
+            className="max-h-[440px] overflow-y-auto overflow-x-hidden bg-[hsl(var(--goose-editor-bg))] p-2 [&_[cmdk-group-items]]:space-y-0.5 [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:pt-2.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground"
           >
             <Command.Empty className="py-6 text-center text-sm text-muted-foreground">
               {searchQuery.trim() ? "未找到匹配的页面" : "输入关键词开始搜索"}

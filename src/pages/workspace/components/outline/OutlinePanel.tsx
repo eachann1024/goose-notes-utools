@@ -44,9 +44,11 @@ export function OutlinePanel({
     return (
       <div className="w-full h-full flex flex-col bg-[hsl(var(--goose-shell-bg))]">
         <div className="flex-1 flex flex-col items-center justify-center px-4 text-center">
-          <FileText className="h-8 w-8 text-muted-foreground/20 mb-2" />
-          <p className="text-xs text-muted-foreground/50">暂无标题</p>
-          <p className="text-[11px] text-muted-foreground/30 mt-0.5">使用 # 到 #### 添加</p>
+          <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-[10px] border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] text-muted-foreground shadow-[var(--goose-icon-well-shadow)]">
+            <FileText className="h-4 w-4" strokeWidth={1.75} />
+          </div>
+          <p className="text-xs font-medium text-muted-foreground">暂无标题</p>
+          <p className="text-[11px] text-muted-foreground mt-0.5">使用 # 到 #### 添加</p>
         </div>
       </div>
     );

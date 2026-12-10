@@ -465,7 +465,7 @@ export function HistoryVersionList() {
           <div className="py-1 pb-4">
             {groups.map((group) => (
               <div key={group.label} className="mb-1">
-                <div className="px-3 py-1.5 text-[10px] tracking-wider text-muted-foreground/55">
+                <div className="px-3 py-1.5 text-[11px] font-medium text-muted-foreground">
                   {group.label}
                 </div>
                 <div className="px-2">
@@ -494,10 +494,10 @@ export function HistoryVersionList() {
                         key={v.versionId}
                         data-selected={isSelected ? "true" : "false"}
                         className={cn(
-                          "history-version-item group relative flex items-center rounded-[10px] transition-colors duration-150",
+                          "history-version-item group relative flex items-center rounded-[10px] transition-none",
                           isSelected
                             ? "bg-[var(--goose-interactive-selected)]"
-                            : "hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)]",
+                            : "hover:bg-[var(--goose-interactive-hover)]",
                         )}
                       >
                         {/* 绝对定位轨道：覆盖整行高度（含 padding），相邻项首尾相接不断线 */}
@@ -506,17 +506,17 @@ export function HistoryVersionList() {
                           className="pointer-events-none absolute bottom-0 left-1.5 top-0 z-[1] flex w-4 items-center justify-center"
                         >
                           {!isFirst ? (
-                            <span className="absolute bottom-1/2 left-1/2 top-0 w-px -translate-x-1/2 bg-border/70" />
+                            <span className="absolute bottom-1/2 left-1/2 top-0 w-px -translate-x-1/2 bg-[var(--goose-divider-subtle)]" />
                           ) : null}
                           {!isLast ? (
-                            <span className="absolute bottom-0 left-1/2 top-1/2 w-px -translate-x-1/2 bg-border/70" />
+                            <span className="absolute bottom-0 left-1/2 top-1/2 w-px -translate-x-1/2 bg-[var(--goose-divider-subtle)]" />
                           ) : null}
                           <span
                             className={cn(
                               "relative z-[1] h-2 w-2 rounded-full border",
                               isSelected
                                 ? "border-[var(--goose-interactive-selected-fg)] bg-[var(--goose-interactive-selected-fg)]"
-                                : "border-border bg-[hsl(var(--goose-shell-bg))]",
+                                : "border-[var(--goose-clay-card-hover-border)] bg-[var(--goose-icon-well-bg)]",
                             )}
                           />
                         </span>
@@ -530,14 +530,14 @@ export function HistoryVersionList() {
                             closeNotebookAiIfFullscreen();
                             select(v.versionId);
                           }}
-                          className="history-version-row flex min-h-8 w-full min-w-0 cursor-pointer items-start py-1.5 pl-8 pr-8 text-left transition-colors duration-150 focus-visible:outline-none"
+                          className="history-version-row flex min-h-8 w-full min-w-0 cursor-pointer items-start py-1.5 pl-8 pr-8 text-left transition-none focus-visible:outline-none"
                         >
                           <span
                             className={cn(
                               "min-w-0 text-xs leading-snug",
                               isSelected
                                 ? "font-medium text-[var(--goose-interactive-selected-fg)]"
-                                : "text-foreground group-hover:text-[var(--goose-interactive-selected-fg)]",
+                                : "text-foreground",
                             )}
                           >
                             <span className="tabular-nums">
@@ -549,7 +549,7 @@ export function HistoryVersionList() {
                                   "ml-1.5 font-normal",
                                   isSelected
                                     ? "text-[var(--goose-interactive-selected-fg)] opacity-80"
-                                    : "text-muted-foreground group-hover:text-[var(--goose-interactive-selected-fg)]",
+                                    : "text-muted-foreground",
                                 )}
                               >
                                 {v.label}
@@ -558,10 +558,10 @@ export function HistoryVersionList() {
                             {deltaText ? (
                               <span
                                 className={cn(
-                                  "ml-1.5 text-[10px] tabular-nums",
+                                  "ml-1.5 text-[11px] tabular-nums",
                                   isSelected
-                                    ? "text-[var(--goose-interactive-selected-fg)] opacity-55"
-                                    : "text-muted-foreground/55 group-hover:text-[var(--goose-interactive-selected-fg)]",
+                                    ? "text-[var(--goose-interactive-selected-fg)] opacity-75"
+                                    : "text-muted-foreground",
                                 )}
                               >
                                 {deltaText}
@@ -595,13 +595,13 @@ export function HistoryVersionList() {
                             handleToggleMilestone(v.versionId, !v.isMilestone);
                           }}
                           className={cn(
-                            "history-star-control group/star absolute right-0.5 top-1/2 z-[2] flex h-7 w-7 -translate-y-1/2 cursor-pointer select-none items-center justify-center rounded-[8px] transition-[background-color,color] duration-150 hover:bg-[var(--goose-icon-chip-on-selected)] dark:hover:bg-[var(--goose-interactive-hover)] active:bg-[var(--goose-interactive-selected)]",
+                            "history-star-control group/star absolute right-0.5 top-1/2 z-[2] flex h-7 w-7 -translate-y-1/2 cursor-pointer select-none items-center justify-center rounded-[8px] transition-none hover:bg-[var(--goose-surface-hover)] active:bg-[var(--goose-surface-active)]",
                             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
                           )}
                         >
                           <LucideIcons.Star
                             className={cn(
-                              "h-4 w-4 text-muted-foreground transition-colors group-hover/star:text-foreground",
+                              "h-4 w-4 text-muted-foreground transition-none group-hover/star:text-foreground",
                               v.isMilestone &&
                                 "fill-[var(--goose-color-favorite)] text-[var(--goose-color-favorite)] group-hover/star:text-[var(--goose-color-favorite)]",
                             )}
@@ -632,12 +632,12 @@ export function HistoryToolbar() {
   } = useSharedHistoryView();
 
   return (
-    <header className="h-11 px-3 flex items-center gap-3 shrink-0 bg-[hsl(var(--goose-editor-bg))]">
+    <header className="h-11 px-3 flex items-center gap-3 shrink-0 border-b border-[var(--goose-divider-subtle)] bg-[hsl(var(--goose-editor-bg))]">
       <Button
         variant="secondary"
         size="sm"
         aria-label="返回编辑页面"
-        className="history-secondary-control h-8 px-3 text-xs gap-1.5 text-foreground shadow-none transition-[background-color,color,transform] hover:bg-[var(--goose-control-hover-bg)] hover:text-foreground active:translate-y-px active:bg-[var(--goose-interactive-selected)] active:text-[var(--goose-interactive-selected-fg)]"
+        className="history-secondary-control h-8 px-3 text-xs gap-1.5 transition-none active:bg-[var(--goose-surface-active)]"
         onClick={exit}
       >
         <LucideIcons.ArrowLeft className="h-3.5 w-3.5" />
@@ -645,7 +645,7 @@ export function HistoryToolbar() {
       </Button>
 
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        <span className="truncate text-sm font-medium">{pageTitle}</span>
+        <span className="truncate text-sm font-medium text-foreground">{pageTitle}</span>
       </div>
 
       {!isEmpty && (
@@ -659,7 +659,7 @@ export function HistoryToolbar() {
                 : "还原此版本"
           }
           aria-busy={isRestoring || selectedStatus === "loading" || undefined}
-          className="history-primary-control h-7 shrink-0 px-3 text-xs transition-[background-color,box-shadow,transform] hover:bg-[var(--goose-primary-hover-bg)] active:translate-y-px active:bg-[var(--goose-primary-active-bg)] active:shadow-none"
+          className="history-primary-control h-8 shrink-0 px-3 text-xs transition-none active:shadow-none"
           disabled={
             !selectedVersionId || selectedStatus !== "ready" || isRestoring
           }
@@ -694,8 +694,8 @@ function HistoryReaderState({
 }) {
   return (
     <div className="h-full min-h-[280px] flex items-center justify-center px-6 text-center">
-      <div className="flex max-w-sm flex-col items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[var(--goose-interactive-hover)] text-muted-foreground">
+      <div className="flex max-w-sm flex-col items-center gap-3 rounded-[16px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] px-7 py-6">
+        <div className="flex h-11 w-11 items-center justify-center rounded-[12px] border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] text-muted-foreground shadow-[var(--goose-icon-well-shadow)]">
           <Icon
             className={cn("h-5 w-5", spinning && "animate-spin")}
             strokeWidth={1.75}
@@ -816,7 +816,7 @@ export function HistoryReader() {
                     type="button"
                     variant="secondary"
                     size="sm"
-                    className="history-secondary-control mt-1 h-8 gap-1.5 rounded-[10px] text-xs shadow-none transition-[background-color,color,transform] hover:bg-[var(--goose-control-hover-bg)] hover:text-foreground active:translate-y-px active:bg-[var(--goose-interactive-selected)] active:text-[var(--goose-interactive-selected-fg)]"
+                    className="history-secondary-control mt-1 h-8 gap-1.5 rounded-[10px] text-xs transition-none active:bg-[var(--goose-surface-active)]"
                     onClick={reset}
                   >
                     <LucideIcons.RotateCcw className="h-3.5 w-3.5" />

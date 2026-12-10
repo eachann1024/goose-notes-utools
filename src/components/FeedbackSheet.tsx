@@ -80,13 +80,13 @@ function Attachment({
         附件加载失败，重试
       </Button>
     ) : (
-      <span className="block text-sm">正在加载附件…</span>
+      <span className="block text-sm text-muted-foreground">正在加载附件…</span>
     );
   return file.kind === "video" ? (
     <video
       src={url}
       controls
-      className="max-h-56 max-w-full rounded-md"
+      className="max-h-56 max-w-full rounded-[10px] border border-[var(--goose-clay-card-border)]"
       aria-label={file.name}
     />
   ) : (
@@ -94,7 +94,7 @@ function Attachment({
       <img
         src={url}
         alt={file.name}
-        className="max-h-56 max-w-full rounded-md"
+        className="max-h-56 max-w-full rounded-[10px] border border-[var(--goose-clay-card-border)]"
       />
     </a>
   );
@@ -341,7 +341,7 @@ export function FeedbackSheet({
       }}
     >
       <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
-        <DialogHeader className="px-5 py-4">
+        <DialogHeader className="border-b border-[var(--goose-divider-subtle)] bg-[var(--goose-settings-header-bg)] px-5 py-4">
           <DialogTitle>反馈</DialogTitle>
         </DialogHeader>
         <div
@@ -351,13 +351,13 @@ export function FeedbackSheet({
             followLatest.current =
               root.scrollHeight - root.scrollTop - root.clientHeight < 40;
           }}
-          className="min-h-48 flex-1 space-y-4 overflow-y-auto bg-muted/40 p-5"
+          className="min-h-48 flex-1 space-y-4 overflow-y-auto bg-[var(--goose-clay-card-bg)] p-5"
           style={{ maxHeight: "45vh" }}
           aria-label="反馈聊天记录"
           role="log"
         >
           {!messages.length ? (
-            <p className="py-10 text-center text-muted-foreground">
+            <p className="py-10 text-center text-sm leading-relaxed text-muted-foreground">
               {loading
                 ? "正在加载…"
                 : "遇到的问题或想要的功能都可以直接留言，我们的回复会显示在这里。首次发送时才会在本地生成匿名标识，并连接 feedback-api.cooool.top；之后只在打开本窗口时刷新回复，关闭即停止。"}
@@ -374,11 +374,11 @@ export function FeedbackSheet({
                 className={`flex ${entry.role === "user" ? "justify-end" : "justify-start"}`}
               >
                 <div
-                  className={`max-w-[85%] space-y-2 rounded-xl px-4 py-3 ${entry.role === "user" ? "rounded-tr-sm bg-primary text-primary-foreground" : "rounded-tl-sm bg-background text-foreground"}`}
+                  className={`max-w-[85%] space-y-2 rounded-[14px] px-4 py-3 ${entry.role === "user" ? "rounded-tr-[4px] bg-primary text-primary-foreground shadow-[0_4px_12px_rgba(15,23,42,0.1)]" : "rounded-tl-[4px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-icon-well-bg)] text-foreground shadow-[var(--goose-icon-well-shadow)]"}`}
                 >
                   <time
                     dateTime={entry.at}
-                    className={`block text-xs ${entry.role === "user" ? "text-primary-foreground/75" : "text-muted-foreground"}`}
+                    className={`block text-xs ${entry.role === "user" ? "text-primary-foreground opacity-80" : "text-muted-foreground"}`}
                   >
                     {new Date(entry.at).toLocaleString("zh-CN", {
                       month: "numeric",
@@ -402,7 +402,7 @@ export function FeedbackSheet({
             ))
           )}
         </div>
-        <form className="grid gap-3 p-4" onSubmit={submit}>
+        <form className="grid gap-3 border-t border-[var(--goose-divider-subtle)] bg-[hsl(var(--goose-editor-bg))] p-4" onSubmit={submit}>
           <GripTextarea
             className={`${textareaClass} min-h-16`}
             paint={gripPaint.goose}
@@ -515,7 +515,7 @@ export function FeedbackSheet({
             }}
           />
           {status ? (
-            <p role="status" className="text-sm text-destructive">
+            <p role="status" className="text-sm text-[var(--goose-color-danger)]">
               {status}
             </p>
           ) : null}

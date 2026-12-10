@@ -61,7 +61,7 @@ const DialogOverlay = React.forwardRef<
     {...props}
     ref={ref}
     className={cn(
-      "fixed inset-0 z-[100] bg-black/30 backdrop-blur-[1px]",
+      "fixed inset-0 z-[100] bg-[var(--goose-search-overlay)] backdrop-blur-[1px]",
       className,
     )}
   />
@@ -85,7 +85,7 @@ const DialogContent = React.forwardRef<HTMLElement, DialogContentProps>(
             ref={ref}
             aria-describedby={props["aria-describedby"] ?? descriptionId}
             className={cn(
-              "fixed left-[50%] top-[50%] z-[100] grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 overflow-visible border-0 bg-background p-6 shadow-[0_16px_36px_rgba(15,23,42,0.16),0_2px_8px_rgba(15,23,42,0.08)] sm:rounded-[14px]",
+              "fixed left-[50%] top-[50%] z-[100] grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 overflow-visible border border-[var(--goose-menu-ring)] bg-[hsl(var(--goose-editor-bg))] p-6 shadow-[var(--goose-menu-shadow)] sm:rounded-[16px]",
               className,
             )}
           >
@@ -93,7 +93,7 @@ const DialogContent = React.forwardRef<HTMLElement, DialogContentProps>(
             {!hideClose && (
               <DialogClose
                 aria-label="关闭"
-                className="absolute right-4 top-4 flex h-7 w-7 items-center justify-center rounded-sm bg-transparent text-muted-foreground opacity-70 transition-opacity hover:opacity-100 hover:bg-[var(--goose-icon-chip-on-selected)] hover:text-[var(--goose-interactive-selected-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="absolute right-4 top-4 flex h-7 w-7 items-center justify-center rounded-[8px] bg-transparent text-muted-foreground transition-none hover:bg-[var(--goose-surface-hover)] hover:text-foreground active:bg-[var(--goose-surface-active)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <LucideIcons.X className="h-4 w-4" />
               </DialogClose>
@@ -140,7 +140,7 @@ const DialogTitle = React.forwardRef<
     {...props}
     ref={ref}
     className={cn(
-      "text-lg font-semibold leading-none tracking-tight",
+      "text-[16px] font-semibold leading-snug tracking-[-0.01em] text-foreground",
       className,
     )}
   />
@@ -155,7 +155,7 @@ const DialogDescription = React.forwardRef<
       id={id}
       {...props}
       ref={ref}
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("text-[13px] leading-relaxed text-muted-foreground", className)}
     />
   );
 });

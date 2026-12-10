@@ -14,7 +14,7 @@ import {
 } from "@/lib/preview/previewAction";
 
 const PREVIEW_ICON_CLASS =
-  "cursor-pointer hover:bg-[var(--goose-control-hover-bg)] dark:hover:bg-[var(--goose-control-hover-bg)]";
+  "cursor-pointer rounded-[8px] transition-none hover:!bg-[var(--goose-surface-hover)] hover:!text-foreground active:!bg-[var(--goose-surface-active)]";
 
 function isZoomInKey(event: KeyboardEvent) {
   return (
@@ -190,10 +190,10 @@ export function FullscreenPreview({
       aria-modal="true"
       aria-label={title}
     >
-      <div className="goose-code-preview-lightbox-panel">
-        <div className="goose-code-preview-lightbox-header">
+      <div className="goose-code-preview-lightbox-panel !bg-[hsl(var(--goose-editor-bg))]">
+        <div className="goose-code-preview-lightbox-header !border-b-[var(--goose-divider-subtle)] !bg-[var(--goose-settings-header-bg)]">
           <div className="goose-code-preview-lightbox-title">{title}</div>
-          <div className="goose-code-preview-lightbox-zoom">
+          <div className="goose-code-preview-lightbox-zoom rounded-[10px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] p-0.5">
             <IconButton
               type="button"
               tone="muted"

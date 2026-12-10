@@ -156,16 +156,20 @@ export function LocalAssetMaintenanceDialog({
     >
       {loading ? (
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 px-8 py-12 text-sm text-muted-foreground">
-          <LucideIcons.LoaderCircle className="h-5 w-5 animate-spin text-foreground" />
+          <div className="flex h-11 w-11 items-center justify-center rounded-[12px] border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] text-foreground shadow-[var(--goose-icon-well-shadow)]">
+            <LucideIcons.LoaderCircle className="h-5 w-5 animate-spin" />
+          </div>
           <div>正在扫描资源…</div>
         </div>
       ) : assets.length === 0 ? (
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 px-8 py-12 text-sm text-muted-foreground">
-          <LucideIcons.CheckCircle2 className="h-5 w-5 text-[var(--goose-color-success)]" />
+          <div className="flex h-11 w-11 items-center justify-center rounded-[12px] border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] text-[var(--goose-color-success)] shadow-[var(--goose-icon-well-shadow)]">
+            <LucideIcons.CheckCircle2 className="h-5 w-5" />
+          </div>
           <div>没有可清理资源</div>
         </div>
       ) : (
-        <div className="flex min-h-0 flex-1 flex-col gap-3 px-6 pb-2 pt-1">
+        <div className="flex min-h-0 flex-1 flex-col gap-3 px-6 pb-3 pt-2">
           <div className="flex shrink-0 items-center justify-between gap-3">
             <div className="min-w-0 text-sm text-muted-foreground">
               <span className="font-medium tabular-nums text-foreground">
@@ -183,15 +187,15 @@ export function LocalAssetMaintenanceDialog({
               type="button"
               variant="secondary"
               size="sm"
-              className="h-8 shrink-0"
+              className="h-8 shrink-0 transition-none"
               onClick={toggleAll}
             >
               {allSelected ? "取消全选" : "全选"}
             </Button>
           </div>
 
-          <div className="min-h-0 flex-1 overflow-hidden rounded-[14px] border border-[var(--goose-block-subtle-border)] bg-background">
-            <div className="h-full max-h-none overflow-y-auto">
+          <div className="min-h-0 flex-1 overflow-hidden rounded-[14px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)]">
+            <div className="h-full max-h-none overflow-y-auto p-1.5">
               {assets.map((asset, index) => {
                 const selected = selectedPaths.includes(asset.path);
                 const kind = getLocalAssetKind(asset.name);
@@ -200,17 +204,16 @@ export function LocalAssetMaintenanceDialog({
                   <div
                     key={asset.path}
                     className={cn(
-                      "group grid grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] items-center gap-3 px-3 py-2.5 transition-colors",
-                      index > 0 &&
-                        "border-t border-[var(--goose-block-subtle-border)]",
+                      "group grid grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] items-center gap-3 rounded-[10px] px-2.5 py-2 transition-none",
+                      index > 0 && "mt-0.5",
                       selected
                         ? "bg-[var(--goose-interactive-selected)]"
-                        : "hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)]",
+                        : "hover:bg-[var(--goose-clay-card-hover-bg)]",
                     )}
                   >
                     <button
                       type="button"
-                      className="flex h-8 w-8 items-center justify-center rounded-[10px] text-muted-foreground transition-colors hover:bg-[var(--goose-icon-chip-on-selected)] hover:text-[var(--goose-interactive-selected-fg)] dark:hover:bg-[var(--goose-interactive-hover)]"
+                      className="flex h-8 w-8 items-center justify-center rounded-[8px] text-muted-foreground transition-none hover:bg-[var(--goose-surface-hover)] hover:text-foreground"
                       aria-pressed={selected}
                       aria-label={
                         selected
@@ -224,7 +227,7 @@ export function LocalAssetMaintenanceDialog({
                           "flex h-4 w-4 items-center justify-center rounded-[5px] border",
                           selected
                             ? "border-primary bg-primary text-primary-foreground"
-                            : "border-border bg-background",
+                            : "border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] shadow-[var(--goose-icon-well-shadow)]",
                         )}
                       >
                         {selected ? (
@@ -238,10 +241,10 @@ export function LocalAssetMaintenanceDialog({
 
                     <div
                       className={cn(
-                        "flex h-9 w-9 items-center justify-center rounded-[10px]",
+                        "flex h-9 w-9 items-center justify-center rounded-[10px] border bg-[var(--goose-icon-well-bg)] shadow-[var(--goose-icon-well-shadow)]",
                         selected
-                          ? "bg-[var(--goose-icon-chip-on-selected)] text-[var(--goose-interactive-selected-fg)]"
-                          : "bg-[var(--goose-block-subtle-bg)] text-muted-foreground",
+                          ? "border-transparent text-[var(--goose-interactive-selected-fg)]"
+                          : "border-[var(--goose-icon-well-border)] text-muted-foreground",
                       )}
                     >
                       <LocalAssetKindIcon kind={kind} />
@@ -249,10 +252,17 @@ export function LocalAssetMaintenanceDialog({
 
                     <button
                       type="button"
-                      className="min-w-0 text-left"
+                      className="min-w-0 cursor-pointer text-left"
                       onClick={() => toggle(asset.path)}
                     >
-                      <div className="truncate text-sm font-medium text-foreground">
+                      <div
+                        className={cn(
+                          "truncate text-sm font-medium",
+                          selected
+                            ? "text-[var(--goose-interactive-selected-fg)]"
+                            : "text-foreground",
+                        )}
+                      >
                         {asset.name}
                       </div>
                       <div className="mt-0.5 truncate text-xs text-muted-foreground">
@@ -268,7 +278,7 @@ export function LocalAssetMaintenanceDialog({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 shrink-0 rounded-[10px] text-muted-foreground hover:bg-[var(--goose-icon-chip-on-selected)] hover:text-[var(--goose-interactive-selected-fg)] dark:hover:bg-[var(--goose-interactive-hover)]"
+                      className="h-8 w-8 shrink-0 rounded-[8px] text-muted-foreground transition-none hover:bg-[var(--goose-surface-hover)] hover:text-foreground"
                       aria-label={`在文件管理器显示 ${asset.name}`}
                       onClick={() => revealAsset(asset)}
                     >

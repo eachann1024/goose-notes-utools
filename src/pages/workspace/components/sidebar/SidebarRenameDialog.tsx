@@ -28,10 +28,15 @@ export function SidebarRenameDialog({
       description={isLocalFolder ? "输入新的文件名称" : "输入新的页面名称"}
       footer={
         <>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button
+            variant="outline"
+            className="transition-none"
+            onClick={() => onOpenChange(false)}
+          >
             取消
           </Button>
           <Button
+            className="transition-none"
             onClick={onConfirm}
             disabled={!renamePageId || renameValue.trim() === ""}
           >
@@ -41,8 +46,10 @@ export function SidebarRenameDialog({
       }
     >
       <div className="px-6 py-4">
-        <div className="grid gap-2">
-          <Label htmlFor="rename-input">新名称</Label>
+        <div className="grid gap-2.5 rounded-[12px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] p-4">
+          <Label htmlFor="rename-input" className="text-sm font-medium text-foreground">
+            新名称
+          </Label>
           <Input
             id="rename-input"
             value={renameValue}

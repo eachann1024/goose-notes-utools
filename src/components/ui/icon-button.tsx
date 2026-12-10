@@ -2,18 +2,18 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 const iconButtonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex shrink-0 items-center justify-center rounded-[8px] transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       tone: {
         default:
-          "text-foreground/90 hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)] data-[state=open]:bg-[var(--goose-interactive-selected)] data-[state=open]:text-[var(--goose-interactive-selected-fg)]",
+          "text-foreground hover:bg-[var(--goose-surface-hover)] hover:text-foreground active:bg-[var(--goose-surface-active)] data-[state=open]:bg-[var(--goose-interactive-selected)] data-[state=open]:text-[var(--goose-interactive-selected-fg)]",
         muted:
-          "text-muted-foreground/70 dark:text-muted-foreground/55 hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)] data-[state=open]:bg-[var(--goose-interactive-selected)] data-[state=open]:text-[var(--goose-interactive-selected-fg)]",
+          "text-muted-foreground hover:bg-[var(--goose-surface-hover)] hover:text-foreground active:bg-[var(--goose-surface-active)] data-[state=open]:bg-[var(--goose-interactive-selected)] data-[state=open]:text-[var(--goose-interactive-selected-fg)]",
         danger:
-          "text-[var(--goose-color-danger)] hover:bg-[var(--goose-color-danger-subtle-bg)]",
+          "text-[var(--goose-color-danger)] hover:bg-[var(--goose-color-danger-subtle-bg)] hover:text-[var(--goose-color-danger-focus)]",
         handle:
-          "bg-muted/80 text-muted-foreground border border-border/50 backdrop-blur-[1px] cursor-grab hover:bg-primary/20 hover:text-foreground",
+          "border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] text-muted-foreground shadow-[var(--goose-icon-well-shadow)] cursor-grab hover:bg-[var(--goose-surface-hover)] hover:text-foreground",
       },
       size: {
         xs: "h-6 w-6",
@@ -21,7 +21,7 @@ const iconButtonVariants = cva(
         icon: "h-8 w-8",
       },
       active: {
-        true: "bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)]",
+        true: "bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)] hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)]",
         false: "",
       },
     },

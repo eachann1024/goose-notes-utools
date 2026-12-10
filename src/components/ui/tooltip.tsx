@@ -172,14 +172,14 @@ const TooltipContent = React.forwardRef<HTMLDivElement, TooltipContentProps>(
           className={cn(
             "z-[21000]",
             !editorContext &&
-              "select-none overflow-hidden whitespace-nowrap rounded-[14px] border border-border/80 bg-popover px-2.5 py-1.5 text-[12px] font-medium leading-none text-popover-foreground shadow-[0_8px_24px_rgba(15,23,42,0.12)] backdrop-blur-[1px] dark:border-white/20",
+              "select-none overflow-hidden whitespace-nowrap rounded-[10px] border border-[var(--goose-menu-ring)] bg-[hsl(var(--popover))] px-2.5 py-1.5 text-[12px] font-medium leading-none text-popover-foreground shadow-[var(--goose-menu-shadow)]",
             !editorContext && className,
           )}
         >
           {editorContext ? (
             <div
               className={cn(
-                "goose-editor-tooltip-surface select-none overflow-hidden whitespace-nowrap border border-border/80 bg-popover font-medium leading-none text-popover-foreground shadow-[0_8px_24px_rgba(15,23,42,0.12)] backdrop-blur-[1px] dark:border-white/20",
+                "goose-editor-tooltip-surface select-none overflow-hidden whitespace-nowrap border border-[var(--goose-menu-ring)] bg-[hsl(var(--popover))] font-medium leading-none text-popover-foreground shadow-[var(--goose-menu-shadow)]",
                 className,
               )}
             >
