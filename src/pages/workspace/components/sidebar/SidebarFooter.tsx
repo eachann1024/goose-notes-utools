@@ -56,7 +56,7 @@ export const SidebarFooter = memo(function SidebarFooter({
         : LucideIcons.Sun;
 
   const btnClass =
-    "sidebar-footer-control inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md p-0 text-muted-foreground transition-[background-color,color,box-shadow,transform] hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)] active:translate-y-px active:bg-[var(--goose-interactive-selected)] active:text-[var(--goose-interactive-selected-fg)] focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--goose-interactive-selected-fg)] [&_svg]:block";
+    "sidebar-footer-control inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] p-0 text-muted-foreground transition-none hover:bg-[var(--goose-interactive-hover)] hover:text-foreground active:translate-y-px active:bg-[var(--goose-surface-active)] focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--goose-interactive-selected-fg)] [&_svg]:block";
   const activeClass =
     "bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)]";
 

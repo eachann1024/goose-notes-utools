@@ -100,7 +100,7 @@ function TreeRowIcon({
     return (
       <button
         type="button"
-        className="goose-hidden-expand-icon group/hidden-toggle relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] mr-0.5 transition-colors duration-150 hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)] focus-visible:bg-[var(--goose-interactive-selected)] focus-visible:text-[var(--goose-interactive-selected-fg)]"
+        className="goose-hidden-expand-icon group/hidden-toggle relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] mr-0.5 transition-none hover:bg-[var(--goose-surface-active)] hover:text-foreground focus-visible:bg-[var(--goose-surface-active)] focus-visible:text-foreground"
         draggable={false}
         aria-label={isExpanded ? "折叠子项" : "展开子项"}
         aria-expanded={isExpanded}
@@ -148,7 +148,7 @@ function TreeRowIcon({
       >
         <button
           type="button"
-          className="goose-page-icon-trigger relative z-10 flex h-6 w-6 items-center justify-center rounded-[6px] hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)] focus-visible:bg-[var(--goose-interactive-selected)] focus-visible:text-[var(--goose-interactive-selected-fg)] transition-colors cursor-pointer shrink-0 mr-0.5"
+          className="goose-page-icon-trigger relative z-10 flex h-6 w-6 items-center justify-center rounded-[6px] hover:bg-[var(--goose-surface-active)] hover:text-foreground focus-visible:bg-[var(--goose-surface-active)] focus-visible:text-foreground transition-none cursor-pointer shrink-0 mr-0.5"
           draggable={false}
           {...stopBubble}
           onClick={(e) => {

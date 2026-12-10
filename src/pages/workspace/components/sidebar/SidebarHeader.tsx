@@ -493,7 +493,7 @@ export function SidebarHeader({
                         "focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--goose-interactive-selected-fg)]",
                         isActive
                           ? "text-[var(--goose-interactive-selected-fg)]"
-                          : "text-muted-foreground hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)]",
+                          : "text-muted-foreground hover:bg-[var(--goose-interactive-hover)] hover:text-foreground",
                       )}
                       onClick={() => handleOpenPinnedPage(page.id)}
                     >

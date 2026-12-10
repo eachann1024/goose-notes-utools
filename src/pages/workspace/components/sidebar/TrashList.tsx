@@ -185,10 +185,10 @@ export function TrashList({
                     highlightedPageId === page.id ? "page" : undefined
                   }
                   className={cn(
-                    "group flex items-center gap-2 rounded-[8px] px-4 text-left transition-colors duration-200 overflow-hidden text-sm font-medium",
+                    "group flex items-center gap-2 rounded-[10px] px-4 text-left transition-none overflow-hidden text-sm font-medium",
                     highlightedPageId === page.id
                       ? "bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)]"
-                      : "text-muted-foreground dark:text-muted-foreground/65 hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)]",
+                      : "text-muted-foreground dark:text-muted-foreground/65 hover:bg-[var(--goose-interactive-hover)] hover:text-foreground",
                   )}
                   onClick={() => {
                     closeNotebookAiIfFullscreen();

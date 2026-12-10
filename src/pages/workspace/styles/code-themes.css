@@ -46,9 +46,9 @@
 /* ===== Theme-specific variable overrides ===== */
 
 :root[data-code-theme="github-light"] {
-  --code-bg: #ffffff;
+  --code-bg: var(--goose-clay-card-bg);
   --code-fg: #24292f;
-  --code-border: #d0d7de;
+  --code-border: var(--goose-clay-card-border);
   --code-line-number: #6e7781;
   --code-toolbar-chip-bg: rgba(246, 248, 250, 0.92);
   --code-toolbar-chip-hover-bg: rgba(208, 215, 222, 0.58);

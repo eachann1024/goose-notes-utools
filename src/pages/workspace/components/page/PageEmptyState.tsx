@@ -1,14 +1,13 @@
-import { Search, Plus, Sparkles, FolderOpen, type LucideIcon } from "lucide-react";
+import { Search, Plus, FolderOpen, type LucideIcon } from "lucide-react";
 import { usePages } from "@/stores/usePages";
 import { useNotebooks } from "@/stores/useNotebooks";
 import {
   useEffect,
   useCallback,
+  useId,
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
-  type PointerEvent as ReactPointerEvent,
 } from "react";
 import { toast } from "@/components/ui/sonner";
 import { getPageTitle } from "@/components/editor/utils/page-title";
@@ -46,103 +45,110 @@ const isEmptyContent = (
   return false;
 };
 
-function AiCrystalFx() {
-  return (
-    <span className="page-empty-ai-fx" aria-hidden="true">
-      <span className="page-empty-ai-orb page-empty-ai-orb--a" />
-      <span className="page-empty-ai-orb page-empty-ai-orb--b" />
-      <span className="page-empty-ai-orb page-empty-ai-orb--c" />
-      <span className="page-empty-ai-sheen" />
-      <span className="page-empty-ai-spark page-empty-ai-spark--1" />
-      <span className="page-empty-ai-spark page-empty-ai-spark--2" />
-      <span className="page-empty-ai-spark page-empty-ai-spark--3" />
-    </span>
+function AiFlowSparklesIcon({ paused }: { paused: boolean }) {
+  const rawId = useId();
+  const gradientId = `ai-stroke-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      : false,
   );
-}
-
-type AiTiltStyle = CSSProperties & {
-  "--ai-tilt-x"?: string;
-  "--ai-tilt-y"?: string;
-  "--ai-glare-x"?: string;
-  "--ai-glare-y"?: string;
-};
-
-function useAiChipTilt(enabled: boolean) {
-  const reduceMotion = useMemo(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return false;
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  }, []);
-  // 初始值固定不变；跟手倾斜直接写 CSS 变量到元素上，避免每帧 setState 重渲染整个空状态页。
-  const tiltStyle = useMemo<AiTiltStyle>(
-    () => ({
-      "--ai-tilt-x": "0deg",
-      "--ai-tilt-y": "0deg",
-      "--ai-glare-x": "50%",
-      "--ai-glare-y": "50%",
-    }),
-    [],
-  );
-  const frameRef = useRef<number | null>(null);
-  const elementRef = useRef<HTMLElement | null>(null);
-  const targetRef = useRef({ x: 0, y: 0, gx: 50, gy: 50 });
-
-  const flushTilt = useCallback(() => {
-    frameRef.current = null;
-    const element = elementRef.current;
-    if (!element) return;
-    const { x, y, gx, gy } = targetRef.current;
-    element.style.setProperty("--ai-tilt-x", `${x.toFixed(2)}deg`);
-    element.style.setProperty("--ai-tilt-y", `${y.toFixed(2)}deg`);
-    element.style.setProperty("--ai-glare-x", `${gx.toFixed(1)}%`);
-    element.style.setProperty("--ai-glare-y", `${gy.toFixed(1)}%`);
-  }, []);
-
-  const onPointerMove = useCallback(
-    (event: ReactPointerEvent<HTMLElement>) => {
-      if (!enabled || reduceMotion) return;
-      elementRef.current = event.currentTarget;
-      const rect = event.currentTarget.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const px = (event.clientX - rect.left) / rect.width;
-      const py = (event.clientY - rect.top) / rect.height;
-      const nx = Math.min(1, Math.max(0, px));
-      const ny = Math.min(1, Math.max(0, py));
-      // 轻微 3D tilt：像陀螺仪/磁力跟随，而不是整张卡大幅翻转
-      targetRef.current = {
-        x: (0.5 - ny) * 14,
-        y: (nx - 0.5) * 16,
-        gx: nx * 100,
-        gy: ny * 100,
-      };
-      if (frameRef.current == null) {
-        frameRef.current = window.requestAnimationFrame(flushTilt);
-      }
-    },
-    [enabled, flushTilt, reduceMotion],
-  );
-
-  const onPointerLeave = useCallback(() => {
-    if (!enabled || reduceMotion) return;
-    targetRef.current = { x: 0, y: 0, gx: 50, gy: 50 };
-    if (frameRef.current != null) {
-      window.cancelAnimationFrame(frameRef.current);
-    }
-    frameRef.current = window.requestAnimationFrame(flushTilt);
-  }, [enabled, flushTilt, reduceMotion]);
 
   useEffect(() => {
-    return () => {
-      if (frameRef.current != null) {
-        window.cancelAnimationFrame(frameRef.current);
-      }
-    };
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return;
+    }
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReducedMotion(mq.matches);
+    sync();
+    if (typeof mq.addEventListener === "function") {
+      mq.addEventListener("change", sync);
+      return () => mq.removeEventListener("change", sync);
+    }
+    mq.addListener(sync);
+    return () => mq.removeListener(sync);
   }, []);
 
-  return {
-    tiltStyle: enabled && !reduceMotion ? tiltStyle : undefined,
-    onPointerMove: enabled ? onPointerMove : undefined,
-    onPointerLeave: enabled ? onPointerLeave : undefined,
-  };
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    if (reducedMotion || paused) {
+      svg.pauseAnimations?.();
+    } else {
+      svg.unpauseAnimations?.();
+    }
+  }, [paused, reducedMotion]);
+
+  return (
+    <svg
+      ref={svgRef}
+      aria-hidden="true"
+      className="h-5 w-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <defs>
+        <linearGradient
+          id={gradientId}
+          x1="2"
+          y1="2"
+          x2="22"
+          y2="22"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0" stopColor="#6366f1">
+            <animate
+              attributeName="stop-color"
+              values="#6366f1;#22b892;#f59e42;#6366f1"
+              dur="6s"
+              repeatCount="indefinite"
+            />
+          </stop>
+          <stop offset="0.5" stopColor="#22b892">
+            <animate
+              attributeName="stop-color"
+              values="#22b892;#f59e42;#6366f1;#22b892"
+              dur="6s"
+              repeatCount="indefinite"
+            />
+          </stop>
+          <stop offset="1" stopColor="#f59e42">
+            <animate
+              attributeName="stop-color"
+              values="#f59e42;#6366f1;#22b892;#f59e42"
+              dur="6s"
+              repeatCount="indefinite"
+            />
+          </stop>
+          <animateTransform
+            attributeName="gradientTransform"
+            type="rotate"
+            values="0 12 12;360 12 12"
+            dur="9s"
+            repeatCount="indefinite"
+          />
+        </linearGradient>
+      </defs>
+      <path
+        stroke={`url(#${gradientId})`}
+        d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"
+      />
+      <g stroke={`url(#${gradientId})`}>
+        <path d="M20 3v4" />
+        <path d="M22 5h-4" />
+        <animate
+          attributeName="opacity"
+          values="1;0.25;1"
+          dur="2.4s"
+          repeatCount="indefinite"
+        />
+      </g>
+    </svg>
+  );
 }
 
 export function PageEmptyState() {
@@ -162,7 +168,6 @@ export function PageEmptyState() {
   );
   const openInCurrentTab = useTabs((state) => state.openInCurrentTab);
   const aiEnabled = useSettings((s) => s.ai.enabled);
-  const aiTilt = useAiChipTilt(aiEnabled);
   const [paused, setPaused] = useState(() => document.hidden);
 
   const activateOrCreatePage = useCallback(async (
@@ -289,7 +294,7 @@ export function PageEmptyState() {
       title: string;
       description: string;
       onClick: () => void | Promise<void>;
-      icon: LucideIcon;
+      icon?: LucideIcon;
       variant?: "default" | "ai";
     }> = [];
 
@@ -314,7 +319,6 @@ export function PageEmptyState() {
     if (aiEnabled) {
       list.push({
         key: "ai",
-        icon: Sparkles,
         title: "AI",
         description: "整理、续写、检索与可视化笔记",
         onClick: onOpenAi,
@@ -342,31 +346,33 @@ export function PageEmptyState() {
 
   return (
     <div
-      className="h-full overflow-y-auto px-3 py-4 sm:px-6 sm:py-8 md:p-8 relative bg-[hsl(var(--goose-editor-bg))]"
+      className="relative h-full overflow-y-auto bg-[hsl(var(--goose-editor-bg))] px-6 py-8 sm:px-10"
       data-paused={paused ? "true" : "false"}
     >
-      <div className="min-h-full flex items-start justify-center pt-2 sm:pt-4 md:pt-6">
-        {/* 内容区 */}
-        <div className="relative w-full max-w-5xl">
+      <div className="flex min-h-full flex-col items-center justify-center pb-10">
+        <div
+          className={cn(
+            "w-full",
+            aiEnabled ? "max-w-[680px]" : "max-w-[780px]",
+          )}
+        >
           {/* 标题 */}
-          <div className="text-center mb-6 sm:mb-8 md:mb-12 pt-2 sm:pt-4">
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-2 sm:mb-3 md:mb-4">
+          <div className="mb-9 text-center">
+            <h1 className="text-[28px] font-semibold tracking-[-0.02em] text-foreground">
               准备好记录想法了吗？
             </h1>
-            <p className="text-sm sm:text-base md:text-lg text-muted-foreground max-w-xl mx-auto leading-relaxed">
+            <p className="mt-2.5 text-[14px] text-muted-foreground">
               {isLocalFolder
                 ? "点击左侧侧边栏新建文件，或选择现有文件开始记录"
                 : "点击左侧侧边栏新建页面，或选择现有页面开始记录"}
             </p>
           </div>
 
-          {/* 操作卡片网格：AI 关 3 卡 / AI 开 4 卡（第 3=AI，第 4=搜索） */}
+          {/* 入口卡片：统一白底托、同线宽、同悬停规则；AI 仅多一层流动三色描边 */}
           <div
             className={cn(
-              "grid grid-cols-1 min-[520px]:grid-cols-2 gap-3 sm:gap-4 md:gap-5 mx-auto",
-              aiEnabled
-                ? "max-w-5xl xl:grid-cols-4"
-                : "max-w-4xl xl:grid-cols-3",
+              "grid grid-cols-1 gap-4",
+              aiEnabled ? "min-[520px]:grid-cols-2" : "min-[520px]:grid-cols-3",
             )}
           >
             {actions.map((action) => {
@@ -379,40 +385,21 @@ export function PageEmptyState() {
                     void action.onClick();
                   }}
                   type="button"
-                  onPointerMove={isAi ? aiTilt.onPointerMove : undefined}
-                  onPointerLeave={isAi ? aiTilt.onPointerLeave : undefined}
-                  className={cn(
-                    "group relative cursor-pointer rounded-[12px] md:rounded-[14px] border border-transparent bg-[hsl(var(--goose-editor-bg))] p-4 sm:p-5 md:p-6 text-left shadow-[0_8px_22px_rgba(15,23,42,0.06)] transition-[background-color,border-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:bg-[var(--goose-interactive-hover)] hover:border-[hsl(var(--border))] hover:shadow-[0_16px_36px_rgba(15,23,42,0.12)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:bg-[hsl(var(--goose-editor-bg))] dark:hover:bg-[var(--goose-interactive-hover)] dark:hover:border-[hsl(var(--border))] dark:hover:shadow-[0_16px_34px_rgba(2,6,23,0.48)]",
-                    isAi && "page-empty-ai-card",
-                  )}
-                  style={isAi ? aiTilt.tiltStyle : undefined}
+                  className="group flex cursor-pointer flex-col items-start rounded-[14px] border border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] p-6 text-left transition-[background-color,border-color,box-shadow] duration-150 hover:border-[var(--goose-clay-card-hover-border)] hover:bg-[var(--goose-clay-card-hover-bg)] hover:shadow-[var(--goose-clay-card-hover-shadow)] active:bg-[var(--goose-clay-card-active-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <div
-                    className={cn(
-                      "w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-[9px] md:rounded-[10px] flex items-center justify-center mb-3 sm:mb-4 transition-[background-color,box-shadow,transform] duration-200 ease-out",
-                      isAi
-                        ? "page-empty-ai-chip"
-                        : "bg-[hsl(var(--goose-selected-bg))] group-hover:scale-105 group-hover:bg-[var(--goose-interactive-selected)] group-hover:shadow-[0_8px_18px_rgba(15,23,42,0.08)] dark:bg-[hsl(var(--goose-selected-bg))] dark:group-hover:bg-[var(--goose-interactive-selected)] dark:group-hover:shadow-[0_10px_22px_rgba(0,0,0,0.26)]",
-                    )}
-                  >
-                    {isAi ? <AiCrystalFx /> : null}
-                    <Icon
-                      className={cn(
-                        "w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 text-foreground/75 transition-colors group-hover:text-[var(--goose-interactive-selected-fg)]",
-                        isAi && "page-empty-ai-icon",
-                      )}
-                    />
-                  </div>
-                  <h3
-                    className={cn(
-                      "text-base sm:text-lg font-semibold text-foreground mb-1.5 sm:mb-2 text-left transition-colors group-hover:text-[var(--goose-interactive-selected-fg)] dark:text-foreground/90",
-                    )}
-                  >
+                  <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-[10px] border border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] text-foreground/75 shadow-[var(--goose-icon-well-shadow)] transition-colors duration-150 group-hover:border-[var(--goose-interactive-selected)] group-hover:text-[var(--goose-interactive-selected-fg)]">
+                    {isAi ? (
+                      <AiFlowSparklesIcon paused={paused} />
+                    ) : Icon ? (
+                      <Icon className="h-5 w-5" strokeWidth={1.8} />
+                    ) : null}
+                  </span>
+                  <span className="text-[16px] font-semibold text-foreground transition-colors duration-150 group-hover:text-[var(--goose-interactive-selected-fg)]">
                     {action.title}
-                  </h3>
-                  <p className="hidden min-[420px]:block text-xs sm:text-sm text-muted-foreground text-left leading-relaxed transition-colors group-hover:text-[var(--goose-interactive-selected-fg)] dark:text-muted-foreground/80">
+                  </span>
+                  <span className="mt-1.5 text-[13px] leading-[1.5] text-muted-foreground">
                     {action.description}
-                  </p>
+                  </span>
                 </button>
               );
             })}

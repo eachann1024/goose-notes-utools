@@ -33,10 +33,10 @@ export const SidebarSectionHeader = memo(function SidebarSectionHeader({
           type="button"
           onClick={onSwitchToPages}
           className={cn(
-            "group/page-tab relative inline-flex h-6 min-w-[42px] items-center justify-center overflow-hidden rounded-md px-2 py-1 transition-colors duration-100 ease-[cubic-bezier(0.16,1,0.3,1)]",
+            "group/page-tab relative inline-flex h-6 min-w-[42px] items-center justify-center overflow-hidden rounded-[8px] px-2.5 py-1 transition-none",
             view === "pages"
-              ? "bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)]"
-              : "text-muted-foreground hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)]",
+              ? "bg-[var(--goose-interactive-selected)] font-medium text-[var(--goose-interactive-selected-fg)]"
+              : "text-muted-foreground hover:bg-[var(--goose-interactive-hover)] hover:text-foreground",
           )}
           aria-pressed={view === "pages"}
           aria-label={view === "pages" ? "收起全部页面" : title}
@@ -59,8 +59,8 @@ export const SidebarSectionHeader = memo(function SidebarSectionHeader({
         </button>
         <span
           className={cn(
-            "px-0.5 text-muted-foreground/70 transition-colors",
-            "group-hover/tab-switch:text-foreground/80",
+            "px-0.5 text-muted-foreground/60 transition-none",
+            "group-hover/tab-switch:text-muted-foreground",
           )}
           aria-hidden="true"
         >
@@ -70,10 +70,10 @@ export const SidebarSectionHeader = memo(function SidebarSectionHeader({
           type="button"
           onClick={onSwitchToOutline}
           className={cn(
-            "inline-flex h-6 min-w-[42px] items-center justify-center rounded-md px-2 transition-colors",
+            "inline-flex h-6 min-w-[42px] items-center justify-center rounded-[8px] px-2 transition-none",
             view === "outline"
-              ? "bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)]"
-              : "text-muted-foreground hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)]",
+              ? "bg-[var(--goose-interactive-selected)] font-medium text-[var(--goose-interactive-selected-fg)]"
+              : "text-muted-foreground hover:bg-[var(--goose-interactive-hover)] hover:text-foreground",
           )}
           aria-pressed={view === "outline"}
         >
@@ -81,13 +81,13 @@ export const SidebarSectionHeader = memo(function SidebarSectionHeader({
         </button>
       </div>
       <TooltipProvider delayDuration={600}>
-        <div className="flex items-center gap-1 text-muted-foreground dark:text-muted-foreground/70">
+        <div className="flex items-center gap-0.5 text-muted-foreground">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-7 w-7 hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)]"
+                className="h-7 w-7 rounded-[8px] transition-none hover:bg-[var(--goose-interactive-hover)] hover:text-foreground"
                 aria-label="搜索"
                 onClick={onSearch}
               >
@@ -111,7 +111,7 @@ export const SidebarSectionHeader = memo(function SidebarSectionHeader({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-7 w-7 hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)]"
+                  className="h-7 w-7 rounded-[8px] transition-none hover:bg-[var(--goose-interactive-hover)] hover:text-foreground"
                   aria-label={createTitle}
                   onClick={onCreate}
                 >

@@ -13,8 +13,8 @@ export function MainTreeRowShell({
     <div
       {...props}
       className={cn(
-        "main-tree-row group/main-row relative z-10 flex items-center gap-1 rounded-lg pl-0 pr-2",
-        "text-[13px] font-medium leading-none cursor-pointer select-none transition-colors duration-150 outline-none",
+        "main-tree-row group/main-row relative z-10 flex items-center gap-1 rounded-[10px] pl-0 pr-2",
+        "text-[13px] font-normal leading-none cursor-pointer select-none transition-none outline-none",
         active && "main-tree-row--selected",
         !active && hovered && "main-tree-row--hovered",
         className,
@@ -51,7 +51,7 @@ export function MainTreeRowDisclosure({
       {...nativeProps}
       type="button"
       className={cn(
-        "main-tree-row-disclosure relative z-10 ml-1.5 inline-flex w-5 h-5 shrink-0 items-center justify-center rounded transition-colors duration-150 ease-out hover:bg-[var(--goose-icon-chip-on-selected)] hover:text-[var(--goose-interactive-selected-fg)] hover:[&_svg]:text-[var(--goose-interactive-selected-fg)] dark:hover:bg-[var(--goose-interactive-hover)]",
+        "main-tree-row-disclosure relative z-10 ml-1.5 inline-flex w-5 h-5 shrink-0 items-center justify-center rounded-[6px] transition-none hover:bg-[var(--goose-surface-active)] hover:text-foreground",
         revealOnRowHover &&
           "opacity-0 group-hover/main-row:opacity-100",
       )}

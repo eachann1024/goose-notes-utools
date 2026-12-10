@@ -155,12 +155,12 @@ function SortableTabItem({
             }
           }}
           className={cn(
-            "group relative @container flex items-center gap-1 px-2 text-sm",
+            "group relative @container flex items-center gap-1.5 px-3 text-[13px]",
             tabRailItemClassName(tabCount),
             isDragging && "opacity-60",
             isActive
-              ? "bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)]"
-              : "text-muted-foreground hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)]",
+              ? "bg-[var(--goose-interactive-selected)] font-medium text-[var(--goose-interactive-selected-fg)]"
+              : "text-muted-foreground hover:bg-[var(--goose-surface-hover)] hover:text-foreground",
           )}
         >
           {tab.pinned && (
@@ -201,10 +201,10 @@ function SortableTabItem({
                   variant="ghost"
                   size="icon"
                   className={cn(
-                    "hidden h-5 w-5 shrink-0 rounded-md p-0 transition-colors @[64px]:group-hover:flex",
+                    "hidden h-5 w-5 shrink-0 rounded-full p-0 transition-none",
                     isActive
-                      ? "text-foreground/70 hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)]"
-                      : "text-muted-foreground/70 hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)]",
+                      ? "@[64px]:flex text-[var(--goose-interactive-selected-fg)]/80 hover:bg-[rgba(15,23,42,0.08)] hover:text-[var(--goose-interactive-selected-fg)] dark:hover:bg-[rgba(255,255,255,0.12)]"
+                      : "@[64px]:group-hover:flex text-muted-foreground hover:bg-[rgba(15,23,42,0.08)] hover:text-foreground dark:hover:bg-[rgba(255,255,255,0.12)]",
                   )}
                   onPointerDown={(event) => event.stopPropagation()}
                   onClick={(event) => {
@@ -276,7 +276,7 @@ interface TabRailProps {
 }
 
 const actionButtonClass =
-  "inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-muted-foreground/75 transition-colors duration-150 hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)] aria-pressed:bg-[var(--goose-interactive-selected)] aria-pressed:text-[var(--goose-interactive-selected-fg)] aria-pressed:hover:bg-[var(--goose-interactive-selected)] aria-pressed:hover:text-[var(--goose-interactive-selected-fg)]";
+  "inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-muted-foreground transition-none hover:bg-[var(--goose-surface-hover)] hover:text-foreground aria-pressed:bg-[var(--goose-interactive-selected)] aria-pressed:text-[var(--goose-interactive-selected-fg)] aria-pressed:hover:bg-[var(--goose-interactive-selected)] aria-pressed:hover:text-[var(--goose-interactive-selected-fg)]";
 
 export function TabRail({
   page,
@@ -532,7 +532,7 @@ export function TabRail({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 shrink-0 rounded-[8px] text-muted-foreground/70 transition-colors hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)]"
+                  className="h-8 w-8 shrink-0 rounded-[8px] text-muted-foreground transition-none hover:bg-[var(--goose-surface-hover)] hover:text-foreground"
                   onClick={onOpenSearch}
                 >
                   <LucideIcons.Plus className="h-4 w-4" />
@@ -548,7 +548,7 @@ export function TabRail({
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  className="outline-none inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] text-muted-foreground/70 transition-colors hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)] data-[state=open]:bg-[var(--goose-interactive-selected)] data-[state=open]:text-[var(--goose-interactive-selected-fg)]"
+                  className="outline-none inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] text-muted-foreground transition-none hover:bg-[var(--goose-surface-hover)] hover:text-foreground data-[state=open]:bg-[var(--goose-interactive-selected)] data-[state=open]:text-[var(--goose-interactive-selected-fg)]"
                   aria-label="全部标签页"
                 >
                   <LucideIcons.ChevronDown

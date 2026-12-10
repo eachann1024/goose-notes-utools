@@ -91,9 +91,9 @@
   min-height: 0;
   background-color: var(--code-bg, hsl(var(--muted) / 0.55));
   color: var(--code-fg, hsl(var(--foreground)));
-  /* 外壳边框与文件块统一，不随代码主题走（--code-border 仅供内部分隔线使用） */
-  border: 1px solid var(--goose-block-subtle-border);
-  border-radius: var(--editor-code-block-radius, 8px);
+  /* 外壳边框与软陶浅暖卡片统一 */
+  border: 1px solid var(--goose-clay-card-border);
+  border-radius: var(--editor-code-block-radius, 12px);
   overflow: hidden;
 }
 
@@ -173,8 +173,8 @@
 
 .goose-code-toolbar-actions button:hover,
 .goose-code-toolbar-actions .goose-code-lang-trigger:hover {
-  background: var(--goose-interactive-hover) !important;
-  color: var(--goose-interactive-selected-fg) !important;
+  background: var(--goose-surface-hover) !important;
+  color: hsl(var(--foreground)) !important;
 }
 
 .goose-code-toolbar-actions-visual {
@@ -188,8 +188,8 @@
 }
 
 .goose-code-toolbar-actions-visual button:hover {
-  background: var(--goose-interactive-hover) !important;
-  color: var(--goose-interactive-selected-fg) !important;
+  background: var(--goose-surface-hover) !important;
+  color: hsl(var(--foreground)) !important;
 }
 
 .goose-code-toolbar-actions-visual .goose-code-display-toggle {

@@ -94,15 +94,15 @@ export function PageHeader({
     Boolean(aiPanelOpen) && isFullscreenAiLayout(aiLayoutMode);
 
   const actionButtonClass =
-    "inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-muted-foreground/75 transition-colors duration-150 hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)] aria-pressed:bg-[var(--goose-interactive-selected)] aria-pressed:text-[var(--goose-interactive-selected-fg)] aria-pressed:hover:bg-[var(--goose-interactive-selected)] aria-pressed:hover:text-[var(--goose-interactive-selected-fg)]";
+    "inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-muted-foreground transition-none hover:bg-[var(--goose-surface-hover)] hover:text-foreground aria-pressed:bg-[var(--goose-interactive-selected)] aria-pressed:text-[var(--goose-interactive-selected-fg)] aria-pressed:hover:bg-[var(--goose-interactive-selected)] aria-pressed:hover:text-[var(--goose-interactive-selected-fg)]";
 
   return (
     <div
       className={cn(
-        "workspace-divider sticky top-0 z-10 shrink-0 bg-[hsl(var(--goose-editor-bg))] px-3",
+        "sticky top-0 z-10 shrink-0 border-b border-[var(--goose-divider-subtle)] bg-[hsl(var(--goose-editor-bg))] px-3.5",
         aiFullscreenOpen
           ? "notebook-ai-page-header-stack rounded-[12px] py-1"
-          : "flex h-12 items-center justify-between",
+          : "flex h-[46px] items-center justify-between",
         aiPhase === "streaming" && "ai-header-nebula-streaming",
       )}
       data-ai-conversation-header={aiFullscreenOpen || undefined}
@@ -116,7 +116,7 @@ export function PageHeader({
       <div
         className={cn(
           "flex min-w-0 items-center justify-between",
-          aiFullscreenOpen ? "h-8 min-h-8 w-full" : "h-12 w-full",
+          aiFullscreenOpen ? "h-8 min-h-8 w-full" : "h-[46px] w-full",
         )}
       >
       <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
@@ -129,7 +129,7 @@ export function PageHeader({
                   variant="ghost"
                   size="icon"
                   className={cn(
-                    "h-8 w-8 shrink-0 rounded-[8px] text-muted-foreground/80 transition-colors hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)]",
+                    "h-8 w-8 shrink-0 rounded-[8px] text-muted-foreground transition-none hover:bg-[var(--goose-surface-hover)] hover:text-foreground",
                     sidebarExpandAttention && "sidebar-expand-attention",
                   )}
                   onClick={toggleSidebarCollapsed}

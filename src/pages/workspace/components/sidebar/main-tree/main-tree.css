@@ -112,35 +112,42 @@
   min-height: 100%;
 }
 
-.main-tree-row.main-tree-row--selected,
+.main-tree-row.main-tree-row--selected {
+  color: var(--goose-interactive-selected-fg) !important;
+  background-color: var(--goose-interactive-selected) !important;
+  font-weight: 500;
+}
+
 .main-tree-row.main-tree-row--hovered {
-  color: var(--goose-interactive-selected-fg) !important;
-  background-color: var(--goose-interactive-selected) !important;
+  color: hsl(var(--foreground)) !important;
+  background-color: var(--goose-interactive-hover) !important;
 }
 
-/* 右键菜单是 modal：遮罩一出现行就失去指针悬停。菜单开着时保住与选中一致的行底。
-   已选中 / 拖拽 / 落点仍靠各自 !important。
-   悬停不用 :hover：rct 把 title-container 设成 transparent !important，
-   且 Electron 旧内核会把同类 :hover 套到所有行。 */
-[data-goose-context-trigger][data-context-open="true"] .main-tree-row {
-  color: var(--goose-interactive-selected-fg) !important;
-  background-color: var(--goose-interactive-selected) !important;
+/* 右键菜单是 modal：遮罩一出现行就失去指针悬停。菜单开着时保住暖灰底+细描边，
+   与方案三主界面编辑态右键触发项一致；若该行本身已选中，仍保持选中强调色。 */
+[data-goose-context-trigger][data-context-open="true"] .main-tree-row:not(.main-tree-row--selected) {
+  color: hsl(var(--foreground)) !important;
+  background-color: var(--goose-interactive-hover) !important;
+  box-shadow: inset 0 0 0 1px var(--goose-context-row-ring) !important;
+  font-weight: 500;
 }
 
-/* 选中 / 悬停行内图标：lucide 均为 currentColor，但默认文件/文件夹图标自带
-   text-muted-foreground 工具类，需显式覆盖；语义色图标（如读取失败红）不动。 */
-.main-tree-row--selected svg:not([class*="text-destructive"]),
+/* 选中行图标吃强调文字色；悬停与右键触发行图标加深为前景色；语义色图标不动。 */
+.main-tree-row--selected svg:not([class*="text-destructive"]) {
+  color: var(--goose-interactive-selected-fg);
+}
+
 .main-tree-row--hovered svg:not([class*="text-destructive"]),
 [data-goose-context-trigger][data-context-open="true"]
-  .main-tree-row
+  .main-tree-row:not(.main-tree-row--selected)
   svg:not([class*="text-destructive"]) {
-  color: var(--goose-interactive-selected-fg);
+  color: hsl(var(--foreground));
 }
 
 .main-tree-row .goose-page-icon-trigger:hover,
 .main-tree-row .goose-page-icon-trigger[data-state="open"] {
-  color: var(--goose-interactive-selected-fg);
-  background: var(--goose-interactive-selected);
+  color: hsl(var(--foreground));
+  background: var(--goose-surface-active);
 }
 
 /* 原行不随拖影消失：以半透明蓝色占位，持续展示来源层级和原位置。 */

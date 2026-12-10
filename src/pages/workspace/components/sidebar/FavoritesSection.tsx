@@ -63,7 +63,7 @@ export const FavoritesSection = memo(function FavoritesSection({
   return (
     <div className="py-1">
       <div
-        className="sidebar-section-label sidebar-favorites-label group flex h-8 cursor-pointer items-center justify-between rounded-lg pr-2 text-xs font-medium text-[hsl(var(--goose-nav-title))] transition-colors hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)]"
+        className="sidebar-section-label sidebar-favorites-label group flex h-8 cursor-pointer items-center justify-between rounded-[10px] pr-2 text-xs font-medium text-[hsl(var(--goose-nav-title))] transition-none hover:bg-[var(--goose-interactive-hover)] hover:text-foreground"
         onClick={() => setFavoritesCollapsed(!favoritesCollapsed)}
       >
         <span className="inline-flex h-8 items-center leading-none">收藏</span>

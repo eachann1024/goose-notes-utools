@@ -185,7 +185,7 @@ export function PageMenu() {
             size="icon"
             aria-label="更多操作"
             onPointerDownCapture={captureSelectedBlocks}
-            className="h-8 w-8 rounded-[8px] text-muted-foreground/70 transition-colors duration-150 hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)] data-[state=open]:bg-[var(--goose-interactive-selected)] data-[state=open]:text-[var(--goose-interactive-selected-fg)]"
+            className="h-8 w-8 rounded-[8px] text-muted-foreground transition-none hover:bg-[var(--goose-surface-hover)] hover:text-foreground data-[state=open]:bg-[var(--goose-interactive-selected)] data-[state=open]:text-[var(--goose-interactive-selected-fg)]"
           >
             <LucideIcons.MoreHorizontal className="h-4 w-4" />
             <span className="sr-only">更多操作</span>
@@ -198,7 +198,7 @@ export function PageMenu() {
           页面更多菜单走 viewport 坐标系，尺寸用真实 px。
         */}
         <PopoverContent
-          className="goose-page-menu-surface max-h-[calc(100vh-24px)] w-[272px] max-w-[calc(100vw-16px)] overflow-y-auto rounded-lg border border-border p-1.5 shadow-md"
+          className="goose-page-menu-surface max-h-[calc(100vh-24px)] w-[272px] max-w-[calc(100vw-16px)] overflow-y-auto rounded-[14px] border border-[var(--goose-menu-ring)] p-1.5 shadow-[var(--goose-menu-shadow)]"
           align="end"
           sideOffset={6}
           style={{
@@ -242,7 +242,7 @@ export function PageMenu() {
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
                   page.isFavorite
                     ? "border-[#ead39b] bg-[#fff8e6] text-[#8a621a] hover:bg-[#fff3d6] dark:border-[#654f23] dark:bg-[#3a2d16] dark:text-[#fbbf24] dark:hover:bg-[#44351a]"
-                    : "border-[var(--goose-block-subtle-border)] bg-card text-foreground hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)]",
+                    : "border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] text-foreground hover:border-[var(--goose-clay-card-hover-border)] hover:bg-[var(--goose-clay-card-hover-bg)]",
                 )}
               >
                 <span
@@ -278,7 +278,7 @@ export function PageMenu() {
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
                   page.isPinned
                     ? "border-[#e8c0bc] bg-[#fff0ee] text-[#91433d] hover:bg-[#ffe7e4] dark:border-[#6b3734] dark:bg-[#3f2020] dark:text-[#f87171] dark:hover:bg-[#492525]"
-                    : "border-[var(--goose-block-subtle-border)] bg-card text-foreground hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)]",
+                    : "border-[var(--goose-clay-card-border)] bg-[var(--goose-clay-card-bg)] text-foreground hover:border-[var(--goose-clay-card-hover-border)] hover:bg-[var(--goose-clay-card-hover-bg)]",
                 )}
               >
                 <span
@@ -308,7 +308,7 @@ export function PageMenu() {
             <div
               role="button"
               tabIndex={0}
-              className="group grid min-h-[32px] cursor-pointer grid-cols-[18px_minmax(0,1fr)_auto] items-center gap-x-1.5 rounded-[9px] px-2 text-xs hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+              className="group grid min-h-[32px] cursor-pointer grid-cols-[18px_minmax(0,1fr)_auto] items-center gap-x-1.5 rounded-[9px] px-2 text-xs transition-none hover:bg-[var(--goose-surface-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
               onClick={() =>
                 updatePage(activePageId, { isLocked: !page.isLocked })
               }
@@ -319,7 +319,7 @@ export function PageMenu() {
                 }
               }}
             >
-              <LucideIcons.Lock className="h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-[var(--goose-interactive-selected-fg)]" />
+              <LucideIcons.Lock className="h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-foreground" />
               <span className="min-w-0 truncate">锁定页面</span>
               <Switch
                 aria-label="锁定页面"
@@ -335,7 +335,7 @@ export function PageMenu() {
               <div
                 role="button"
                 tabIndex={0}
-                className="group grid min-h-[32px] cursor-pointer grid-cols-[18px_minmax(0,1fr)_auto] items-center gap-x-1.5 rounded-[9px] px-2 text-xs hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+                className="group grid min-h-[32px] cursor-pointer grid-cols-[18px_minmax(0,1fr)_auto] items-center gap-x-1.5 rounded-[9px] px-2 text-xs transition-none hover:bg-[var(--goose-surface-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
                 onClick={() => handleToggleSourceMode(!isSourceMode)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
@@ -344,7 +344,7 @@ export function PageMenu() {
                   }
                 }}
               >
-                <LucideIcons.Code className="h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-[var(--goose-interactive-selected-fg)]" />
+                <LucideIcons.Code className="h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-foreground" />
                 <span className="min-w-0 truncate">查看源码</span>
                 <Switch
                   aria-label="查看源码"
@@ -468,13 +468,13 @@ export function PageMenu() {
           </div>
 
           <PopoverAction
-            className="group grid min-h-[32px] grid-cols-[18px_minmax(0,1fr)] gap-x-1.5 px-2 text-xs text-foreground hover:text-[var(--goose-color-danger-focus)] focus:text-[var(--goose-color-danger-focus)]"
+            className="group grid min-h-[32px] grid-cols-[18px_minmax(0,1fr)] gap-x-1.5 px-2 text-xs text-[var(--goose-color-danger)] hover:bg-[var(--goose-color-danger-subtle-bg)] hover:text-[var(--goose-color-danger-focus)] focus:bg-[var(--goose-color-danger-subtle-bg)] focus:text-[var(--goose-color-danger-focus)]"
             onClick={() => void deletePageWithUndo(activePageId)}
           >
             {isLocalItem ? (
-              <LucideIcons.FileX className="h-3.5 w-3.5 text-muted-foreground group-focus:text-[var(--goose-color-danger-focus)]" />
+              <LucideIcons.FileX className="h-3.5 w-3.5 shrink-0" />
             ) : (
-              <LucideIcons.Trash2 className="h-3.5 w-3.5 text-muted-foreground group-focus:text-[var(--goose-color-danger-focus)]" />
+              <LucideIcons.Trash2 className="h-3.5 w-3.5 shrink-0" />
             )}
             <span className="min-w-0 truncate">
               {isLocalItem ? "移到系统回收站" : "移至垃圾箱"}

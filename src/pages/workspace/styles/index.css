@@ -4,7 +4,6 @@
 @import "./code-themes.css";
 @import "./notebook-ai.css";
 @import "./beautiful-ui.css";
-@import "./empty-state-ai.css";
 @import "./editor-split.css";
 
 @keyframes slow-pulse {
@@ -32,8 +31,8 @@
   --workspace-divider-strong: hsl(var(--foreground) / 0.1);
   --workspace-sidebar-surface: hsl(var(--goose-shell-bg));
   --workspace-main-surface: hsl(var(--goose-editor-bg));
-  --workspace-stage-pad-left: 10px;
-  --workspace-sidebar-gap: 8px;
+  --workspace-stage-pad-left: 12px;
+  --workspace-sidebar-gap: 12px;
   --workspace-sidebar-width: 180px;
   --workspace-resize-line: linear-gradient(
     180deg,
@@ -104,22 +103,20 @@
   height: 100%;
   width: 100%;
   gap: var(--workspace-sidebar-gap);
-  padding: 10px 10px 12px var(--workspace-stage-pad-left);
+  padding: 12px 12px 12px var(--workspace-stage-pad-left);
 }
 
-/* TabRail：1/2/3 等分，4+ 横向滚动；选中只靠浅底胶囊+字色，不要底条。 */
+/* TabRail：1/2/3 等分，4+ 横向滚动；选中浅靛蓝胶囊、悬停暖灰 0 延迟。 */
 .tab-rail {
-  padding: 4px;
-  gap: 8px;
+  padding: 2px 0;
+  gap: 6px;
 }
 .tab-rail-item {
-  height: 36px;
-  border-radius: 8px;
+  height: 32px;
+  border-radius: 10px;
   border-bottom: none;
   text-decoration: none;
-  transition:
-    flex-basis 140ms ease-out,
-    background-color 100ms ease;
+  transition: none;
 }
 .tab-rail-item:focus-visible {
   outline: 2px solid hsl(var(--ring));
@@ -183,8 +180,8 @@ html[data-sidebar-collapsed] .bn-side-menu {
 .workspace-shell .workspace-main-sheet {
   background: var(--workspace-main-surface);
   border: 0;
-  border-radius: 12px;
-  box-shadow: none;
+  border-radius: 16px;
+  box-shadow: var(--goose-main-sheet-shadow);
   margin-left: 0;
   overflow: hidden;
 }
@@ -192,11 +189,11 @@ html[data-sidebar-collapsed] .bn-side-menu {
 /* 历史页交互状态使用扁平选择器：Electron 旧内核不执行 Tailwind v4 的嵌套 hover CSS。 */
 .workspace-shell .history-secondary-control:hover {
   color: hsl(var(--foreground)) !important;
-  background-color: var(--goose-control-hover-bg) !important;
+  background-color: var(--goose-interactive-hover) !important;
 }
 
 .workspace-shell .history-version-item[data-selected="false"]:hover {
-  color: var(--goose-interactive-selected-fg) !important;
+  color: hsl(var(--foreground)) !important;
   background-color: var(--goose-interactive-hover) !important;
 }
 
@@ -216,18 +213,18 @@ html[data-sidebar-collapsed] .bn-side-menu {
   box-shadow: inset 0 0 0 2px var(--goose-interactive-selected-fg) !important;
 }
 
-/* 历史页星标、侧栏底栏图标：hover 与侧栏选中一致（强调底 + 强调色）。 */
+/* 历史页星标、侧栏底栏图标：悬停暖灰，激活态再走强调色，与选中彻底分离。 */
 .workspace-shell .history-star-control:hover,
 .workspace-shell .sidebar-footer-control:hover {
-  color: var(--goose-interactive-selected-fg) !important;
-  background-color: var(--goose-interactive-selected) !important;
+  color: hsl(var(--foreground)) !important;
+  background-color: var(--goose-interactive-hover) !important;
 }
 
 .workspace-shell .history-secondary-control:active,
 .workspace-shell .sidebar-footer-control:active,
 .workspace-shell .history-star-control:active {
-  color: var(--goose-interactive-selected-fg) !important;
-  background-color: var(--goose-interactive-selected) !important;
+  color: hsl(var(--foreground)) !important;
+  background-color: var(--goose-surface-active) !important;
 }
 
 .workspace-shell .history-secondary-control:active,
@@ -235,10 +232,10 @@ html[data-sidebar-collapsed] .bn-side-menu {
   transform: translateY(1px) !important;
 }
 
+.workspace-shell .sidebar-footer-control[data-active="true"],
 .workspace-shell .sidebar-footer-control[data-active="true"]:hover {
   color: var(--goose-interactive-selected-fg) !important;
   background-color: var(--goose-interactive-selected) !important;
-  box-shadow: inset 0 0 0 1px var(--goose-interactive-selected-fg) !important;
 }
 
 .workspace-shell .history-secondary-control:focus-visible,

@@ -187,7 +187,7 @@ export function SidebarContextMenu({
           </div>
         </ContextMenuTrigger>
         <ContextMenuContent
-          className="goose-sidebar-context-menu w-60"
+          className="goose-sidebar-context-menu w-[232px] overflow-x-hidden p-0"
           onCloseAutoFocus={(event) => event.preventDefault()}
         >
           {(() => {
@@ -408,12 +408,12 @@ export function SidebarContextMenu({
               );
             }
 
-            sections.push(
+            const dangerGroup = (
               <ContextMenuGroup key="danger">
                 {isTrashed ? (
                   <>
                     <ContextMenuItem onSelect={handleRestore}>
-                      <LucideIcons.RotateCcw className="h-4 w-4" />
+                      <LucideIcons.RotateCcw className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                       <span>
                         {isLocalFolder
                           ? page.isFolder
@@ -426,39 +426,49 @@ export function SidebarContextMenu({
                       onSelect={() =>
                         void permanentlyDeletePageWithCleanup(page.id)
                       }
-                      className="text-foreground/85 dark:text-foreground/85 focus:text-[var(--goose-color-danger-focus)] focus:bg-[var(--goose-color-danger-subtle-bg)]"
+                      className="text-[var(--goose-color-danger)] hover:!bg-[var(--goose-color-danger-subtle-bg)] hover:!text-[var(--goose-color-danger-focus)] data-[highlighted]:!bg-[var(--goose-color-danger-subtle-bg)] data-[highlighted]:!text-[var(--goose-color-danger-focus)] focus:!bg-[var(--goose-color-danger-subtle-bg)] focus:!text-[var(--goose-color-danger-focus)]"
                     >
-                      <LucideIcons.Trash2 className="h-4 w-4" />
+                      <LucideIcons.Trash2 className="h-3.5 w-3.5 shrink-0" />
                       <span>永久删除</span>
                     </ContextMenuItem>
                   </>
                 ) : (
                   <ContextMenuItem
                     onSelect={() => void deletePageWithUndo(page.id)}
-                    className="text-foreground/85 dark:text-foreground/85 focus:text-[var(--goose-color-danger-focus)] focus:bg-[var(--goose-color-danger-subtle-bg)]"
+                    className="text-[var(--goose-color-danger)] hover:!bg-[var(--goose-color-danger-subtle-bg)] hover:!text-[var(--goose-color-danger-focus)] data-[highlighted]:!bg-[var(--goose-color-danger-subtle-bg)] data-[highlighted]:!text-[var(--goose-color-danger-focus)] focus:!bg-[var(--goose-color-danger-subtle-bg)] focus:!text-[var(--goose-color-danger-focus)]"
                   >
                     {isLocalFolder ? (
-                      <LucideIcons.FileX className="h-4 w-4" />
+                      <LucideIcons.FileX className="h-3.5 w-3.5 shrink-0" />
                     ) : (
-                      <LucideIcons.Trash2 className="h-4 w-4" />
+                      <LucideIcons.Trash2 className="h-3.5 w-3.5 shrink-0" />
                     )}
                     <span>
                       {isLocalFolder ? "移到系统回收站" : "移至垃圾箱"}
                     </span>
-                    <span className="ml-auto text-xs text-muted-foreground">
+                    <span className="ml-auto text-[11px] text-[var(--goose-color-danger)]/75">
                       {formatShortcut("Mod+Backspace")}
                     </span>
                   </ContextMenuItem>
                 )}
-              </ContextMenuGroup>,
+              </ContextMenuGroup>
             );
 
-            // 保留「新建 / 打开 / 整理」的语义标题；常规组用留白区分，避免
-            // 本地目录里的每个动作组都再切一条线。危险操作仍单独成组。
-            return sections.flatMap((section, index) =>
-              index === sections.length - 1 && index > 0
-                ? [<ContextMenuSeparator key="sep-danger" />, section]
-                : [section],
+            // 常规操作区纯白底 + 底部独立浅暖危险区（与方案三下拉同源）。
+            return (
+              <>
+                {sections.length > 0 ? (
+                  <div className="p-1.5">{sections}</div>
+                ) : null}
+                <div
+                  className={cn(
+                    "bg-[var(--goose-menu-footer-bg)] p-1.5",
+                    sections.length > 0 &&
+                      "border-t border-[var(--goose-divider-subtle)]",
+                  )}
+                >
+                  {dangerGroup}
+                </div>
+              </>
             );
           })()}
         </ContextMenuContent>

@@ -316,7 +316,7 @@ export function SortablePageRow({
         <div
           {...sortableHandlers}
           className={cn(
-            "sidebar-tree-row relative z-20 flex items-center h-full rounded-lg pl-0 pr-2 overflow-hidden cursor-pointer transition-colors text-[13px] font-medium leading-none",
+            "sidebar-tree-row relative z-20 flex items-center h-full rounded-[10px] pl-0 pr-2 overflow-hidden cursor-pointer transition-none text-[13px] font-normal leading-none",
             isNestDropTarget && "sidebar-drop-parent-target",
             isDragging && "sidebar-tree-source-placeholder cursor-grabbing",
             !isActive && "text-foreground",
@@ -358,9 +358,9 @@ export function SortablePageRow({
                 aria-label={item.isOpen ? "折叠子页面" : "展开子页面"}
                 aria-expanded={item.isOpen}
                 className={cn(
-                  "ml-1.5 flex items-center justify-center w-5 h-5 shrink-0 rounded border-0 bg-transparent p-0 transition-[opacity,background-color,color] duration-120 ease-out",
+                  "ml-1.5 flex items-center justify-center w-5 h-5 shrink-0 rounded-[6px] border-0 bg-transparent p-0 transition-none",
                   showArrow
-                    ? "hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)] cursor-pointer"
+                    ? "hover:bg-[var(--goose-surface-active)] hover:text-foreground cursor-pointer"
                     : "opacity-0 pointer-events-none",
                 )}
                 onPointerDown={handleArrowPointerDown}
@@ -449,7 +449,7 @@ export function SortablePageRow({
               )}
               <button
                 type="button"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:bg-[var(--goose-interactive-selected)] hover:text-[var(--goose-interactive-selected-fg)]"
+                className="inline-flex h-6 w-6 items-center justify-center rounded-[6px] text-muted-foreground transition-none hover:bg-[var(--goose-surface-active)] hover:text-foreground"
                 onClick={handleAddChild}
                 onMouseDown={(e) => e.stopPropagation()}
                 onPointerDown={(e) => e.stopPropagation()}

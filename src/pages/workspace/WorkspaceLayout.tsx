@@ -525,7 +525,7 @@ function NotebookEditorSplitColumn({
       data-local-file-page={isLocalFolderPage ? "true" : undefined}
     >
       <div
-        className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-[12px] bg-[hsl(var(--goose-editor-bg))]"
+        className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-[16px] bg-[hsl(var(--goose-editor-bg))]"
         data-editor-split-column=""
       >
         <PageHeader
@@ -648,7 +648,7 @@ function NotebookAiWorkspaceBody({
             <div className="relative ml-0 mt-0 flex min-h-0 flex-1 flex-row gap-2 overflow-hidden !bg-[hsl(var(--goose-shell-bg))]">
               <div
                 className={cn(
-                  "flex min-w-0 flex-1 flex-col overflow-hidden rounded-[12px] bg-[hsl(var(--goose-editor-bg))]",
+                  "flex min-w-0 flex-1 flex-col overflow-hidden rounded-[16px] bg-[hsl(var(--goose-editor-bg))]",
                 )}
               >
                 <PageEmptyState />
@@ -690,7 +690,7 @@ function NotebookAiWorkspaceBody({
             /* uTools 本地文件夹目录页：主区渲染 FolderHomePage，不挂编辑器 */
             <>
               <div className="workspace-editor-surface relative ml-0 mt-0 flex min-h-0 flex-1 flex-row gap-2 overflow-hidden !bg-[hsl(var(--goose-shell-bg))]">
-                <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[12px] bg-[hsl(var(--goose-editor-bg))]">
+                <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[16px] bg-[hsl(var(--goose-editor-bg))]">
                   <PageHeader
                     page={page}
                     onOpenSearch={handleOpenSearch}
