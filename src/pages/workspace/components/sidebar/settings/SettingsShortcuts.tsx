@@ -37,20 +37,6 @@ const TAB_ONLY_APP_SHORTCUT_IDS = new Set([
   "newTab",
 ])
 
-/** uTools 插件不提供分屏，设置页隐藏且不占用可配置位。 */
-const UTOOLS_HIDDEN_APP_SHORTCUT_IDS = new Set([
-  "splitRight",
-  "splitDown",
-  "splitFocusLeft",
-  "splitFocusRight",
-  "splitFocusUp",
-  "splitFocusDown",
-  "splitFocusPrevious",
-  "splitFocusNext",
-  "splitZoom",
-  "closeSplitPane",
-])
-
 const ALWAYS_FIXED_SHORTCUT_VALUES = [
   FIXED_APP_SHORTCUTS.openSettings,
   FIXED_APP_SHORTCUTS.editorFindOpen,
@@ -107,7 +93,8 @@ export function getAllConfiguredShortcuts(
     if (id === excludeId || !s) continue
     // 单标签模式下这些动作不注册热键，也不应占用可配置位。
     if (singleTabMode && TAB_ONLY_APP_SHORTCUT_IDS.has(id)) continue
-    if (UTOOLS_HIDDEN_APP_SHORTCUT_IDS.has(id)) continue
+    // 旧版本存下的已下线动作（如分屏）不再占用可配置位。
+    if (!(id in DEFAULT_APP_SHORTCUTS)) continue
     shortcuts.push(normalizeShortcutForConflict(s, isMac))
   }
   // 单标签模式隐藏「关闭标签」配置，其值不参与冲突。

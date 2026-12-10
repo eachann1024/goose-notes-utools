@@ -2,8 +2,6 @@
 
 项目：https://github.com/eachann1024/goose-notes-utools（uTools 插件版，MIT）
 
-桌面版仓库：https://github.com/eachann1024/goose-note
-
 项目源码已公开，当前源码使用 MIT。历史版本沿用其发布时的许可。
 
 第三方部分保留各自许可与版权声明。BlockNote core/react/mantine 使用 MPL-2.0；项目对其覆盖文件的补丁保留 MPL-2.0。AI 菜单与 PDF 导出已改为项目独立实现，不再依赖 BlockNote XL AI/PDF 包。

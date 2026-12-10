@@ -7,7 +7,7 @@ import {
   useCallback,
 } from "react";
 import { Command } from "cmdk";
-import { Search, Columns2, Rows2, Maximize2, X } from "lucide-react";
+import { Search } from "lucide-react";
 import type { Page } from "@/types";
 import { UToolsAdapter } from "@/lib/utools";
 import {
@@ -19,10 +19,6 @@ import {
 import { useCommandSearch, type SearchResultPage } from "./useCommandSearch";
 import { useCommandSearchIndexWarmup } from "./useCommandSearchIndexWarmup";
 import { PaletteResultGroup } from "./PaletteResultGroup";
-import {
-  matchingSplitPaletteActions,
-  splitPaletteItemValue,
-} from "./splitPaletteActions";
 import { getPageTitle } from "@/components/editor/utils/page-title";
 import { usePages } from "@/stores/usePages";
 import { useNotebooks } from "@/stores/useNotebooks";
@@ -173,8 +169,6 @@ export function CommandPalette() {
   // 计算「渲染顺序里第一个可见结果项」的 value，必须与 PaletteResultGroup 的 value 完全一致：
   //   无 query 且显示最近访问 → recent[0] 用 `recent-...`，否则 all[0] 用 `all-...`
   //   有 query → allDisplay[0] 用 `all-...`
-  //   仅分屏动作命中（无页面）→ `split-action-...`；空查询不渲染动作，避免盖住搜索空态。
-  const splitActions = matchingSplitPaletteActions(searchQuery);
   const firstItemValue = (() => {
     const hasQuery = searchQuery.trim().length > 0;
     if (!hasQuery && showRecentInSearch && searchResults.recent.length > 0) {
@@ -183,7 +177,7 @@ export function CommandPalette() {
     }
     const first = searchResults.allDisplay[0];
     if (first) return `all-${first.id}-${getPageTitle(first)}`;
-    return splitActions[0] ? splitPaletteItemValue(splitActions[0]) : "";
+    return "";
   })();
 
   // 结果变化时把选中项重置到第一项（cmdk 不会自动做），保证打字后即可直接上下键 + 回车跳转。
@@ -458,45 +452,6 @@ export function CommandPalette() {
               onHideRecent={handleHideRecent}
             />
 
-            {splitActions.length > 0 && (
-              <Command.Group heading="分屏">
-                {splitActions.map((action) => {
-                  const shortcut = appShortcuts[action.shortcutId];
-                  const Icon =
-                    action.id === "split-right"
-                      ? Columns2
-                      : action.id === "split-down"
-                        ? Rows2
-                        : action.id === "split-close"
-                          ? X
-                          : Maximize2;
-                  return (
-                    <Command.Item
-                      key={action.id}
-                      value={splitPaletteItemValue(action)}
-                      onSelect={() => {
-                        runCommand(() => {
-                          action.run();
-                        });
-                      }}
-                      className="group relative flex cursor-pointer select-none items-center rounded-[8px] px-2.5 py-2 text-sm text-foreground/90 outline-none transition-colors hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)] aria-selected:bg-[var(--goose-interactive-selected)] aria-selected:text-[var(--goose-interactive-selected-fg)] data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50"
-                    >
-                      <span className="mr-2 flex h-4 w-4 shrink-0 items-center justify-center">
-                        <Icon className="h-4 w-4 text-muted-foreground group-hover:text-[var(--goose-interactive-selected-fg)] group-aria-selected:text-[var(--goose-interactive-selected-fg)]" />
-                      </span>
-                      <span className="min-w-0 flex-1 truncate">
-                        {action.label}
-                      </span>
-                      {shortcut ? (
-                        <span className="ml-3 shrink-0 text-xs text-muted-foreground group-hover:text-[var(--goose-interactive-selected-fg)] group-aria-selected:text-[var(--goose-interactive-selected-fg)]">
-                          {formatShortcut(shortcut)}
-                        </span>
-                      ) : null}
-                    </Command.Item>
-                  );
-                })}
-              </Command.Group>
-            )}
           </Command.List>
         </Command>
       </DialogContent>

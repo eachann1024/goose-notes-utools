@@ -1,31 +1,17 @@
 /**
  * 常规笔记本分屏命令。快捷键代理只应调用这里，不要改 WorkspaceLayout。
  *
- * - splitRight() / splitDown()
  * - closePaneOrTab() → "closed-pane" | "close-tab"
- * - focusNeighbor("left" | "right" | "up" | "down")
- * - toggleZoom()
+ * - tryShowPageInFocusedSplit()
  */
-import { toast } from "@/components/ui/sonner";
-import { isNotebookAiFullscreenOpen } from "@/pages/workspace/components/notebook-ai/useNotebookAiPanel";
 import { isUnsavedLocalPage, localPageHasPersistableContent } from "@/lib/unsavedLocalPage";
 import { walkLeaves } from "@/lib/editor-split/tree";
-import type { SplitDirection, SplitNeighborDirection } from "@/lib/editor-split/types";
-import { EDITOR_SPLIT_COLUMN_ATTR } from "@/lib/editor-split/types";
 import { useEditorSplit } from "@/stores/useEditorSplit";
 import { useHistoryView } from "@/stores/useHistoryView";
 import { flushEditorContent, usePages } from "@/stores/usePages";
 import { isSpecialTab, useTabs } from "@/stores/useTabs";
-import { createSplitBlankPage } from "./createBlankPage";
 
 export type ClosePaneOrTabResult = "close-tab" | "closed-pane";
-
-export function measureEditorColumnWidth(): number | undefined {
-  if (typeof document === "undefined") return undefined;
-  const el = document.querySelector(`[${EDITOR_SPLIT_COLUMN_ATTR}]`);
-  if (!(el instanceof HTMLElement)) return undefined;
-  return el.clientWidth;
-}
 
 function activeWorkspaceTab() {
   const { activeTabId, openTabs } = useTabs.getState();
@@ -39,83 +25,12 @@ function isHistoryPreviewSurface(): boolean {
   return historyPageId === usePages.getState().activePageId;
 }
 
-function isNormalEditorSurface(): boolean {
-  if (isNotebookAiFullscreenOpen()) return false;
-  if (isHistoryPreviewSurface()) return false;
-  const tab = activeWorkspaceTab();
-  if (!tab || isSpecialTab(tab)) return false;
-  const page = usePages.getState().getPage(tab.pageId);
-  if (page?.isFolder) return false;
-  return true;
-}
-
-function canSplitCurrentView(): string | null {
-  if (isNotebookAiFullscreenOpen()) return "全屏 AI 下不能分屏";
-  const tab = activeWorkspaceTab();
-  if (!tab || isSpecialTab(tab)) return "当前视图不能分屏";
-  const page = usePages.getState().getPage(tab.pageId);
-  if (page?.isFolder) return "当前视图不能分屏";
-  if (isHistoryPreviewSurface()) {
-    return "历史预览下不能分屏";
-  }
-  return null;
-}
-
 function discardFailedSplitPage(pageId: string) {
   const pages = usePages.getState();
   const page = pages.getPage(pageId);
   if (isUnsavedLocalPage(page) && !localPageHasPersistableContent(page.content)) {
     pages.discardUnsavedLocalPage(pageId);
   }
-}
-
-async function splitInDirection(direction: SplitDirection): Promise<boolean> {
-  const blocked = canSplitCurrentView();
-  if (blocked) {
-    toast.error(blocked);
-    return false;
-  }
-  const tab = activeWorkspaceTab();
-  if (!tab || isSpecialTab(tab)) {
-    toast.error("当前没有可分屏的笔记");
-    return false;
-  }
-
-  const split = useEditorSplit.getState();
-  split.ensureTab(tab.id, tab.pageId);
-  const previousFocused = split.focusedPageId(tab.id);
-
-  const newPageId = await createSplitBlankPage();
-  if (!newPageId) return false;
-
-  const result = split.splitFocused({
-    tabId: tab.id,
-    direction,
-    newPageId,
-    editorWidthPx: measureEditorColumnWidth(),
-  });
-  if (!result.ok) {
-    discardFailedSplitPage(newPageId);
-    if (previousFocused) {
-      void usePages.getState().setActivePage(previousFocused);
-    }
-    toast.error(result.error);
-    return false;
-  }
-
-  if (result.didFallbackToDown && direction === "right") {
-    toast.message("编辑区较窄，已改为向下分屏");
-  }
-  void usePages.getState().setActivePage(newPageId);
-  return true;
-}
-
-export function splitRight(): Promise<boolean> {
-  return splitInDirection("right");
-}
-
-export function splitDown(): Promise<boolean> {
-  return splitInDirection("down");
 }
 
 export function closePaneOrTab(): ClosePaneOrTabResult {
@@ -154,65 +69,6 @@ export function closePaneOrTab(): ClosePaneOrTabResult {
     void usePages.getState().setActivePage(result.focusedPageId);
   }
   return "closed-pane";
-}
-
-export function focusNeighbor(dir: SplitNeighborDirection): string | null {
-  if (!isNormalEditorSurface()) return null;
-  const tab = activeWorkspaceTab();
-  if (!tab) return null;
-  const paneId = useEditorSplit.getState().focusNeighbor(tab.id, dir);
-  if (!paneId) return null;
-  const pageId = useEditorSplit.getState().focusedPageId(tab.id);
-  if (pageId) void usePages.getState().setActivePage(pageId);
-  return paneId;
-}
-
-export function focusCycle(delta: -1 | 1): string | null {
-  if (!isNormalEditorSurface()) return null;
-  const tab = activeWorkspaceTab();
-  if (!tab) return null;
-  const paneId = useEditorSplit.getState().focusCycle(tab.id, delta);
-  if (!paneId) return null;
-  const pageId = useEditorSplit.getState().focusedPageId(tab.id);
-  if (pageId) void usePages.getState().setActivePage(pageId);
-  return paneId;
-}
-
-export function focusPreviousSplit(): string | null {
-  return focusCycle(-1);
-}
-
-export function focusNextSplit(): string | null {
-  return focusCycle(1);
-}
-
-export function toggleZoom(): void {
-  if (!isNormalEditorSurface()) return;
-  const tab = activeWorkspaceTab();
-  if (!tab) return;
-  useEditorSplit.getState().toggleZoom(tab.id);
-}
-
-export function closeFocusedSplitPane(): boolean {
-  return closePaneOrTab() === "closed-pane";
-}
-
-export function splitFocusedRight(): Promise<boolean> {
-  return splitRight();
-}
-
-export function splitFocusedDown(): Promise<boolean> {
-  return splitDown();
-}
-
-export function focusSplitNeighbor(
-  dir: SplitNeighborDirection,
-): string | null {
-  return focusNeighbor(dir);
-}
-
-export function toggleSplitZoom(): void {
-  toggleZoom();
 }
 
 /**
