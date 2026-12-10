@@ -238,7 +238,7 @@ export function PageHeader({
                     aria-label="恢复页面"
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 rounded-[8px] bg-[var(--goose-interactive-selected)] text-[hsl(var(--foreground))] transition-colors hover:bg-[var(--goose-color-restore-hover)] hover:text-white"
+                    className="h-8 w-8 rounded-[8px] bg-[var(--goose-interactive-selected)] text-[hsl(var(--foreground))] transition-none hover:bg-[var(--goose-color-restore-hover)] hover:text-white"
                   >
                     <LucideIcons.RotateCcw className="h-4 w-4" />
                   </Button>
@@ -254,7 +254,7 @@ export function PageHeader({
                     type="button"
                     aria-label="永久删除页面"
                     size="icon"
-                    className="h-8 w-8 rounded-[8px] bg-[var(--goose-interactive-selected)] text-[hsl(var(--foreground))] transition-colors hover:bg-[var(--goose-color-danger-hover)] hover:text-white"
+                    className="h-8 w-8 rounded-[8px] bg-[var(--goose-interactive-selected)] text-[hsl(var(--foreground))] transition-none hover:bg-[var(--goose-color-danger-hover)] hover:text-white"
                   >
                     <LucideIcons.Trash2 className="h-4 w-4" />
                   </Button>

@@ -166,7 +166,12 @@ function SortableTabItem({
           {tab.pinned && (
             <LucideIcons.Pin
               aria-label="已固定"
-              className="h-3 w-3 shrink-0 text-primary"
+              className={cn(
+                "h-3 w-3 shrink-0",
+                isActive
+                  ? "text-[var(--goose-interactive-selected-fg)]"
+                  : "text-primary",
+              )}
             />
           )}
           {isDirty && (
@@ -185,7 +190,8 @@ function SortableTabItem({
             <span
               className={cn(
                 "min-w-0 flex-1 truncate no-underline",
-                tab.preview && "italic text-muted-foreground",
+                tab.preview && "italic",
+                !isActive && tab.preview && "text-muted-foreground",
                 isDirty && "font-medium",
                 isDirty && !tab.preview && "italic",
               )}
@@ -203,7 +209,7 @@ function SortableTabItem({
                   className={cn(
                     "hidden h-5 w-5 shrink-0 rounded-full p-0 transition-none",
                     isActive
-                      ? "@[64px]:flex text-[var(--goose-interactive-selected-fg)]/80 hover:bg-[rgba(15,23,42,0.08)] hover:text-[var(--goose-interactive-selected-fg)] dark:hover:bg-[rgba(255,255,255,0.12)]"
+                      ? "@[64px]:flex text-[var(--goose-interactive-selected-fg)] opacity-80 hover:bg-[rgba(15,23,42,0.08)] hover:opacity-100 dark:hover:bg-[rgba(255,255,255,0.12)]"
                       : "@[64px]:group-hover:flex text-muted-foreground hover:bg-[rgba(15,23,42,0.08)] hover:text-foreground dark:hover:bg-[rgba(255,255,255,0.12)]",
                   )}
                   onPointerDown={(event) => event.stopPropagation()}
@@ -548,7 +554,7 @@ export function TabRail({
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  className="outline-none inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] text-muted-foreground transition-none hover:bg-[var(--goose-surface-hover)] hover:text-foreground data-[state=open]:bg-[var(--goose-interactive-selected)] data-[state=open]:text-[var(--goose-interactive-selected-fg)]"
+                  className="outline-none inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-muted-foreground transition-none hover:bg-[var(--goose-surface-hover)] hover:text-foreground data-[state=open]:bg-[var(--goose-interactive-selected)] data-[state=open]:text-[var(--goose-interactive-selected-fg)]"
                   aria-label="全部标签页"
                 >
                   <LucideIcons.ChevronDown
@@ -601,21 +607,27 @@ export function TabRail({
                     >
                       {tab.pinned && (
                         <LucideIcons.Pin
-                          className="h-3 w-3 shrink-0 text-primary"
+                          className={cn(
+                            "h-3 w-3 shrink-0",
+                            isActive
+                              ? "text-[var(--goose-interactive-selected-fg)]"
+                              : "text-primary",
+                          )}
                           strokeWidth={1.75}
                         />
                       )}
                       <span
                         className={cn(
                           "min-w-0 flex-1 truncate",
-                          tab.preview && "italic text-muted-foreground",
+                          tab.preview && "italic",
+                          !isActive && tab.preview && "text-muted-foreground",
                         )}
                       >
                         {title}
                       </span>
                       {isActive && (
                         <LucideIcons.Check
-                          className="h-3.5 w-3.5 shrink-0 text-foreground/60"
+                          className="h-3.5 w-3.5 shrink-0 text-[var(--goose-interactive-selected-fg)]"
                           strokeWidth={1.75}
                         />
                       )}

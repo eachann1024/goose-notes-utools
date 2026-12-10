@@ -4,6 +4,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { parseHiddenFolderRule } from "@/lib/local-folder-hidden-rules";
+import { cn } from "@/lib/utils";
 import * as LucideIcons from "lucide-react";
 import { SettingsIconWell } from "../settings/SettingsSectionCard";
 import {
@@ -99,15 +100,26 @@ export function HiddenFoldersField({
           return (
             <Badge
               key={folder}
-              variant={isDefaultFolder ? "default" : "secondary"}
-              className={`gap-1 pr-1.5 text-sm ${isRegexRule ? "font-mono" : ""}`}
+              variant="secondary"
+              className={cn(
+                "h-7 gap-1.5 rounded-full border px-2.5 pr-1.5 text-[13px] font-medium transition-none",
+                isRegexRule && "font-mono",
+                isDefaultFolder
+                  ? "border-[var(--goose-interactive-selected-border)] bg-[var(--goose-interactive-selected)] text-[var(--goose-interactive-selected-fg)]"
+                  : "border-[var(--goose-icon-well-border)] bg-[var(--goose-icon-well-bg)] text-foreground shadow-[var(--goose-icon-well-shadow)] hover:border-[var(--goose-context-row-ring)] hover:bg-[var(--goose-surface-hover)]",
+              )}
             >
               {folder}
               <button
                 type="button"
                 disabled={isDefaultFolder}
                 onClick={() => removeFolder(folder)}
-                className="inline-flex h-4 w-4 items-center justify-center rounded-full disabled:pointer-events-none disabled:opacity-50 hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)]"
+                className={cn(
+                  "inline-flex h-4 w-4 items-center justify-center rounded-full transition-none disabled:pointer-events-none disabled:opacity-45",
+                  isDefaultFolder
+                    ? "text-current"
+                    : "text-muted-foreground hover:bg-[var(--goose-interactive-hover)] hover:text-foreground",
+                )}
                 aria-label={`移除 ${folder}`}
               >
                 <LucideIcons.X className="h-3 w-3" />
@@ -137,12 +149,18 @@ export function HiddenFoldersField({
               }
             }}
             placeholder="文件夹名或正则，如 /temp/"
-            className="h-9 text-sm"
+            className={cn(
+              "h-9 rounded-[10px] bg-[var(--goose-icon-well-bg)] px-3 text-[13px] text-foreground shadow-[var(--goose-icon-well-shadow)] transition-none md:text-[13px]",
+              errorMessage
+                ? "border-[var(--goose-color-danger)] focus:border-[var(--goose-color-danger)] focus:shadow-[0_0_0_1px_var(--goose-color-danger)]"
+                : "border-[var(--goose-icon-well-border)] hover:border-[var(--goose-context-row-ring)] focus:border-[var(--goose-accent-focus)] focus:shadow-[0_0_0_1px_var(--goose-accent-focus),0_2px_6px_rgba(15,23,42,0.08)] dark:focus:shadow-[0_0_0_1px_var(--goose-accent-focus),0_2px_6px_rgba(0,0,0,0.28)]",
+            )}
           />
           <Button
             type="button"
+            variant="secondary"
             size="sm"
-            className="h-9 shrink-0 text-sm"
+            className="h-9 shrink-0 rounded-[10px] px-3.5 text-[13px] font-medium transition-none hover:border-[var(--goose-context-row-ring)] active:bg-[var(--goose-surface-active)]"
             onClick={() => addFolder(inputValue)}
           >
             添加
@@ -166,7 +184,7 @@ export function HiddenFoldersField({
             type="button"
             variant="ghost"
             size="sm"
-            className="h-8 text-sm text-muted-foreground hover:bg-[var(--goose-interactive-hover)] hover:text-[var(--goose-interactive-selected-fg)]"
+            className="h-8 rounded-[8px] text-[13px] text-muted-foreground transition-none hover:bg-[var(--goose-surface-hover)] hover:text-foreground"
             onClick={resetToDefault}
           >
             恢复默认

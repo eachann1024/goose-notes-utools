@@ -22,6 +22,8 @@
  bottom: auto !important;
  width: min(var(--width), calc(100vw - 32px)) !important;
  transform: none !important;
+ z-index: 22000 !important;
+ pointer-events: none;
  -webkit-app-region: no-drag;
  app-region: no-drag;
 }
@@ -32,9 +34,9 @@
  left: auto !important;
  right: 0 !important;
  position: absolute !important;
- -webkit-app-region: no-drag;
- app-region: no-drag;
- pointer-events: auto;
+ -webkit-app-region: no-drag !important;
+ app-region: no-drag !important;
+ pointer-events: auto !important;
  transition: transform 140ms ease-out, opacity 140ms ease-out, height 140ms ease-out, box-shadow 120ms ease-out !important;
 }
 
@@ -43,11 +45,11 @@
  transition: opacity 140ms ease-out !important;
 }
 
-.goose-toaster [data-sonner-toast] :is(button, a, [data-close-button], [data-button]),
-[data-sonner-toaster] [data-sonner-toast] :is(button, a, [data-close-button], [data-button]) {
- -webkit-app-region: no-drag;
- app-region: no-drag;
- pointer-events: auto;
+.goose-toaster [data-sonner-toast] :is(button, a, [data-close-button], [data-button], .goose-toast-close),
+[data-sonner-toaster] [data-sonner-toast] :is(button, a, [data-close-button], [data-button], .goose-toast-close) {
+ -webkit-app-region: no-drag !important;
+ app-region: no-drag !important;
+ pointer-events: auto !important;
 }
 
 .goose-toaster [data-sonner-toast][data-styled="true"],
@@ -174,14 +176,17 @@
  margin-right: 0 !important;
 }
 
-/* 通用关闭按钮 hover：安全半透明底，覆盖所有 toast 类型 */
+/* 通用关闭按钮 hover：安全半透明底 + 0 延迟高亮，覆盖所有 toast 类型 */
 .goose-toaster [data-sonner-toast] [data-close-button],
 [data-sonner-toaster] [data-sonner-toast] [data-close-button],
 .goose-toaster [data-sonner-toast] .goose-toast-close,
 [data-sonner-toaster] [data-sonner-toast] .goose-toast-close {
  background: transparent !important;
- z-index: 2;
- transition: background-color 100ms ease, color 100ms ease, opacity 100ms ease !important;
+ z-index: 5 !important;
+ pointer-events: auto !important;
+ -webkit-app-region: no-drag !important;
+ app-region: no-drag !important;
+ transition: none !important;
 }
 
 .goose-toaster [data-sonner-toast] [data-close-button]:hover,
@@ -338,7 +343,7 @@
  color: rgba(120, 40, 48, 0.48) !important;
  opacity: 1 !important;
  box-shadow: none !important;
- z-index: 2;
+ z-index: 5 !important;
 }
 
 .goose-toaster [data-sonner-toast].goose-toast-error [data-close-button]:hover,
@@ -419,7 +424,7 @@
  [data-button][data-action] {
  background: hsl(var(--primary)) !important;
  border-color: var(--goose-accent-focus) !important;
- color: #fff !important;
+ color: hsl(var(--primary-foreground)) !important;
 }
 
 .goose-toaster

@@ -126,8 +126,8 @@ export function OpenAppField({
               className={cn(
                 "flex h-9 w-[200px] shrink-0 items-center justify-between gap-2 rounded-[10px] border bg-[var(--goose-icon-well-bg)] px-3 text-left text-[13px] text-foreground shadow-[var(--goose-icon-well-shadow)] transition-none",
                 menuOpen
-                  ? "border-[var(--goose-accent-focus)] font-medium shadow-[0_0_0_1px_var(--goose-accent-focus),0_2px_6px_rgba(15,23,42,0.08)]"
-                  : "border-border hover:border-[var(--goose-clay-card-hover-border)] hover:bg-[var(--goose-icon-well-bg)]",
+                  ? "border-[var(--goose-accent-focus)] font-medium shadow-[0_0_0_1px_var(--goose-accent-focus),0_2px_6px_rgba(15,23,42,0.08)] dark:shadow-[0_0_0_1px_var(--goose-accent-focus),0_2px_6px_rgba(0,0,0,0.28)]"
+                  : "border-[var(--goose-icon-well-border)] hover:border-[var(--goose-context-row-ring)] hover:bg-[var(--goose-surface-hover)]",
               )}
             >
               <span className="truncate">{selectedLabel}</span>
@@ -168,7 +168,7 @@ export function OpenAppField({
             {detectionError && (
               <DropdownMenuItem
                 disabled
-                className="text-[var(--goose-color-danger)] opacity-100"
+                className="text-[var(--goose-color-danger)] data-[disabled]:opacity-100"
               >
                 <LucideIcons.AlertCircle className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">{detectionError}</span>
@@ -185,8 +185,8 @@ export function OpenAppField({
                     <LucideIcons.RefreshCw
                       className={
                         detecting
-                          ? "h-3.5 w-3.5 animate-spin text-muted-foreground"
-                          : "h-3.5 w-3.5 text-muted-foreground"
+                          ? "h-3.5 w-3.5 animate-spin"
+                          : "h-3.5 w-3.5"
                       }
                     />
                     <span>{detecting ? "正在检测…" : "重新检测"}</span>
@@ -199,7 +199,7 @@ export function OpenAppField({
                       window.setTimeout(() => onSelectOtherApp(), 0);
                     }}
                   >
-                    <LucideIcons.FolderSearch className="h-3.5 w-3.5 text-muted-foreground" />
+                    <LucideIcons.FolderSearch className="h-3.5 w-3.5" />
                     <span>选择其他应用…</span>
                   </DropdownMenuItem>
                 )}

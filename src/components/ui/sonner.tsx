@@ -80,7 +80,7 @@ const Toaster = ({
       if (e.button !== 0) return;
       const target = e.target as HTMLElement | null;
       const closeBtn = target?.closest?.(
-        "[data-sonner-toast] [data-close-button]",
+        "[data-sonner-toast] :is([data-close-button], .goose-toast-close)",
       ) as HTMLElement | null;
       if (!closeBtn || closeBtn.dataset.gooseDismissed === "1") return;
       closeBtn.dataset.gooseDismissed = "1";
@@ -97,7 +97,7 @@ const Toaster = ({
     // 会给 #root 设 inert，若 Toaster 留在 #root 内，toast 关闭/操作按钮会被整树锁死。
     <div
       data-react-aria-top-layer=""
-      className="fixed left-0 top-0 z-[22000] h-0 w-0 overflow-visible"
+      className="pointer-events-none fixed left-0 top-0 z-[22000] h-0 w-0 overflow-visible"
     >
       <Sonner
         theme="system"

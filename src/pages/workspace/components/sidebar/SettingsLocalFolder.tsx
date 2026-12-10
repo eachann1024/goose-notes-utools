@@ -103,7 +103,7 @@ export function SettingsLocalFolder({
                 type="button"
                 size="sm"
                 variant="ghost"
-                className="h-7 shrink-0 px-2 text-xs text-[var(--goose-color-danger)] hover:bg-[var(--goose-color-danger-subtle-bg)] hover:text-[var(--goose-color-danger)]"
+                className="h-7 shrink-0 rounded-[8px] px-2 text-xs text-[var(--goose-color-danger)] transition-none hover:bg-black/5 hover:text-[var(--goose-color-danger)] dark:hover:bg-white/10"
                 disabled={detecting}
                 onClick={() => void redetect()}
               >
@@ -190,7 +190,7 @@ export function SettingsLocalFolder({
           <Button
             type="button"
             variant="secondary"
-            className="shrink-0"
+            className="shrink-0 transition-none hover:border-[var(--goose-context-row-ring)] active:bg-[var(--goose-surface-active)]"
             onClick={() => void scanUnreferencedAssets()}
           >
             扫描资源
