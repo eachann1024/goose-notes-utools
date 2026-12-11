@@ -26,7 +26,10 @@ import {
   canApplyRecoveryEntry,
   listRecoveryEntries,
 } from "@/lib/storage/recoveryJournal";
-import { restorePendingLocalSave } from "../../folderSync";
+import {
+  hasPendingLocalSave,
+  restorePendingLocalSave,
+} from "../../folderSync";
 import { toast } from "@/components/ui/sonner";
 import { getContentSignature } from "@/components/editor/utils/blocknote-content";
 import { hintSidebarPages } from "../../sidebarCatalog";
@@ -314,6 +317,9 @@ const loadLocalFolderPagesOnce = async (
       const current = get().pages[entry.id];
       if (!current || current.workspaceId !== notebookId || current.isFolder)
         continue;
+      // 本次会话内还在自动保存队列里的编辑：由保存链写盘后自行确认。
+      // 重扫时抢先 ACK 会让保存链确认失败，并在写盘前就丢掉崩溃恢复稿。
+      if (hasPendingLocalSave(entry.id)) continue;
       if (
         getContentSignature(current.content) ===
         getContentSignature(entry.content)

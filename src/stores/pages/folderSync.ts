@@ -3,8 +3,27 @@ import type { PagesState } from "./types";
 import { LOCAL_SAVE_DEBOUNCE_MS, LOCAL_SAVE_MAX_WAIT_MS } from "./types";
 import {
   acknowledgeRecoveryEntry,
+  isRecoveryRevisionPending,
   moveRecoveryEntry,
 } from "@/lib/storage/recoveryJournal";
+
+/**
+ * 确认内存里记录的恢复日志 revision。日志里该 revision 已被别处确认（如重扫文件夹时
+ * 内容一致自动 ACK）或已被更新稿取代时，也算已结清；否则这个过期 revision 会一直留在
+ * 内存里，之后每次 flush 都报「恢复日志确认未完成」，切页被永久拦住直到重启。
+ */
+const settleLocalRecoveryRevision = (
+  pageId: string,
+  revision: number,
+): boolean =>
+  acknowledgeRecoveryEntry("local-file", pageId, revision) ||
+  !isRecoveryRevisionPending("local-file", pageId, revision);
+
+/** 该页是否还有未落盘或未确认的本地保存。 */
+export const hasPendingLocalSave = (pageId: string): boolean =>
+  pendingLocalSaveContents.has(pageId) ||
+  pendingLocalSaveRevisions.has(pageId) ||
+  localSaveWriteChains.has(pageId);
 
 export const localSaveDebounceTimers = new Map<
   string,
@@ -156,8 +175,7 @@ export const flushPendingLocalSaveByPageIdInternal = (
             throw new Error(`本地页面保存未完成：${pageId}`);
           }
           if (typeof savingRevision === "number") {
-            const acknowledged = acknowledgeRecoveryEntry(
-              "local-file",
+            const acknowledged = settleLocalRecoveryRevision(
               pageId,
               savingRevision,
             );
@@ -183,8 +201,7 @@ export const flushPendingLocalSaveByPageIdInternal = (
       }
       const pendingRevision = pendingLocalSaveRevisions.get(pageId);
       if (typeof pendingRevision === "number") {
-        const acknowledged = acknowledgeRecoveryEntry(
-          "local-file",
+        const acknowledged = settleLocalRecoveryRevision(
           pageId,
           pendingRevision,
         );

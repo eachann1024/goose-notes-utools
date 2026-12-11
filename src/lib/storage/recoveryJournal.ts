@@ -155,6 +155,13 @@ export const acknowledgeRecoveryEntry = (
   return Boolean(result && acknowledged);
 };
 
+/** 该 revision 是否仍是日志里未 ACK 的当前稿；已被确认或被更新稿取代时返回 false。 */
+export const isRecoveryRevisionPending = (
+  source: RecoverySource,
+  id: string,
+  revision: number,
+): boolean => getRecoveryEntry(source, id)?.revision === revision;
+
 export type MoveRecoveryEntryResult =
   | { ok: true; entry: RecoveryJournalEntry | null }
   | { ok: false; error: string };
