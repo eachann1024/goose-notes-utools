@@ -13,6 +13,8 @@ export interface FeedbackMessage {
     type: string;
     kind: "image" | "video";
   }[];
+  /** The developer took this reply back; the service sends no text. */
+  recalled?: boolean;
 }
 export interface FeedbackConversation {
   conversationId: string | null;

@@ -413,8 +413,13 @@ export function FeedbackPanel({
                   if (node) messageNodes.current.set(entry.id, node);
                   else messageNodes.current.delete(entry.id);
                 }}
-                className={`flex ${entry.role === "user" ? "justify-end" : "justify-start"}`}
+                className={`flex ${entry.recalled ? "justify-center" : entry.role === "user" ? "justify-end" : "justify-start"}`}
               >
+                {entry.recalled ? (
+                  <p className="text-[11px] text-muted-foreground">
+                    开发者撤回了一条消息
+                  </p>
+                ) : (
                 <div
                   className={`max-w-[82%] space-y-1.5 rounded-[12px] px-3.5 py-2.5 text-[13px] leading-[1.6] ${
                     entry.role === "user"
@@ -448,6 +453,7 @@ export function FeedbackPanel({
                     />
                   ))}
                 </div>
+                )}
               </div>
             ))}
           </div>
