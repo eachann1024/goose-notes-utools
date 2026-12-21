@@ -10,6 +10,7 @@ import { migrateLocalPageIdMapEntry, toRelativePath } from "@/lib/local-page-idm
 import {
   acquireLocalPageFileOperation,
   confirmRecoveredLocalSave,
+  settlePendingLocalSaveAfterExplicitSave,
   flushPendingLocalSaveByPageIdInternal,
   migratePendingLocalSave,
 } from "../../folderSync";
@@ -323,12 +324,11 @@ export const saveDirtyLocalPageAction = async (
   const latest = get().pages[effectivePageId];
   if (!latest) return false;
 
-  const ok = await get().saveLocalPageContent(
-    effectivePageId,
-    cloneLocalPageContent(latest.content),
-  );
+  const contentToSave = cloneLocalPageContent(latest.content);
+  const ok = await get().saveLocalPageContent(effectivePageId, contentToSave);
   if (ok) {
     confirmRecoveredLocalSave(effectivePageId);
+    settlePendingLocalSaveAfterExplicitSave(effectivePageId, contentToSave);
     set((s) => ({
       dirtyLocalPageIds: { ...s.dirtyLocalPageIds, [effectivePageId]: false },
     }));

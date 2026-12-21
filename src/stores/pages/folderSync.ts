@@ -1,5 +1,6 @@
 import type { JSONContent } from "@/types";
 import type { PagesState } from "./types";
+import { getContentSignature } from "@/components/editor/utils/blocknote-content";
 import { LOCAL_SAVE_DEBOUNCE_MS, LOCAL_SAVE_MAX_WAIT_MS } from "./types";
 import {
   acknowledgeRecoveryEntry,
@@ -138,6 +139,33 @@ export const confirmRecoveredLocalSave = (pageId: string): void => {
   const recoveryRevision = pendingLocalSaveRevisions.get(pageId);
   if (typeof recoveryRevision !== "number") return;
   if (acknowledgeRecoveryEntry("local-file", pageId, recoveryRevision)) {
+    pendingLocalSaveRevisions.delete(pageId);
+  }
+};
+
+/**
+ * 显式保存（Cmd/Ctrl+S）已把当前内容直接写盘后，结清该页排队中的自动保存：
+ * 编辑时入队的待写内容与恢复日志 revision 若仍留在内存，防抖或最长等待定时器
+ * 到期会再保存一次；期间文件若被外部改动，这次重复保存会误报冲突。
+ * 排队内容与刚保存的内容不一致（保存期间又有新编辑入队）时保留队列，交给自动保存。
+ */
+export const settlePendingLocalSaveAfterExplicitSave = (
+  pageId: string,
+  savedContent: JSONContent,
+): void => {
+  if (localSaveConfirmationRequiredPageIds.has(pageId)) return;
+  const pending = pendingLocalSaveContents.get(pageId);
+  if (
+    pending !== undefined &&
+    getContentSignature(pending) !== getContentSignature(savedContent)
+  ) {
+    return;
+  }
+  clearLocalSaveTimers(pageId);
+  pendingLocalSaveContents.delete(pageId);
+  const recoveryRevision = pendingLocalSaveRevisions.get(pageId);
+  if (typeof recoveryRevision !== "number") return;
+  if (settleLocalRecoveryRevision(pageId, recoveryRevision)) {
     pendingLocalSaveRevisions.delete(pageId);
   }
 };

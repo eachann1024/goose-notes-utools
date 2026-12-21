@@ -31,17 +31,27 @@ type SnapshotEntry = {
 
 const snapshotMap = new Map<string, SnapshotEntry>();
 
+/**
+ * 快照与自写标记的 Map 键统一用 "/" 分隔。
+ * Windows 上扫描得到的 localFilePath 是反斜杠，而文件监听用正斜杠拼接路径；
+ * 不归一化会让同一文件落到两个键上，监听读到的快照缺失或过期，
+ * 把自己的保存误判成外部修改。
+ */
+function snapshotKey(absPath: string): string {
+  return absPath.replace(/\\/g, "/");
+}
+
 function normalize(content: string): string {
   return content.replace(/\r\n/g, "\n").replace(/\n+$/, "");
 }
 
 export function setLocalMdSnapshot(absPath: string, rawContent: string): void {
   // 只写入内容时丢掉旧指纹，避免沿用过期 mtime/size。
-  snapshotMap.set(absPath, { content: rawContent });
+  snapshotMap.set(snapshotKey(absPath), { content: rawContent });
 }
 
 export function getLocalMdSnapshot(absPath: string): string | undefined {
-  return snapshotMap.get(absPath)?.content;
+  return snapshotMap.get(snapshotKey(absPath))?.content;
 }
 
 /**
@@ -51,7 +61,7 @@ export function isLocalMdUnchanged(
   absPath: string,
   pendingContent: string,
 ): boolean {
-  const snapshot = snapshotMap.get(absPath)?.content;
+  const snapshot = snapshotMap.get(snapshotKey(absPath))?.content;
   if (snapshot === undefined) return false;
   return normalize(pendingContent) === normalize(snapshot);
 }
@@ -64,7 +74,7 @@ export function updateSnapshotAfterWrite(
   absPath: string,
   writtenContent: string,
 ): void {
-  snapshotMap.set(absPath, { content: writtenContent });
+  snapshotMap.set(snapshotKey(absPath), { content: writtenContent });
 }
 
 /**
@@ -74,7 +84,7 @@ export function updateSnapshotStat(
   absPath: string,
   stat: LocalMdFileStat,
 ): void {
-  const existing = snapshotMap.get(absPath);
+  const existing = snapshotMap.get(snapshotKey(absPath));
   if (!existing) return;
   existing.mtimeMs = stat.mtimeMs;
   existing.size = stat.size;
@@ -89,7 +99,7 @@ export function isStatMatchingSnapshot(
   absPath: string,
   stat: LocalMdFileStat,
 ): boolean {
-  const existing = snapshotMap.get(absPath);
+  const existing = snapshotMap.get(snapshotKey(absPath));
   if (
     existing === undefined ||
     existing.mtimeMs === undefined ||
@@ -112,19 +122,19 @@ export function isStatMatchingSnapshot(
 const selfWriteTimestamps = new Map<string, number>();
 
 export function markSelfWrite(absPath: string): void {
-  selfWriteTimestamps.set(absPath, Date.now());
+  selfWriteTimestamps.set(snapshotKey(absPath), Date.now());
 }
 
 export function wasRecentlySelfWritten(
   absPath: string,
   windowMs = 2000,
 ): boolean {
-  const t = selfWriteTimestamps.get(absPath);
+  const t = selfWriteTimestamps.get(snapshotKey(absPath));
   return t !== undefined && Date.now() - t < windowMs;
 }
 
 export function deleteLocalMdSnapshot(absPath: string): void {
-  snapshotMap.delete(absPath);
+  snapshotMap.delete(snapshotKey(absPath));
 }
 
 /** 清空进程内的本地文件快照与自写标记，不会删除或改写任何磁盘文件。 */
@@ -142,7 +152,7 @@ export function isDiskContentMatchingSnapshot(
   absPath: string,
   diskContent: string,
 ): boolean {
-  const snapshot = snapshotMap.get(absPath)?.content;
+  const snapshot = snapshotMap.get(snapshotKey(absPath))?.content;
   if (snapshot === undefined) return true; // 无快照 = 无从比较，放行
   return normalize(diskContent) === normalize(snapshot);
 }
@@ -161,7 +171,7 @@ export function applyTrailingNewlineStyle(
   content: string,
 ): string {
   const body = content.replace(/\n+$/, "");
-  const snapshot = snapshotMap.get(absPath)?.content;
+  const snapshot = snapshotMap.get(snapshotKey(absPath))?.content;
   if (snapshot === undefined) return `${body}\n`;
   const trailing = snapshot.match(/\n*$/)?.[0] ?? "";
   return body + trailing;
