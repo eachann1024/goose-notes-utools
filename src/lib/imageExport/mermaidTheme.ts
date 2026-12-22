@@ -153,8 +153,9 @@ export function getMermaidInitConfig(options: MermaidInitOptions) {
       padding: 24,
       leftMargin: 72,
     },
+    // 使用原生 SVG 文字，避免清理 SVG 时丢失 foreignObject 内的 HTML 标签。
+    htmlLabels: false,
     flowchart: {
-      htmlLabels: true,
       useMaxWidth,
       padding: 18,
       nodeSpacing: 36,
